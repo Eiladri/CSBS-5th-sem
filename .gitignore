@@ -24,6 +24,7 @@ mission9-backup*.json
 # Local configuration
 *.local.js
 *.local.json
+js/config.js
 
 # Dependencies
 node_modules/
