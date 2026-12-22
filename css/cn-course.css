@@ -1,0 +1,34 @@
+/* CN feature uses existing Mission 9+ dark glass tokens and controls. */
+.cn-course{font-size:1rem}
+.cn-course .subject-heading{margin:18px 0}
+.cn-course .cn-content{display:grid;gap:16px}
+.cn-content .glass{min-width:0}
+.cn-home,.cn-next,.cn-lesson-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cn-home>div,.cn-next>div,.cn-lesson-row>div{flex:1;min-width:180px}
+.cn-home .bar{max-width:480px}
+.cn-tabs{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;position:static;margin:0 0 18px;width:auto;padding:0;background:none}
+.cn-tabs button[aria-current=page]{color:var(--m);border-color:var(--e);background:rgba(52,211,153,.08)}
+.cn-course-list .path-unit{margin-top:10px}
+.cn-lesson-row{padding:14px 0;border-bottom:1px solid var(--line)}
+.cn-lesson-row h3{font-size:1.04rem;letter-spacing:-.025em;margin:5px 0}
+.cn-topic-refs>div,.cn-question-card{padding:15px 0;border-bottom:1px solid var(--line)}
+.cn-player{aspect-ratio:16/9;max-height:520px;background:#080b10;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.cn-player iframe{width:100%;height:100%;border:0}
+.cn-clip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.cn-clip>div{flex:1;min-width:180px}
+.cn-notice{color:var(--m);background:rgba(52,211,153,.07);padding:12px;border-radius:9px}
+.cn-question-list{display:grid;gap:12px}
+.cn-question-list fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;padding:14px}
+.cn-question-list legend{padding:0 8px;font-weight:600}
+.cn-question-card textarea,.cn-course textarea{width:100%;margin:10px 0}
+.cn-feedback{padding:10px;border-radius:8px;background:rgba(148,192,232,.07)}
+.cn-feedback.good{color:var(--m)}.cn-feedback.bad{color:#f2b67b}
+.cn-filter{display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px}
+.cn-filter select,.cn-filter input{width:100%}
+.cn-source-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.cn-content .cn-kpis{gap:12px}
+.cn-course button:disabled{cursor:not-allowed;opacity:.55}
+.cn-course .k,.cn-course .mu{overflow-wrap:anywhere}
+.cn-course .cn-question-card input[type=number]{display:block;width:120px}
+.cn-course .cn-question-card details{margin:10px 0}
+@media(max-width:660px){.cn-filter{grid-template-columns:1fr}.cn-tabs button{flex:1 1 135px}.cn-course .subject-heading{align-items:flex-start}.cn-course .row{flex-wrap:wrap}.cn-course .cn-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cn-course .cn-kpis .big{font-size:1.6rem}}
