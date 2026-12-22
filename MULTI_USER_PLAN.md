@@ -1,5 +1,7 @@
 # Mission 9+ — multi-user transition audit and launch plan
 
+> Kept as history. Roles, the student site and access management now exist, so some statements below are out of date. For current setup, follow [supabase/README.md](supabase/README.md).
+
 Date: 23 December 2026  
 Scope: CSBS Semester V only; no expansion to other degrees or semesters.  
 Baseline: saved Mission9_CN_Guided_Course_Updated_Website.zip, 22 December. The newer local project was not available in the execution workspace; use a new folder and merge rather than overwrite any local changes. This candidate has not been deployed.
@@ -40,7 +42,7 @@ Keep the current plain HTML/CSS/JS frontend. Supabase Auth (Google OAuth/PKCE) v
 4. Review rights for third-party notes, transcript, syllabus attachments, embedded images and videos. The original material files are provided in this private handoff for continuity, not a grant of redistribution rights. For deployment, link to the authorized original or move files you are permitted to distribute into authenticated storage. Verify every resource link after that decision. Static JS/HTML and any assets hosted statically are downloadable even when the app UI is gated.
 
 ### Day 2 — infrastructure
-1. Create a fresh Supabase project under your control. Run supabase/001_multiuser.sql in its SQL editor (one time only).
+1. Create a fresh Supabase project under your control. Run supabase/migrations/20261222214826_mission9_roles.sql in its SQL editor (one time only).
 2. Enable only intended sign-in provider(s), initially Google. Configure Google OAuth credentials and callback in Supabase per official guide: https://supabase.com/docs/guides/auth/social-sign-in/auth-google
 3. Configure Google Cloud OAuth client/consent screen, callback URL provided by Supabase, and test users if consent screen is in testing mode. Do not expose the OAuth client secret or service role key.
 4. Add your approved Google email to mission9_members, then testers' own emails. Add/remove membership only from privileged SQL Editor; never from a client-side "admin" toggle.

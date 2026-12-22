@@ -1,0 +1,8 @@
+tests
+supabase
+updates
+docs
+*.md
+*.py
+*.cmd
+.github

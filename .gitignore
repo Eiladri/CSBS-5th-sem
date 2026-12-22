@@ -64,3 +64,6 @@ logs/
 coverage/
 test-results/
 playwright-report/
+
+# Local lecture video, too large for Git
+assets/videos/*.mp4
