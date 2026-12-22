@@ -1,123 +1,84 @@
-// Mocked SDK test: real DOM, application logic and account transitions, no live Supabase.
-const {chromium}=require('playwright');
+/* Real pages in a real browser, with the sample accounts from tests/preview.cjs.
+   Needs Playwright:  npm install --no-save playwright && npx playwright install chromium */
 const assert=require('node:assert/strict');
-const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'..');
-const mock=String.raw`
-(() => {
- let current=null, callback, rows=new Map(), allowed=new Set(['student-a','student-b']);
- const users={ 'student-a':{id:'student-a',email:'a@example.test',user_metadata:{name:'Student A'}}, 'student-b':{id:'student-b',email:'b@example.test',user_metadata:{name:'Student B'}}, outsider:{id:'outsider',email:'outside@example.test',user_metadata:{name:'Outside'}} };
- window.testSwitch=id=>{current=users[id]||null;callback(current?'SIGNED_IN':'SIGNED_OUT',current?{user:current}:null)};
- window.testRows=rows;window.testFail=false;
- window.supabase={createClient:()=>({
-  auth:{
-   onAuthStateChange:cb=>{callback=cb;setTimeout(()=>cb('INITIAL_SESSION',null),0)},
-   getUser:async()=>({data:{user:current},error:null}),
-   getSession:async()=>({data:{session:current?{user:current}:null},error:null}),
-   signInWithOAuth:async()=>({error:null}),
-   signOut:async()=>{window.testSwitch(null);return {error:null}}
-  },
-  from:table=>{
-   let action='select',payload,filters={};
-   const run=async()=>{
-    if(window.testFail&&action==='update')return {data:null,error:{message:'offline'}};
-    if(table==='mission9_members')return {data:current&&allowed.has(current.id)?[{email:current.email}]:[],error:null};
-    const uid=current?.id;
-    if(!uid||!allowed.has(uid)||filters.user_id&&filters.user_id!==uid)return {data:null,error:null};
-    if(action==='insert'){if(payload.user_id!==uid)return {error:{code:'403'}};if(rows.has(uid))return {error:{code:'23505'}};rows.set(uid,structuredClone(payload));return {error:null}}
-    if(action==='update'){let row=rows.get(uid);if(!row||row.revision!==filters.revision)return {data:null,error:null};Object.assign(row,structuredClone(payload));return {data:{revision:row.revision},error:null}}
-    return {data:rows.has(uid)?structuredClone(rows.get(uid)):null,error:null};
-   };
-   const q={select(){return q},eq(k,v){filters[k]=v;return q},limit(){return q},maybeSingle(){return run()},insert(v){action='insert';payload=v;return q},update(v){action='update';payload=v;return q},then(resolve,reject){return run().then(resolve,reject)}};return q
-  }
- })};
-})();
-`;
+const preview=require('./preview.cjs');
+const launch=()=>process.env.BROWSER_MODULE?require(process.env.BROWSER_MODULE)():require('playwright').chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});
 (async()=>{
- const server=http.createServer((req,res)=>{
-  const p=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);
-  const actual=p===root?path.join(p,'index.html'):p;
-  if(!actual.startsWith(root+path.sep)||!fs.existsSync(actual)||fs.statSync(actual).isDirectory()){res.writeHead(404);return res.end()}
-  res.setHeader('Content-Type',actual.endsWith('.js')?'application/javascript':actual.endsWith('.css')?'text/css':actual.endsWith('.html')?'text/html':'application/octet-stream');
-  fs.createReadStream(actual).pipe(res);
- });
- await new Promise(r=>server.listen(0,'127.0.0.1',r));
- const url='http://127.0.0.1:'+server.address().port+'/';
- let browser;
+ const server=await preview(0,'127.0.0.1');let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});
-  const page=await browser.newPage({viewport:{width:1400,height:900}});
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.route('**/*',async route=>{
-   const u=route.request().url();
-   if(u.includes('cdn.jsdelivr.net'))return route.fulfill({contentType:'application/javascript',body:mock});
-   if(u.endsWith('/js/account-config.js'))return route.fulfill({contentType:'application/javascript',body:"window.MISSION9_CONFIG={url:'https://example.supabase.co',publishableKey:'sb_publishable_mock_test'};"});
-   if(!u.startsWith(url))return route.abort();
-   return route.continue();
-  });
-  await page.goto(url);
-  await page.locator('#auth-login').waitFor({state:'visible'});
-  assert.equal(await page.locator('#main').textContent(),'');
-  // Seed the old global key; it must never be read by this app.
-  await page.evaluate(()=>localStorage.setItem('mission9.v1',JSON.stringify({notes:{secret:'legacy owner only'},subjects:{DB:{lecture:{ch1:true}}}})));
-  await page.evaluate(()=>testSwitch('student-a'));
+  browser=await launch();
+  const page=await browser.newPage({viewport:{width:1360,height:900}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route(/^https:/,r=>r.abort());
+  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
+  const main=page.locator('#main'),text=()=>main.innerText(),run=f=>page.evaluate(f);
+  const go=r=>page.evaluate(x=>go(x),r);
+  const status=t=>page.waitForFunction(x=>document.querySelector('#sync-status').textContent.includes(x),t);
+  const as=async id=>{await page.evaluate(i=>mock.switch(i),id);await page.waitForFunction(()=>account.ready)};
+
+  // Signed out: nothing is shown. Sign in through the same button people use.
+  await page.locator('#auth-login').waitFor();
+  assert.equal(await main.textContent(),'');
+  await page.click('#auth-login');await page.click('[data-mock=rohan]');
   await page.locator('#profile-name').waitFor();
-  assert.equal(await page.locator('#profile-name').inputValue(),'Student A');
-  await page.locator('#profile-name').fill('Owner Test');
-  await page.locator('#profile-college').fill('Test College');
-  await page.getByRole('button',{name:'Save profile',exact:true}).click();
-  assert.match(await page.locator('.who').textContent(),/Owner Test/);
-  assert.equal(await page.evaluate(()=>lectureStat('DB').done),0);
-  assert.deepEqual(await page.evaluate(()=>st.notes),{});
-  await page.evaluate(()=>{st.notes.secret='private alpha';st.done['d0-0']=true;st.subjects.DB={lecture:{ch1:true}};save();});
-  await page.waitForFunction(()=>document.querySelector('#sync-status').textContent==='All changes saved');
-  assert.equal(await page.evaluate(()=>testRows.get('student-a').state.notes.secret),'private alpha');
-  await page.evaluate(()=>testSwitch('student-b'));
-  await page.locator('#profile-name').waitFor();
-  assert.equal(await page.locator('#profile-name').inputValue(),'Student B');
-  await page.getByRole('button',{name:'Save profile',exact:true}).click();
-  assert.match(await page.locator('.who').textContent(),/Student B/);
-  assert.deepEqual(await page.evaluate(()=>st.notes),{});
-  assert.equal(await page.evaluate(()=>lectureStat('DB').done),0);
-  await page.waitForFunction(()=>document.querySelector('#sync-status').textContent==='All changes saved');
-  await page.evaluate(()=>testSwitch('student-a'));
-  await page.waitForFunction(()=>document.querySelector('.who')?.textContent.includes('Owner Test'));
-  assert.equal(await page.evaluate(()=>st.notes.secret),'private alpha');
-  assert.equal(await page.evaluate(()=>lectureStat('DB').done),1);
-  const originalProfile=await page.evaluate(()=>st.profile.name);
-  // Old user backup can be restored, profile cannot be injected.
-  await page.evaluate(()=>go('settings'));
-  const data={done:{},notes:{legacy:'owner backup'},lab:{},extra:{},hours:{},edits:{},subjects:{DB:{lecture:{ch1:true,ch2:true}}},profile:{name:'Wrong name'}};
-  await page.locator('#file').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:1,data}))});
-  await page.getByRole('button',{name:'Restore my progress'}).click();
-  assert.equal(await page.evaluate(()=>st.profile.name),originalProfile);
-  assert.equal(await page.evaluate(()=>lectureStat('DB').done),2);
-  await page.waitForFunction(()=>document.querySelector('#sync-status').textContent==='All changes saved');
-  // Simulated network failure is visibly unsaved, then retry succeeds.
-  await page.evaluate(()=>{window.testFail=true;st.notes.retry='pending';save()});
-  await page.waitForFunction(()=>document.querySelector('#sync-status').dataset.error==='true');
-  await page.evaluate(()=>window.testFail=false);
-  await page.locator('#sync-retry').click();
-  await page.waitForFunction(()=>document.querySelector('#sync-status').textContent==='All changes saved');
-  // Review original course pages and mobile layout.
-  await page.evaluate(()=>go('subjects/CN'));
-  assert.match(await page.locator('#main').textContent(),/Course curriculum/);
-  await page.setViewportSize({width:390,height:844});
-  await page.evaluate(()=>go('home'));
-  await page.screenshot({path:'/tmp/mission9-account-mobile.png',fullPage:false});
-  await page.setViewportSize({width:1400,height:900});
-  await page.screenshot({path:'/tmp/mission9-account-desktop.png',fullPage:false});
-  // A revision conflict cannot overwrite newer data.
-  await page.evaluate(()=>{testRows.get('student-a').revision++;st.notes.conflict='should not overwrite';save()});
-  await page.waitForFunction(()=>document.querySelector('#sync-status').textContent.includes('conflict'));
-  assert.equal(await page.evaluate(()=>testRows.get('student-a').state.notes.conflict),undefined);
-  await page.evaluate(()=>testSwitch('outsider'));
-  await page.waitForFunction(()=>document.querySelector('#auth-message').textContent.includes('invitation list'));
-  assert.equal(await page.locator('#main').textContent(),'');
-  await page.evaluate(()=>testSwitch(null));
-  assert.equal(await page.locator('#main').textContent(),'');
-  assert.equal(await page.locator('#auth-login').isVisible(),true);
+  assert.equal(await page.locator('#profile-name').inputValue(),'Rohan Das');
+  await page.click('[data-ok]');
+
+  // First visit: six modules, no backlog, nothing already ticked.
+  assert.deepEqual(await page.locator('#nav button').allTextContents(),['Overview','Subjects','Study library','Practice & tests','Revision','My progress']);
+  assert.match(await text(),/Rohan/);assert.match(await text(),/0 of \d+ lessons and topics/);
+  assert.equal(await run(()=>revisionQueue().length),0);
+  assert.equal(await page.locator('#tools *').count(),0);
+
+  // Creator pages and tools stay closed, by address or by a forged button.
+  for(const r of ['console','settings','dsa','resources']){await go(r);assert.match(await text(),/Good (morning|afternoon|evening)/,r)}
+  await run(()=>{const b=document.createElement('button');b.dataset.a='reset';document.querySelector('#main').append(b);b.click()});
+  assert.equal(await page.locator('#dlg[open]').count(),0);
+  assert.equal(await run(()=>account.invite('friend@example.test').then(()=>'allowed',e=>e.code)),'42501');
+  assert.equal(await run(()=>account.roster().then(()=>'allowed',e=>e.code)),'42501');
+
+  // Progress saves, survives a reload and feeds the revision queue.
+  await run(()=>{updateSubject('DB',{lecture:{ch1:true},completed:{ch1:isoDay(istDay()-2*DAY)}})});await status('All changes saved');
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>account.ready);
+  await go('revision');assert.match(await text(),/Due now · 1/);
+  await page.click('[data-review]');assert.match(await text(),/Day 3 review/);await status('All changes saved');
+
+  // Offline changes are reported, kept and sent later.
+  await run(()=>{mock.offline=true;st.notes.offline='kept';save()});await status('Not saved yet');
+  await run(()=>{mock.offline=false});await page.click('#sync-retry');await status('All changes saved');
+
+  // Another student gets their own records on their own overview.
+  await as('asha');
+  assert.equal(await run(()=>st.notes.offline),undefined);
+  assert.match(await text(),/Asha/);assert.equal(await run(()=>route),'home');
+
+  // Owner: approve, reject a duplicate, remove, then preview without touching own progress.
+  await as('owner');await page.locator('#profile-name').waitFor();await page.click('[data-ok]');
+  await run(()=>{st.notes.mine='real';save()});await status('All changes saved');
+  await go('console');await page.getByText('asha@example.test').waitFor();
+  await page.fill('#invite-email','New@Example.test');await page.click('#invite-form button');
+  await page.locator('.member-row',{hasText:'new@example.test'}).waitFor();
+  await page.fill('#invite-email','new@example.test');await page.click('#invite-form button');
+  await page.getByText('already approved').waitFor();
+  await page.click('[data-revoke="new@example.test"]');await page.click('[data-ok]');
+  await page.locator('.member-row',{hasText:'new@example.test'}).waitFor({state:'detached'});
+  await page.click('[data-a=previewStudent]');await page.locator('#preview-bar').waitFor();
+  assert.equal(await page.locator('#nav button').count(),6);
+  await run(()=>{st.notes.mine='changed in preview';save()});await page.waitForTimeout(1700);
+  assert.equal(await run(()=>mock.db.rows.owner.state.notes.mine),'real');
+  await page.click('#preview-exit');
+  assert.equal(await run(()=>st.notes.mine),'real');assert.equal(await page.locator('#nav button').count(),12);
+
+  // Removed while signed in: closed at the next save. Never invited: never opened.
+  await as('rohan');await run(()=>{mock.db.members=mock.db.members.filter(m=>m.email!=='rohan@example.test');st.notes.late='x';save()});
+  await page.getByText('Your access was removed').waitFor();assert.equal(await main.textContent(),'');
+  await page.evaluate(()=>mock.switch('guest'));await page.getByText('not on the invitation list').waitFor();
+  assert.equal(await main.textContent(),'');
+
+  // No sideways scrolling on a phone.
+  await page.setViewportSize({width:375,height:800});await as('asha');
+  for(const r of ['home','subjects','subjects/CN','library','bank','revision','progress']){await go(r);assert.ok(await run(()=>document.documentElement.scrollWidth<=innerWidth),r+' is too wide on a phone')}
   assert.deepEqual(errors,[]);
-  console.log('PASS: login gate, private local key ignored, fresh DBMS seed, profile setup, two-account isolation in mocked API, restore identity isolation, save/retry, CN rendering, conflict detection, allowlist gate, and sign-out clearing.');
- }finally{await browser?.close();server.close();}
+  console.log('PASS: sign-in, student modules, closed creator tools, saving and reload, revision queue, offline retry, separate accounts, access management, student preview, removal, invitation gate, phone layout');
+ }finally{await browser?.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

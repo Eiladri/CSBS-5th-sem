@@ -1,0 +1,89 @@
+/* Layers stay behind the workspace, including its sticky navigation. */
+body{isolation:isolate}
+.ambient{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.ambient::before,.ambient::after{content:"";position:absolute;inset:-15%;will-change:transform}
+.ambient::before{
+ background:radial-gradient(ellipse 34% 40% at 76% 22%,#fa885b38,transparent),
+            radial-gradient(ellipse 30% 42% at 32% 86%,#c65d742b,transparent);
+ animation:ember-drift 21s ease-in-out infinite alternate;
+}
+.ambient::after{
+ background:radial-gradient(ellipse 39% 35% at 64% 68%,#487aca38,transparent),
+            radial-gradient(ellipse 26% 36% at 15% 26%,#3c898a29,transparent);
+ animation:blue-drift 26s ease-in-out infinite alternate;
+}
+.ambient svg{position:absolute;inset:-12%;width:124%;height:124%;animation:line-drift 23s ease-in-out infinite alternate}
+.ambient-lines use{opacity:.125;stroke-width:1}
+.ambient-lines .ambient-trace{stroke-dasharray:2 460;stroke-linecap:round;stroke-width:3;opacity:.7;animation:trace 16s linear infinite}
+.ambient-lines .ambient-trace:last-child{animation-duration:24s;animation-direction:reverse}
+@keyframes ember-drift{from{transform:translate3d(-5%,4%,0)}to{transform:translate3d(7%,-7%,0) scale(1.15)}}
+@keyframes blue-drift{from{transform:translate3d(10%,7%,0)}to{transform:translate3d(-8%,-9%,0) scale(1.2)}}
+@keyframes line-drift{from{transform:translate3d(-6%,-4%,0) rotate(-3deg)}to{transform:translate3d(6%,5%,0) rotate(4deg)}}
+@keyframes trace{to{stroke-dashoffset:-924}}
+body:has(:fullscreen) .ambient{visibility:hidden}
+
+/* Remaining portion of the original Dec 13 – Jan 7 window. */
+.workspace-banner{padding-block:18px}
+.workspace-banner::before{pointer-events:none}
+.workspace-identity{min-width:0}
+.exam-countdown{position:relative;display:grid;place-items:center;width:124px;aspect-ratio:1;flex:none;border-radius:50%;color:var(--b);background:radial-gradient(circle,#271c1b 20%,#171419de 55%,transparent 72%)}
+.exam-countdown svg{position:absolute;inset:0;width:100%;height:100%}
+.days-orbit{transform-origin:center;animation:spin 22s linear infinite}
+.days-arc,.days-orbit{filter:drop-shadow(0 0 4px #ff9e6599)}
+.exam-countdown>div{text-align:center;line-height:1}
+.exam-countdown b{display:block;font-size:42px;letter-spacing:-.05em;color:#fff7ef}
+.exam-countdown span{display:block;font:700 10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.exam-dates{z-index:1}
+@media(min-width:861px) and (max-width:1030px){
+ .workspace-banner{gap:16px;padding:16px}
+ .workspace-banner h1{font-size:26px}
+ .workspace-banner .face{width:64px}
+ .exam-countdown{width:98px}
+ .exam-countdown b{font-size:32px}
+ .exam-countdown span{font-size:9px}
+}
+@media(max-width:860px){
+ .workspace-banner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 18px}
+ .workspace-identity{grid-column:2}
+ .exam-countdown{width:106px;grid-column:3;grid-row:1/3}
+ .exam-countdown b{font-size:34px}
+ .exam-dates{grid-column:1/3;grid-row:2;justify-self:start}
+ .exam-dates summary{padding:7px 12px}
+}
+@media(max-width:580px){
+ .workspace-banner{grid-template-columns:minmax(0,1fr) 94px;gap:12px;padding:16px}
+ .workspace-banner .face{grid-column:1;grid-row:1;width:54px}
+ .workspace-identity{grid-column:1/-1;grid-row:2}
+ .exam-countdown{grid-column:2;grid-row:1/3;align-self:start;width:94px}
+ .workspace-banner .workspace-identity h1{font-size:clamp(20px,5.7vw,28px)}
+ .workspace-banner .workspace-identity .k{max-width:calc(100% - 98px)}
+ .exam-countdown b{font-size:30px}
+ .exam-countdown span{font-size:8px}
+ .exam-dates{grid-row:3;grid-column:1/-1;justify-self:stretch}
+ .exam-dates summary{text-align:center}
+}
+
+/* A pointer-following highlight sits underneath the text and buttons. */
+:where(.workspace-banner,.glass,.workspace-tools button,.library-card,.cn-clip,.subject-item,.cn-question-card,.path-unit){
+ position:relative;isolation:isolate;
+}
+:is(.workspace-banner,.glass,.workspace-tools button,.library-card,.cn-clip,.subject-item,.cn-question-card,.path-unit)::after{
+ content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;
+ --accent:var(--subject,var(--c,var(--b)));
+ background:radial-gradient(265px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 100%);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 36%,transparent),0 0 24px color-mix(in srgb,var(--accent) 10%,transparent);
+ transition:opacity .32s ease;
+}
+.workspace-banner::after{background:radial-gradient(410px circle at var(--x,50%) var(--y,50%),#ffb08a26,transparent)}
+.workspace-banner .face,.exam-countdown{transition:box-shadow .4s ease,transform .45s var(--ez)}
+@media(hover:hover){
+ :is(.workspace-banner,.glass,.workspace-tools button,.library-card,.cn-clip,.subject-item,.cn-question-card,.path-unit):hover::after{opacity:1}
+ .glass:has(.glass:hover,.subject-item:hover,.cn-clip:hover,.cn-question-card:hover,.path-unit:hover,.library-card:hover)::after{opacity:0}
+ .workspace-banner:hover .face{box-shadow:0 0 0 2px #ffc3a4,0 0 28px #ff905359;transform:scale(1.035)}
+ .workspace-banner:hover .exam-countdown{box-shadow:0 0 26px #ff965723;transform:scale(1.03)}
+}
+@media(prefers-reduced-motion:reduce){
+ .ambient::before,.ambient::after,.ambient *, .days-orbit{animation:none!important;will-change:auto}
+ .workspace-banner:hover .face,.workspace-banner:hover .exam-countdown,.glass.hv:hover{transform:none}
+ *::after{transition:none!important}
+}

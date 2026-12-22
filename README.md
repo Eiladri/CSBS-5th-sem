@@ -10,7 +10,7 @@ A structured, personalized learning environment for
 Techno Main Salt Lake · MAKAUT
 
 ![Status](https://img.shields.io/badge/Status-In%20Development-F59E0B?style=for-the-badge)
-![Version](https://img.shields.io/badge/Version-1.0.0-10B981?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-0.2.0-10B981?style=for-the-badge)
 ![Semester](https://img.shields.io/badge/Semester-05-6366F1?style=for-the-badge)
 ![University](https://img.shields.io/badge/University-MAKAUT-2563EB?style=for-the-badge)
 
@@ -103,10 +103,9 @@ continues.
 | Frontend | HTML5 | Existing |
 | Styling | CSS3 | Existing |
 | Application Logic | JavaScript | Existing |
-| Local Persistence | Browser Storage | Existing |
-| Authentication | Supabase Auth | Planned |
-| Database | PostgreSQL | Planned |
-| Authorization | Row Level Security | Planned |
+| Authentication | Supabase Auth with Google | Built, Google keys needed |
+| Database | PostgreSQL | Existing |
+| Authorization | Row Level Security | Existing |
 | Hosting | Vercel | Planned |
 
 
@@ -115,8 +114,8 @@ continues.
 Clone the repository and navigate to the project root.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/CSBS-5th-Sem.git
-cd CSBS-5th-Sem
+git clone https://github.com/Eiladri/CSBS-5th-sem.git
+cd CSBS-5th-sem
 ```
 
 Start a local HTTP server using Python.
@@ -128,6 +127,25 @@ python -m http.server 5500
 Open http://localhost:5500 in your browser.
 
 Alternatively, use the Live Server extension in VS Code.
+
+### Review without signing in
+
+```bash
+node tests/preview.cjs
+```
+
+Open http://localhost:8080 and choose a sample account. It never contacts the real database.
+
+### Tests
+
+```bash
+node tests/account-unit.cjs
+npm install --no-save @electric-sql/pglite playwright && npx playwright install chromium
+node tests/permissions/rls.cjs
+node tests/account-smoke.cjs
+```
+
+Sign-in and database setup is in [supabase/README.md](supabase/README.md).
 
 ## Branching Strategy
 

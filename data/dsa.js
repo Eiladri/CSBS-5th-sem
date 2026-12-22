@@ -1,5 +1,5 @@
         const DSA_RES = {
-            sigma:['Sigma 12.0 · Apna College','https://www.apnacollege.in/course/sigma-12'],
+            sigma:['Sigma 12.0 · Apna College','https://www.apnacollege.in/start'],
             patterns:['DSA Patterns to Crack 90% of Interviews','https://devshreebharatia.substack.com/p/dsa-patterns-to-crack-90-interview'],
             sheet:['FAANG LeetCode Question Sheet','https://devshreebharatia.substack.com/p/top-leetcode-questions-for-faang']
         };
