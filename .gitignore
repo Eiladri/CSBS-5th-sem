@@ -1,15 +1,69 @@
-# Large media and study PDFs (keep locally; not in git)
-assets/videos/*.mp4
-assets/study-materials/**/*.pdf
-*.mp4
-*.zip
-
-# Local env / secrets
+# Environment variables
 .env
 .env.*
-supabase/.env
+!.env.example
 
-# OS / editor
+# Credentials
+credentials.json
+client_secret*.json
+service-account*.json
+*.pem
+*.key
+
+# Private student and owner data
+private-data/
+user-data/
+personal-data/
+student-data/
+progress-exports/
+backups/
+*.backup
+*.bak
+mission9-backup*.json
+
+# Local configuration
+*.local.js
+*.local.json
+
+# Dependencies
+node_modules/
+
+# Supabase
+supabase/.temp/
+supabase/.branches/
+
+# Deployment
+.vercel/
+.netlify/
+
+# Build files
+dist/
+build/
+.cache/
+
+# Editor
+.vscode/
+.idea/
+
+# Operating system
 .DS_Store
 Thumbs.db
-.vscode/
+Desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Archives
+*.zip
+*.rar
+*.7z
+
+# Testing
+coverage/
+test-results/
+playwright-report/
+
+# Large local media and study PDFs (kept out of Git)
+*.mp4
+assets/study-materials/**/*.pdf
