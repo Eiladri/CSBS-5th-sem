@@ -1,0 +1,15 @@
+# Large media and study PDFs (keep locally; not in git)
+assets/videos/*.mp4
+assets/study-materials/**/*.pdf
+*.mp4
+*.zip
+
+# Local env / secrets
+.env
+.env.*
+supabase/.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

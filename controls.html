@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Lesson player</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e131a;color:#f1f5f9;font:14px system-ui;display:grid;height:100dvh;grid-template-rows:1fr auto}
+iframe{width:100%;height:100%;border:none;min-height:200px}
+footer{padding:8px 14px 12px}
+input{width:100%;margin:0;accent-color:#9ef0b8;cursor:pointer}
+section{display:flex;align-items:center;gap:6px;margin-top:6px}
+button,select{font:inherit;background:#19222c;color:inherit;border:1px solid #ffffff1a;border-radius:9px;padding:8px;cursor:pointer}
+button:hover,select:hover{border-color:#9ef0b8}
+#toggle{background:#9ef0b8;color:#08160e;font-weight:650;min-width:72px}
+output{color:#bdc9da;font:13px monospace;margin-right:auto}
+select{color:#9ef0b8;color-scheme:dark}
+:disabled{opacity:.55;cursor:default}
+@media(max-width:450px){footer{padding:6px}section{gap:4px;flex-wrap:wrap}output{width:100%;font-size:12px}button,select{padding:6px;font-size:12px}select{margin-left:auto}}
+</style>
+<body>
+<iframe id="video" title="Computer Networks" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<footer>
+<input id="seek" type="range" min="0" value="0" aria-label="Segment position" disabled>
+<section>
+<output id="time" aria-live="off">Loading…</output>
+<button id="back" disabled aria-label="Back ten seconds">−10s</button>
+<button id="toggle" disabled>Play</button>
+<button id="forward" disabled aria-label="Forward ten seconds">+10s</button>
+<select id="speed" aria-label="Playback speed" disabled><option>1×</option></select>
+</section>
+</footer>
+<script>
+const params=new URLSearchParams(location.hash.slice(1));
+const start=Number(params.get('start')),end=Number(params.get('end'));
+const el=id=>document.getElementById(id);
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const duration=end-start;
+if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||duration<=0||end>86400){
+ document.body.textContent='Choose a segment from a lesson.';
+ throw Error('Invalid segment');
+}
+const seek=el('seek'),speed=el('speed'),toggle=el('toggle'),statusText=el('time');
+seek.max=duration;
+el('video').src='https://www.youtube-nocookie.com/embed/1V9mhVgVH3A?enablejsapi=1&origin='+encodeURIComponent(location.origin)+'&start='+start+'&end='+end+'&autoplay=1';
+parent.postMessage('segment-player-ready','*');
+function onYouTubeIframeAPIReady(){
+ let finished=false,dragging=false;
+ const player=new YT.Player('video',{events:{
+  onReady(){
+   for(const control of document.querySelectorAll('button,input'))control.disabled=false;
+   const rates=player.getAvailablePlaybackRates();
+   if(rates.length){
+    speed.replaceChildren(...rates.map(rate=>new Option(rate+'×',rate)));
+    speed.value=player.getPlaybackRate();
+    speed.disabled=false;
+   }
+   update();
+   setInterval(update,400);
+  },
+  onPlaybackRateChange:e=>speed.value=e.data,
+  onError(){statusText.textContent='Use the YouTube link below';}
+ }});
+ function jump(t){
+  finished=false;
+  player.seekTo(Math.max(start,Math.min(end-1,t)),true);
+ }
+ function update(){
+  const state=player.getPlayerState(),now=player.getCurrentTime();
+  if(state===0||(state===1&&now>=end)){
+   finished=true;
+   if(state===1)player.pauseVideo();
+  }else if(state===1&&now>=start&&now<end)finished=false;
+  if(!dragging)seek.value=finished?duration:Math.max(0,now-start);
+  statusText.textContent=clock(+seek.value)+' / '+clock(duration);
+  toggle.textContent=finished?'Replay':state===1?'Pause':'Play';
+ }
+ seek.oninput=()=>{dragging=true;statusText.textContent=clock(+seek.value)+' / '+clock(duration)};
+ seek.onchange=()=>{dragging=false;jump(start+Number(seek.value))};
+ seek.onpointercancel=()=>dragging=false;
+ toggle.onclick=()=>{
+  if(finished){jump(start);player.playVideo()}
+  else if(player.getPlayerState()===1)player.pauseVideo();
+  else player.playVideo();
+ };
+ el('back').onclick=()=>jump(player.getCurrentTime()-10);
+ el('forward').onclick=()=>jump(player.getCurrentTime()+10);
+ speed.onchange=()=>player.setPlaybackRate(Number(speed.value));
+}
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
