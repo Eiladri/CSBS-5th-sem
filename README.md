@@ -1,33 +1,164 @@
-# Mission 9+ — CSBS Semester V · multi-user pilot
+<div align="center">
 
-**Status:** Implementation candidate based on the December 22 guided-CN release. Not yet connected to a live Supabase project. Do not overwrite a newer local checkout; compare/merge changes first. Do not publish until the access-control tests and resource-rights checks in MULTI_USER_PLAN.md pass.
+# CSBS - 5th Sem
 
-The original planner, seven theory subjects, three practicals, DSA, integrated CN course, resources and visual styles are retained.
-- Name, college, photo and SGPA target come from each authenticated profile. Google avatar by default; optional custom photo in My profile.
-- All accounts start with blank progress; the original private DBMS seed is not distributed.
-- Account-scoped progress is synced through Supabase with RLS, an approved email list and optimistic revision checks.
-- No personal study state is read from localStorage. Legacy backup migration is explicit. Authentication uses Supabase's normal session store.
-- Existing backup/restore remains; the progress backup excludes profile fields.
-- Login fails closed without server configuration; there is no passwordless mock login in the deployed code.
+### Academic Preparation Workspace
 
-## Setup
-Read MULTI_USER_PLAN.md before deploying. In a fresh Supabase project run supabase/001_multiuser.sql; approve student Google emails in mission9_members using the SQL editor. Configure Google OAuth and allowed application redirect URLs. Fill only the public URL and publishable (or legacy anon) key in js/account-config.js. Never share a service role key, OAuth client secret or legacy backup publicly.
+A structured, personalized learning environment for
+**Computer Science and Business Systems · Semester V**
 
-Run `python -m http.server 8000` inside this folder and visit http://localhost:8000 after Supabase and Google redirect configuration. Production must use HTTPS. An unconfigured build displays a setup-required gate.
+Techno Main Salt Lake · MAKAUT
 
-## Restore existing owner progress
-1. On your current local version, before replacing anything, export Settings > Download backup AND Subjects > DBMS > Export subject JSON. Keep both private. The DBMS export includes any original built-in progress that the full backup may omit.
-2. Confirm you have the correct Google account, configure and sign in to the new edition, then Settings > Restore your own full backup.
-3. In DBMS, paste your own saved DBMS subject JSON using Apply subject update if needed to recover the old seed. Verify the count, resume point, activity and all personal records before sharing.
-4. Keep the legacy project and backup until restored data has been checked on a second device.
-5. Upload the original portrait, if desired, using My profile (up to 300 KB PNG/JPEG/WebP); do not put it in the public assets folder.
+![Status](https://img.shields.io/badge/Status-In%20Development-F59E0B?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-1.0.0-10B981?style=for-the-badge)
+![Semester](https://img.shields.io/badge/Semester-05-6366F1?style=for-the-badge)
+![University](https://img.shields.io/badge/University-MAKAUT-2563EB?style=for-the-badge)
 
-## Source layout
-- `js/account.js`: authentication gate, profile, private progress sync, restore and account transitions.
-- `js/account-config.js`: blank public configuration; must be completed in the deploy copy.
-- `supabase/001_multiuser.sql`: tables, grants and RLS.
-- `js/app.js`: existing UI with account-aware state access.
-- `data/subjects/DB.js`: shared DBMS curriculum, no private defaults.
-- `tests/account-smoke.cjs`: mocked API browser smoke test; does not prove real backend security.
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)
 
-See MULTI_USER_PLAN.md for deployment and acceptance criteria. Shared PDFs, raw notes, transcript and curriculum require a separate permission/license review before public hosting. The static file host does not restrict direct asset URLs merely because the workspace UI requires login.
+</div>
+
+---
+
+## Overview
+
+CSBS - 5th Sem is an academic preparation platform designed to
+centralize semester learning, examination preparation and
+individual progress tracking.
+
+Originally developed as a personal academic workspace,
+the project is evolving into a multi-user learning platform
+for CSBS Semester V students.
+
+## Objectives
+
+- Provide structured, syllabus-aligned learning paths.
+- Centralize academic resources and examination materials.
+- Reduce the time spent organizing study sessions.
+- Track syllabus coverage and conceptual mastery.
+- Support systematic revision and examination readiness.
+
+## Features
+
+### Academic Workspace
+
+- Personalized examination dashboard
+- Examination countdown
+- Daily study planning
+- Subject-wise progress tracking
+- Practical examination preparation
+
+### Guided Learning
+
+- Chapter-wise learning paths
+- Timestamped video lectures
+- Curated study materials
+- Syllabus mapping
+- Sequential lesson progression
+
+### Practice and Assessment
+
+- Previous-year questions
+- Topic-wise practice
+- Mastery assessments
+- Mock examinations
+- Revision checkpoints
+
+Feature coverage varies across subjects while development
+continues.
+
+## Academic Coverage
+
+| Subject | Category |
+|---------|----------|
+| Computer Networks | Theory |
+| Database Management Systems | Theory |
+| Software Engineering | Theory |
+| Artificial Intelligence and Machine Learning | Theory |
+| Business Strategy | Theory |
+| E-Commerce and ERP | Theory |
+| Constitution of India | Theory |
+| Computer Networks Laboratory | Practical |
+| DBMS Laboratory | Practical |
+| Software Engineering Laboratory | Practical |
+
+## Learning Workflow
+
+1. Select a subject.
+2. Follow the guided learning path.
+3. Study the recommended resources.
+4. Practise topic-wise questions.
+5. Complete assessments.
+6. Review weak concepts.
+7. Track examination readiness.
+
+## Technology Stack
+
+| Layer | Technology | Status |
+|-------|------------|--------|
+| Frontend | HTML5 | Existing |
+| Styling | CSS3 | Existing |
+| Application Logic | JavaScript | Existing |
+| Local Persistence | Browser Storage | Existing |
+| Authentication | Supabase Auth | Planned |
+| Database | PostgreSQL | Planned |
+| Authorization | Row Level Security | Planned |
+| Hosting | Vercel | Planned |
+
+
+## Local Development
+
+Clone the repository and navigate to the project root.
+
+```bash
+git clone https://github.com/YOUR_USERNAME/CSBS-5th-Sem.git
+cd CSBS-5th-Sem
+```
+
+Start a local HTTP server using Python.
+
+```bash
+python -m http.server 5500
+```
+
+Open http://localhost:5500 in your browser.
+
+Alternatively, use the Live Server extension in VS Code.
+
+## Branching Strategy
+
+| Branch | Purpose |
+|--------|---------|
+| main | Stable application |
+| develop | Active development |
+| feature/* | New functionality |
+| fix/* | Bug fixes |
+| hotfix/* | Urgent production fixes |
+
+## Maintainer
+
+**Eiladri**
+
+B.Tech — Computer Science and Business Systems  
+Techno Main Salt Lake
+
+## License
+
+Private repository. All rights reserved for original project code.
+
+Third-party educational resources remain the property
+of their respective owners.
+
+---
+
+<div align="center">
+
+**CSBS - 5th Sem**
+
+Personalized learning. Structured preparation. Measurable progress.
+
+</div>
