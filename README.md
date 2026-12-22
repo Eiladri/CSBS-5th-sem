@@ -1,6 +1,6 @@
 <div align="center">
 
-# Mission 9+
+# CSBS - 5th Sem
 
 ### Academic Preparation Workspace
 
@@ -109,32 +109,6 @@ continues.
 | Authorization | Row Level Security | Planned |
 | Hosting | Vercel | Planned |
 
-## Development Roadmap
-
-### V1.0 — Personal Workspace
-
-- [x] Academic dashboard
-- [x] Study planning
-- [x] Subject management
-- [x] Progress tracking
-- [x] Guided learning foundation
-
-### V1.5 — Multi-user Foundation
-
-- [ ] Google authentication
-- [ ] Cloud-based persistence
-- [ ] Individual student profiles
-- [ ] Role-based authorization
-- [ ] Secure account isolation
-
-### V2.0 — Student Edition
-
-- [ ] Dedicated student interface
-- [ ] Personalized learning progress
-- [ ] Independent assessment history
-- [ ] Owner-exclusive workspace
-- [ ] Administrative content management
-- [ ] Classroom pilot deployment
 
 ## Local Development
 
@@ -165,16 +139,9 @@ Alternatively, use the Live Server extension in VS Code.
 | fix/* | Bug fixes |
 | hotfix/* | Urgent production fixes |
 
-## Privacy and Security
-
-- Personal study records should remain outside version control.
-- Credentials and database secrets must never be committed.
-- Student data must remain isolated between accounts.
-- Owner-exclusive functionality requires backend authorization.
-
 ## Maintainer
 
-**Eiladri Kumar Das**
+**Eiladri**
 
 B.Tech — Computer Science and Business Systems  
 Techno Main Salt Lake
@@ -190,7 +157,7 @@ of their respective owners.
 
 <div align="center">
 
-**Mission 9+**
+**CSBS - 5th Sem**
 
 Personalized learning. Structured preparation. Measurable progress.
 
