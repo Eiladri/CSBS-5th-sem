@@ -268,8 +268,8 @@ function mountCourse(k,focus='overview'){
    img.addEventListener('error',missing,{once:true});
    if(img.complete&&!img.naturalWidth&&img.getClientRects().length)missing();
   }
-  // Confirm access while the pointer is on its way to Play, so playback starts sooner.
-  const warm=e=>{if(e.target.closest?.('[data-course-clip]'))warmMedia(k,l)};
+  // Confirm access and prepare the video while the pointer is on its way to Play, so it starts sooner.
+  const warm=e=>{const b=e.target.closest?.('[data-course-clip]');if(b)warmMedia(k,l.clips[b.dataset.courseClip])};
   root.onpointerover=warm;root.onfocusin=warm;
  }
  if(test)$('#course-test-form').onsubmit=e=>{

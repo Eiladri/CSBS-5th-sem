@@ -127,12 +127,17 @@ function playCourseClip(k,lesson,index,restart=false){
   if(row)row.querySelector('progress').value=at-start;
  }
  const disposeOverlay=setupVideoOverlay(box,video);
- let renewal, slowTimer, retry;
+ let renewal, slowTimer, retry, waiting=false;
  function buffering(){
   if(activeClip?.video!==video || video.paused)return;
   trace?.stall();
+  waiting=true;
   status.textContent='Buffering lecture…';
   toggle.textContent='Loading…';
+  watch();
+ }
+ // Gives up only when nothing at all has arrived for 30 seconds. A slow connection keeps its progress.
+ function watch(){
   clearTimeout(slowTimer);
   slowTimer=setTimeout(()=>{
    if(activeClip?.video===video && !video.paused && video.readyState<3)
@@ -140,8 +145,9 @@ function playCourseClip(k,lesson,index,restart=false){
   },30000);
  }
  video.addEventListener('waiting',buffering);
- video.addEventListener('playing',()=>{trace?.resume();trace?.mark('playing');clearTimeout(slowTimer);status.textContent='';update()});
- video.addEventListener('pause',()=>{clearTimeout(slowTimer);status.textContent=''});
+ video.addEventListener('progress',()=>{if(waiting)watch()});
+ video.addEventListener('playing',()=>{trace?.resume();trace?.mark('playing');waiting=false;clearTimeout(slowTimer);status.textContent='';update()});
+ video.addEventListener('pause',()=>{waiting=false;clearTimeout(slowTimer);status.textContent=''});
  activeClip={video,save:remember,subject:k.subject,get index(){return index},get clip(){return clip.id},dispose(){clearInterval(renewal);clearTimeout(retry);clearTimeout(slowTimer);clearTimeout(boundaryTimer);disposeOverlay();video.onerror=video.onpause=video.onloadedmetadata=null;video.removeAttribute("src");video.load()}};
  function scheduleBoundary(){
   clearTimeout(boundaryTimer);
@@ -269,11 +275,23 @@ function playCourseClip(k,lesson,index,restart=false){
  function unavailable(message){
   if(activeClip?.video!==video)return;
   trace?.fail(message);
+  uncut.delete(source?.id); // Retry starts with the quick way again.
   closeCourseClip();
   box.innerHTML='<div class="course-cover"><h3>'+esc(message)+'</h3><button class="cta">Retry</button></div>';
   find('button').onclick=()=>playCourseClip(k,lesson,index,restart);
  }
- video.onerror=()=>unavailable(source.mode==='local file'?'The file '+source.url+' is missing or cannot be played.':'Playback failed (media error '+(video.error?.code||'unknown')+'). Retry to reconnect.');
+ video.onerror=()=>{
+  // Some files cannot be cut. Those still play whole, only with a slower start.
+  if(source.part&&video.error?.code>2){
+   trace?.fail('Playing the whole file instead');
+   wanted=loaded?video.currentTime:wanted;
+   uncut.add(source.id);
+   loaded=false;
+   source=mediaSource(k,clip);
+   return open();
+  }
+  unavailable(source.mode==='local file'?'The file '+source.url+' is missing or cannot be played.':'Playback failed (media error '+(video.error?.code||'unknown')+'). Retry to reconnect.');
+ };
  video.onloadedmetadata=()=>{
   if(video.duration<=start)return unavailable('This video ends before the segment starts');
   trace?.mark('metadata');
