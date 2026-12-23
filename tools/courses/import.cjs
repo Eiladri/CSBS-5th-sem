@@ -70,7 +70,7 @@ function importCsv(text){
    if(!r.lesson_id)notes.push('Row '+line+': "'+r.lesson_title+'" got the ID '+id+'. Copy it into lesson_id before publishing, so reordering rows never changes it.');
    u.lessons.push(l);
   }else if(l.unit!==n)throw Error(at('unit_number')+': lesson '+l.id+' is already in unit '+l.unit+'.');
-  for(const t of r.topics.split('|').map(x=>x.trim()).filter(Boolean))if(!l.topics.some(x=>x.title===t))l.topics.push({id:l.id+'-t'+(l.topics.length+1),title:t});
+  for(const t of (r.topics||'').split('|').map(x=>x.trim()).filter(Boolean))if(!l.topics.some(x=>x.title===t))l.topics.push({id:l.id+'-t'+(l.topics.length+1),title:t});
   if(r.practice_prompt)l.practice={prompt:r.practice_prompt,...(r.practice_answer&&{solution:r.practice_answer})};
   if(r.notice)l.notice=r.notice;
   if(r.resource_title||r.resource_url){
@@ -114,21 +114,22 @@ function importCsv(text){
 const courseFile=(def,from)=>'/* DRAFT made from '+from+'. Students cannot see it. Format: docs/COURSE_SCHEMA.md\n   Check with: node tools/courses/validate.cjs */\ndefineCourse('+JSON.stringify(def,null,1).replace(/</g,'\\u003c')+');\n';
 module.exports={importCsv,parseCsv,seconds,courseFile,COLUMNS};
 if(require.main===module){
- const args=process.argv.slice(2),input=args.find(a=>!a.startsWith('--'));
+ const args=process.argv.slice(2),input=args.find(a=>!a.startsWith('--')),dryRun=args.includes('--dry-run');
  try{
-  if(!input)throw Error('Name the spreadsheet: node tools/courses/import.cjs my-course.csv');
-  const {def,notes}=importCsv(fs.readFileSync(input,'utf8'));
+  if(!input)throw Error('Name the spreadsheet or JSON: node tools/courses/import.cjs my-course.csv [--dry-run] [--force]');
+  const raw=fs.readFileSync(input,'utf8');
+  const {def,notes}=input.toLowerCase().endsWith('.json')?{def:JSON.parse(raw),notes:[]}:importCsv(raw);
   if(!/^[A-Z]{2,4}$/.test(def.subject))throw Error('subject: "'+def.subject+'" must be a subject code such as DB or SE.');
   const file=path.join(ROOT,'drafts/courses',def.subject+'.js');
-  if(fs.existsSync(file)&&!args.includes('--force'))throw Error('drafts/courses/'+def.subject+'.js already exists. Add --force to replace it.');
+  if(!dryRun&&fs.existsSync(file)&&!args.includes('--force'))throw Error('drafts/courses/'+def.subject+'.js already exists. Add --force to replace it.');
   const temp=file+'.new';
   fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(temp,courseFile(def,path.basename(input)));
   const found=validateFile(temp);
   for(const x of found)console.log((x.level==='error'?'ERROR   ':'warning ')+x.where+': '+x.message);
-  if(found.some(x=>x.level==='error')){fs.rmSync(temp);throw Error('Nothing was written. Fix the spreadsheet and run this again.')}
-  fs.renameSync(temp,file);
+  if(found.some(x=>x.level==='error')){fs.rmSync(temp);throw Error('Nothing was written. Fix the input and run this again.')}
+  if(dryRun){fs.rmSync(temp);}else{fs.renameSync(temp,file);}
   for(const x of notes)console.log('note    '+x);
   const all=def.units.flatMap(u=>u.lessons);
-  console.log('Wrote drafts/courses/'+def.subject+'.js: '+def.units.length+' units, '+all.length+' lessons, '+all.reduce((s,l)=>s+(l.clips?.length||0),0)+' segments.\nNext: set '+def.subject+' to status draft in data/courses/registry.js, with file drafts/courses/'+def.subject+'.js');
+  console.log((dryRun?'Dry run valid for ':'Wrote ')+'drafts/courses/'+def.subject+'.js: '+def.units.length+' units, '+all.length+' lessons, '+all.reduce((s,l)=>s+(l.clips?.length||0),0)+' segments.'+(dryRun?'':'\nNext: set '+def.subject+' to status draft in data/courses/registry.js, with file drafts/courses/'+def.subject+'.js'));
  }catch(e){console.error(e.message);process.exitCode=1}
 }
