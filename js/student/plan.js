@@ -6,16 +6,18 @@ const examOf=c=>THEORY_EXAMS.find(e=>e.id===c);
 const examDay=c=>examOf(c)?Date.parse(examOf(c).date):null;
 const daysToExam=c=>examOf(c)?(examDay(c)-istDay())/DAY:null;
 const examOver=c=>!!examOf(c)&&Date.now()>=examOf(c).end;
-const markStudyDay=()=>{st.days[cnDate()]=true};
+const markStudyDay=()=>{st.days[courseDate()]=true};
 
 // Say plainly how complete each course is.
 function courseStatus(c){
- if(c==='CN')return ['Full course','Lessons, notes, tests and mock exams'];
+ const k=courseOf(c);
+ if(k)return k.tests.length&&k.mocks.length?['Full course','Lessons, notes, tests and mock exams']:['Guided course','Lessons'+(k.tests.length?' and tests':'')+'. '+(k.tests.length?'No mock exams yet.':'No mastery tests yet.')];
  if(subjectData(c).chapters.length)return ['Video chapters','Lecture chapters and exercises. No mastery tests yet.'];
  return ['Topic list','Topics, exercises and one main resource. Lessons are not ready yet.'];
 }
 function studyTasks(c){
- if(c==='CN')return CN_COURSE.lessons.map(l=>({title:l.title,where:'Chapter '+l.unit,go:cnPath(l.id),done:cnDone(l)}));
+ const k=courseOf(c);
+ if(k)return k.lessons.map(l=>({title:l.title,where:'Chapter '+l.unit,go:coursePath(c,l.id),done:lessonDone(k,l)}));
  const d=subjectData(c);
  return pathUnits(c,d).flatMap(u=>u.tasks.map(t=>({title:t.title,where:u.title===t.title?'':u.title,go:'subjects/'+c+'/'+u.id,done:pathDone(d,t)})));
 }
@@ -23,11 +25,12 @@ function completion(c){
  const t=studyTasks(c),done=t.filter(x=>x.done).length;
  return {done,total:t.length,p:t.length?Math.round(done/t.length*100):0};
 }
-// Mastery needs evidence: test marks in CN, topics shown without help elsewhere.
+// Mastery needs evidence: test marks in a course with tests, topics shown without help elsewhere.
 function mastery(c){
- if(c==='CN'){
-  const scores=CN_UNITS.map((_,i)=>cnState().tests[i+1]?.score);
-  return {p:Math.round(scores.reduce((s,x)=>s+(Number.isFinite(x)?x:0),0)/(CN_UNITS.length*20)*100),label:scores.filter(x=>x>=17).length+'/'+CN_UNITS.length+' tests passed'};
+ const k=courseOf(c);
+ if(k?.tests.length){
+  const marks=k.tests.reduce((s,t)=>s+(testScore(k,t)||0),0),total=k.tests.reduce((s,t)=>s+t.total,0);
+  return {p:Math.round(marks/total*100),label:k.tests.filter(t=>testPassed(k,t)).length+'/'+k.tests.length+' tests passed'};
  }
  const topics=plannedTopics(c),done=topics.filter(t=>subjectData(c).mastery[t.id]).length;
  return {p:topics.length?Math.round(done/topics.length*100):0,label:done+'/'+topics.length+' topics without help'};
@@ -52,11 +55,11 @@ function revisionQueue(){
    return;
   }
  };
- if(!examOver('CN')){
-  const p=cnState();
-  for(const l of CN_COURSE.lessons.filter(cnDone))add('CN',l.id,l.title,cnPath(l.id),p.lessons[l.id].completedDate,p.revision);
+ for(const k of publishedCourses().filter(k=>!examOver(k.subject))){
+  const c=k.subject,p=courseState(c);
+  for(const l of k.lessons.filter(l=>lessonDone(k,l)))add(c,l.id,l.title,coursePath(c,l.id),p.lessons[l.id].completedDate,p.revision);
  }
- for(const c of THEORY.filter(c=>c!=='CN'&&!examOver(c))){
+ for(const c of THEORY.filter(c=>!courseOf(c)&&!examOver(c))){
   const d=subjectData(c);
   for(const ch of chapterList(c).filter(x=>d.lecture[x.id]))add(c,ch.id,ch.title,'subjects/'+c+'/revision',mapObj(d.completed)[ch.id],d.revision);
  }
@@ -64,10 +67,10 @@ function revisionQueue(){
 }
 function weakAreas(){
  const out=[];
- if(!examOver('CN')){
-  const p=cnState();
-  CN_UNITS.forEach((u,i)=>{const s=p.tests[i+1]?.score;if(Number.isFinite(s)&&s<17)out.push({c:'CN',title:u+' mastery test',note:s+'/20 · pass mark 17',go:cnPath('test-'+(i+1)),test:true})});
-  CN_MOCKS.forEach(m=>{const s=p.mocks[m.id]?.final;if(Number.isFinite(s)&&s<60)out.push({c:'CN',title:m.title,note:s+'/70 · aim for 60',go:cnPath(m.id),test:true})});
+ for(const k of publishedCourses().filter(k=>!examOver(k.subject))){
+  const c=k.subject;
+  for(const t of k.tests){const s=testScore(k,t);if(Number.isFinite(s)&&s<t.pass)out.push({c,title:t.title,note:s+'/'+t.total+' · pass mark '+t.pass,go:coursePath(c,t.id),test:true})}
+  for(const m of k.mocks){const s=mockScore(k,m);if(Number.isFinite(s)&&s<m.pass)out.push({c,title:m.title,note:s+'/'+m.total+' · aim for '+m.pass,go:coursePath(c,m.id),test:true})}
  }
  for(const c of THEORY.filter(c=>!examOver(c))){
   const n=pyqRows(c).filter(q=>pyqRecord(c,q).rating==='Needs revision').length;

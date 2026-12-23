@@ -64,10 +64,10 @@ body:has(:fullscreen) .ambient{visibility:hidden}
 }
 
 /* A pointer-following highlight sits underneath the text and buttons. */
-:where(.workspace-banner,.glass,.workspace-tools button,.library-card,.cn-clip,.subject-item,.cn-question-card,.path-unit){
+:where(.workspace-banner,.glass,.workspace-tools button,.library-card,.course-clip,.subject-item,.course-question-card,.path-unit){
  position:relative;isolation:isolate;
 }
-:is(.workspace-banner,.glass,.workspace-tools button,.library-card,.cn-clip,.subject-item,.cn-question-card,.path-unit)::after{
+:is(.workspace-banner,.glass,.workspace-tools button,.library-card,.course-clip,.subject-item,.course-question-card,.path-unit)::after{
  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;
  --accent:var(--subject,var(--c,var(--b)));
  background:radial-gradient(265px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 100%);
@@ -77,8 +77,8 @@ body:has(:fullscreen) .ambient{visibility:hidden}
 .workspace-banner::after{background:radial-gradient(410px circle at var(--x,50%) var(--y,50%),#ffb08a26,transparent)}
 .workspace-banner .face,.exam-countdown{transition:box-shadow .4s ease,transform .45s var(--ez)}
 @media(hover:hover){
- :is(.workspace-banner,.glass,.workspace-tools button,.library-card,.cn-clip,.subject-item,.cn-question-card,.path-unit):hover::after{opacity:1}
- .glass:has(.glass:hover,.subject-item:hover,.cn-clip:hover,.cn-question-card:hover,.path-unit:hover,.library-card:hover)::after{opacity:0}
+ :is(.workspace-banner,.glass,.workspace-tools button,.library-card,.course-clip,.subject-item,.course-question-card,.path-unit):hover::after{opacity:1}
+ .glass:has(.glass:hover,.subject-item:hover,.course-clip:hover,.course-question-card:hover,.path-unit:hover,.library-card:hover)::after{opacity:0}
  .workspace-banner:hover .face{box-shadow:0 0 0 2px #ffc3a4,0 0 28px #ff905359;transform:scale(1.035)}
  .workspace-banner:hover .exam-countdown{box-shadow:0 0 26px #ff965723;transform:scale(1.03)}
 }

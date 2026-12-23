@@ -5,13 +5,13 @@ const pyqState=c=>mapObj(st.pyq[c]);
 const pyqRecord=(c,q)=>mapObj(pyqState(c).records?.[q.id]);
 const pyqButton=(c,mode,label)=>`<button data-go="bank/${c}${mode?'/'+mode:''}">${esc(label)} →</button>`;
 function defaultPyqSubject(){
- return [st.learning.last,nextExam()?.id,'CN'].find(c=>THEORY.includes(c)&&pyqRows(c).length);
+ return [st.learning.last,nextExam()?.id,...publishedCourses().map(k=>k.subject),...THEORY].find(c=>THEORY.includes(c)&&pyqRows(c).length);
 }
 function practiceTabs(general){
  return `<div class="practice-tabs" role="navigation" aria-label="Practice bank">
  <button data-go="bank" ${general?'':'aria-current="page"'}>PYQ Bank</button>
  <button data-go="bank/general" ${general?'aria-current="page"':''}>General Practice</button>
- <button data-go="subjects/CN/assessments">CN tests & mocks</button></div>`;
+ ${publishedCourses().filter(k=>k.tests.length||k.mocks.length).map(k=>`<button data-go="subjects/${k.subject}/assessments">${k.subject} tests${k.mocks.length?' & mocks':''}</button>`).join('')}</div>`;
 }
 function pyqExam(e){
  return e&&pyqRows(e.id).length?pyqButton(e.id,'revision','Revise '+e.id+' PYQs'):'';
@@ -24,8 +24,8 @@ function pyqStrip(c,page){
  if(page==='resources')return '';
  const rows=pyqRows(c),part=route.split('/')[2];
  if(!rows.length)return page==='bank'?pyqButton(c,'','PYQs pending'):'';
- const lesson=c==='CN'?CN_COURSE.lessons.findIndex(l=>l.id===part)+1:0;
- if(lesson)return rows.some(q=>q.lesson===lesson)?pyqButton(c,'l'+lesson,'Lesson PYQs'):pyqButton(c,'u'+CN_COURSE.lessons[lesson-1].unit,'Chapter PYQs');
+ const lesson=courseView(c)?.lessons.find(l=>l.id===part);
+ if(lesson)return rows.some(q=>q.lesson===lesson.pyq)?pyqButton(c,'l'+lesson.pyq,'Lesson PYQs'):rows.some(q=>q.unit===lesson.unit)?pyqButton(c,'u'+lesson.unit,'Chapter PYQs'):'';
  if(page==='assessments'&&part!=='assessments')return '';
  const solved=rows.filter(q=>pyqRecord(c,q).rating==='Confident').length;
  const exam=pyqState(c).exam;
@@ -47,13 +47,6 @@ const pqSelect=(key,values,value,title)=>`<select aria-label="${title}" data-pq-
 const pqAction=(action,label,cls='',extra='')=>`<button class="${cls}" data-pq="${esc(action)}" ${extra}>${label}</button>`;
 const pqIcon=(path,fill=false)=>`<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="${fill?'currentColor':'none'}" aria-hidden="true"><path d="${path}"/></svg>`;
 const pqBookmark=saved=>pqIcon('M5 4Q5 3 6 3H18Q19 3 19 4V21L12 16L5 21Z',saved);
-// Only jump into a clip for a topic with a known segment.
-function pqClip(q){
- const n=Number(q.id.split('-').pop());
- if([1,2,7,8,15,16,17,21,22,29,30,31,36,37,38,40,41,42,43,44,45,46,47,48,49,50,51,53,54,57,59,60,61,62,66,67,68].includes(n))return 0;
- if([18,19,20,23,24,26,32,33,39,52,58,74].includes(n))return 1;
- if(n===25)return 2;
-}
 const pqTitle=q=>({'CN-U1-001':'OSI reference model','CN-U1-002':'TCP/IP vs OSI'}[q.id]||q.topic);
 const pqMarks=q=>q.marks.match(/\b\d{1,2}\b/g)||[];
 function pyqPage(c,mode='all'){
@@ -103,11 +96,11 @@ function pqBrowse(c,mode){
  ${pqDetail(c,q,v,rows,i)}</div>`:`<div class="glass">No matching questions. ${pqAction('reset','Clear filters')}</div>`}`;
 }
 function pqDetail(c,q,v,rows,i){
- const r=pyqRecord(c,q),l=c==='CN'?CN_COURSE.lessons[q.lesson-1]:null;
- const clip=l&&pqClip(q);
- const mapped=['BS','ERP','SE'].includes(c)&&pathUnits(c)[0]?.id==='planned';
- const destination=l?.id||(c==='DB'?pathUnits(c)[q.lesson-1]?.id:null)||'chapters';
- const label=l?.title||(c==='DB'?pathUnits(c)[q.lesson-1]?.title:null)||'Chapters';
+ const r=pyqRecord(c,q),k=courseOf(c),l=pyqLesson(k,q);
+ const clip=l&&pyqClipIndex(k,q);
+ const mapped=!k&&['BS','ERP','SE'].includes(c)&&pathUnits(c)[0]?.id==='planned';
+ const destination=l?.id||(!k&&c==='DB'?pathUnits(c)[q.lesson-1]?.id:null)||'chapters';
+ const label=l?.title||(!k&&c==='DB'?pathUnits(c)[q.lesson-1]?.title:null)||'Chapters';
  const priority=!q.count?(/gap|not yet/i.test(q.status)?'Syllabus gap':'Provisional'):q.count>=3?'Frequently repeated':q.count>=2&&pqMarks(q).some(m=>+m>=5)?'High priority':'Standard';
  return `<article class="glass pq-detail"><div class="pq-top"><div class="k">Unit ${q.unit} · ${esc(q.topic)}</div>${pqAction('save:'+q.id,pqBookmark(r.saved),'','aria-label="Save question" aria-pressed="'+!!r.saved+'"')}</div>
  <h3>${esc(q.text)}</h3>
@@ -151,13 +144,13 @@ function pqTest(c){
  if(!e.done&&Date.now()>=e.deadline){e.done=true;save()}
  if(!e.done)pyqTimer=setInterval(()=>{
   if(Date.now()>=e.deadline){e.done=true;save();pqRefresh()}
-  else if($('#pq-time'))$('#pq-time').textContent=cnTime(Math.ceil((e.deadline-Date.now())/1000));
+  else if($('#pq-time'))$('#pq-time').textContent=clockTime(Math.ceil((e.deadline-Date.now())/1000));
  },500);
  const item=e.items[e.index],q=pyqRows(c).find(x=>x.id===item.id);
  const total=e.items.reduce((s,t)=>s+t.mark,0),score=e.items.reduce((s,t)=>s+(e.scores[t.id]||0),0);
  const answered=e.items.filter(t=>e.answers[t.id]?.trim()).length;
  return `<div class="glass pq-detail"><div class="pq-top"><b>${esc(e.title)} · <span id="pq-count">${answered}</span>/${e.items.length} answered</b>
- ${e.done?`<b>Self-assessed · ${score}/${total}</b>`:`<b id="pq-time">${cnTime(Math.ceil((e.deadline-Date.now())/1000))}</b>`}</div>
+ ${e.done?`<b>Self-assessed · ${score}/${total}</b>`:`<b id="pq-time">${clockTime(Math.ceil((e.deadline-Date.now())/1000))}</b>`}</div>
  <div class="row">${e.items.map((x,i)=>pqAction('index:'+i,(i+1)+(e.answers[x.id]?.trim()?' ✓':''),i===e.index?'cta':'')).join('')}</div>
  <div class="k">Question ${e.index+1} · ${item.mark===1?'1 mark · Answer one key point only':item.mark===5?'5 marks · Give a concise explanation':'15 marks · Develop a full answer with examples'}</div><h3>${esc(q.text)}</h3>
  <textarea data-pq-test aria-label="Test answer" ${e.done?'readonly':''} placeholder="Write your answer…">${esc(e.answers[q.id])}</textarea>
@@ -214,11 +207,11 @@ function pqHandle(action,value){
   }
   return;
  }
- if(action==='clip'&&c==='CN'){
-  const lesson=CN_COURSE.lessons[q.lesson-1],index=pqClip(q);
-  go(cnPath(lesson.id));
-  document.querySelector('.cn-clips [data-cn-clip="'+index+'"]')?.click();
-  $('#cn-player')?.scrollIntoView({block:'center'});
+ if(action==='clip'&&courseOf(c)){
+  const k=courseOf(c),index=pyqClipIndex(k,q);
+  go(coursePath(c,pyqLesson(k,q).id));
+  document.querySelector('.course-clips [data-course-clip="'+index+'"]')?.click();
+  $('#course-player')?.scrollIntoView({block:'center'});
   return;
  }
  if(action==='reset')Object.assign(v,{unit:'',marks:'',search:'',tab:'All questions',id:null,writing:false});
