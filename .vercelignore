@@ -6,3 +6,7 @@ docs
 *.py
 *.cmd
 .github
+drafts
+tools
+templates
+.env.example
