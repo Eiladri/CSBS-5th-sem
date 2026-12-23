@@ -136,10 +136,25 @@ node tests/preview.cjs
 
 Open http://localhost:8080 and choose a sample account. It never contacts the real database.
 
+### Universal Course Engine
+
+Mission 9+ uses a data-driven, subject-independent Universal Course Engine (`js/courses/`, `data/courses/`, `css/course.css`, `api/video.js`).
+New subjects can be added with structured data files, registered media assets, and thumbnails without writing new renderers, video players, or streaming APIs.
+
+- Architecture: [docs/COURSE_ENGINE.md](docs/COURSE_ENGINE.md)
+- Schema v1: [docs/COURSE_SCHEMA.md](docs/COURSE_SCHEMA.md)
+- Authoring guide: [docs/COURSE_AUTHORING.md](docs/COURSE_AUTHORING.md)
+- Media & Google Drive setup: [docs/MEDIA_SETUP.md](docs/MEDIA_SETUP.md)
+- Legacy CN migration & audit: [docs/COURSE_MIGRATION.md](docs/COURSE_MIGRATION.md) · [docs/COURSE_ENGINE_AUDIT.md](docs/COURSE_ENGINE_AUDIT.md)
+
 ### Tests
 
 ```bash
+node tests/courses/engine.cjs
+node tests/courses/video-api.cjs
+node tests/cn-drive.cjs
 node tests/account-unit.cjs
+node scripts/course-manifest.cjs --validate data/courses/cn.js --check-thumbnails
 npm install --no-save @electric-sql/pglite playwright && npx playwright install chromium
 node tests/permissions/rls.cjs
 node tests/account-smoke.cjs
