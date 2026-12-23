@@ -70,12 +70,16 @@ function courseQuiz(l,record){
 }
 const clipButton=offset=>offset?'Resume · '+clockTime(Math.floor(offset)):'Play segment';
 function courseSegments(k,lesson){
- const {clips}=lesson,recent=latestClip(k,[lesson]),selected=recent?.index??0,thumb=clips[selected].thumb;
- const play=`<button class="cta" data-course-clip="${selected}">▶ ${recent?'Resume · '+recent.time:'Play segment '+(selected+1)}</button>`;
+ const {clips}=lesson,recent=latestClip(k,[lesson]),selected=recent?.index??0,clip=clips[selected],thumb=clip.thumb;
+ const label=recent?'Resume learning · '+recent.time:'Start learning';
+ const from=clip.sourceStart??clip.start,length=clip.end-clip.start,range=clockTime(from)+' – '+clockTime(clip.sourceEnd??from+length);
+ const play=thumb
+  ?`<button class="cta" data-course-clip="${selected}">▶ ${recent?'Resume · '+recent.time:'Play segment '+(selected+1)}</button>`
+  :`<button class="cta" data-course-clip="${selected}" aria-label="${esc(label)}">▶</button>`;
+ const idleMeta=`<div class="course-cover-meta"><span class="k">Segment ${selected+1} of ${clips.length}</span><strong>${esc(label)}</strong><span class="mu">${k.source?esc(k.source)+' · ':''}${clockTime(length)} (${range})</span></div>`;
  const player=`<div class="course-deck"><div class="k">MISSION 9+ · LESSON PLAYER</div>
  <div id="course-player" class="course-player"><div class="course-cover${thumb?' course-poster':''}">
- ${thumb?`<img src="${esc(thumb)}" alt="${esc(lesson.title)}">`:`<h3>${esc(lesson.title)}</h3>`}
- ${play}
+ ${thumb?`<img src="${esc(thumb)}" alt="${esc(lesson.title)}">${play}`:`${play}${idleMeta}`}
  </div></div></div>`;
  return player+'<div class="course-keys mu">Space · Play / pause &nbsp; ← / → · Skip 10s &nbsp; F · Fullscreen</div><div class="course-clips">'+clips.map((clip,i)=>{
    const offset=clipPosition(k,clip)-clip.start,length=clip.end-clip.start,from=clip.sourceStart??clip.start;
