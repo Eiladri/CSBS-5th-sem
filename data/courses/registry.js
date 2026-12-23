@@ -7,9 +7,9 @@
 const COURSE_REGISTRY=[
  {subject:'DB',status:'draft',file:'drafts/courses/DB.js'},
  {subject:'CN',status:'published',file:'data/courses/CN.js'},
- {subject:'SE',status:'coming-soon'},
- {subject:'ML',status:'coming-soon'},
- {subject:'BS',status:'coming-soon'},
- {subject:'ERP',status:'coming-soon'},
- {subject:'CO',status:'coming-soon'}
+ {subject:'SE',status:'draft',file:'drafts/courses/SE.js'},
+ {subject:'ML',status:'draft',file:'drafts/courses/ML.js'},
+ {subject:'BS',status:'draft',file:'drafts/courses/BS.js'},
+ {subject:'ERP',status:'draft',file:'drafts/courses/ERP.js'},
+ {subject:'CO',status:'draft',file:'drafts/courses/CO.js'}
 ];
