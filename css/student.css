@@ -32,6 +32,9 @@
 .invite-form{display:flex;gap:8px;margin:14px 0}
 .invite-form input{flex:1;min-width:0}
 .preview-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;padding:10px 14px;border:1px solid #ffb08a66;border-radius:12px;background:#ffb08a14;font-size:13px}
+#brand-title{font-size:15px;white-space:nowrap;letter-spacing:-.02em}
+.course-availability{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:12px 0;padding:12px 16px;font-size:13px}
+.course-availability p{margin:0}
 .course-online{font-size:13px;margin:8px 0 0}
 @media(max-width:960px){.student-focus,.console-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:690px){

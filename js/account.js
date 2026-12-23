@@ -38,8 +38,12 @@ const account = (() => {
     return p.photo?'<img alt="" referrerpolicy="no-referrer" src="'+esc(p.photo)+'">':esc(initials||'S');
   }
   function bindAvatars() {
-    $id('brand-avatar').innerHTML=avatar()+'<b>9+</b>';
+    const owner=role==='owner'&&!kept;
+    const badge=owner?'9+':'CS',title=owner?'Mission 9+':'CSBS - 5th sem';
+    $id('brand-avatar').innerHTML=avatar()+'<b>'+badge+'</b>';
     $id('brand-avatar').setAttribute('aria-label',profile().name);
+    if($id('brand-title'))$id('brand-title').textContent=title;
+    document.title=owner?'Mission 9+ | CSBS Semester V':'CSBS - 5th sem | Academic Learning Platform';
     document.querySelectorAll('.account-avatar img,.em img').forEach(img=>img.addEventListener('error',()=>{
       img.replaceWith(document.createTextNode(profile().name.split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase()));
     },{once:true}));
@@ -59,7 +63,9 @@ const account = (() => {
     document.querySelector('.study-checkpoint')?.remove();$id('tools').replaceChildren();$id('preview-bar').hidden=true;
     for(const k of Object.keys(courseFilters))delete courseFilters[k];draftStates.clear();resetMedia();query='';filter='ALL';
     clearInterval(courseTimer);$id('app-sidebar').hidden=$id('app-workspace').hidden=true;
-    $id('main').replaceChildren(); $id('nav').replaceChildren(); $id('brand-avatar').innerHTML='<b>9+</b>';
+    $id('main').replaceChildren(); $id('nav').replaceChildren(); $id('brand-avatar').innerHTML='<b>CS</b>';
+    if($id('brand-title'))$id('brand-title').textContent='CSBS - 5th sem';
+    document.title='CSBS - 5th sem | Academic Learning Platform';
     const dialog=$id('dlg');if(dialog.open)dialog.close();dialog.replaceChildren();
   }
   async function load(session, force=false) {
@@ -217,7 +223,7 @@ const account = (() => {
         if(token!==epoch||!ready)return false;
         st={...data,profile:st.profile};save();render();toast('Backup restored');
       });
-    }catch{toast('Invalid backup. Only restore your own trusted Mission 9+ export.');}
+    }catch{toast('Invalid backup. Only restore your own trusted backup export.');}
   }
   /* Interface only. A student who forced this on would still be refused by the database. */
   async function preview(on){
@@ -229,7 +235,7 @@ const account = (() => {
     }else{st=kept;kept=null;}
     lastResource=null;lastTask=null;query='';filter='ALL';
     $id('preview-bar').hidden=!kept;$id('account-bar').hidden=!!kept;
-    renderTools();route='home';history.replaceState({r:route,d:0},'','#home');render(true);
+    renderTools();bindAvatars();route='home';history.replaceState({r:route,d:0},'','#home');render(true);
   }
   // Owner requests. Row-level security refuses them for anyone else.
   async function roster(){const {data,error}=await client.rpc('mission9_roster');if(error)throw error;return data;}
@@ -267,5 +273,5 @@ const account = (() => {
       setTimeout(()=>load(session),0);
     });
   }
-  return {videoSession,get ready(){return ready},get isOwner(){return role==='owner'&&!kept},get previewing(){return !!kept},profile,avatar,bindAvatars,start,queue,restore,preview,roster,invite,revoke};
+  return {videoSession,get ready(){return ready},get isOwner(){return role==='owner'&&!kept},get previewing(){return !!kept},profile,avatar,bindAvatars,editProfile,signOut,start,queue,restore,preview,roster,invite,revoke};
 })();

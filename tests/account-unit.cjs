@@ -44,10 +44,16 @@ const login=id=>{session={user:{id,email:id+'@example.test',user_metadata:{name:
  assert.equal(run('st.notes.secret'),'private alpha');
  assert.equal(run('lectureStat("DB").done'),1);
  // A student cannot restore files or open the owner's pages, even by calling them directly.
- assert.equal(run('account.isOwner'),false);assert.equal(run('allowed("console")||allowed("settings")||allowed("dsa")'),false);
+ assert.equal(run('account.isOwner'),false);assert.equal(run('allowed("console")||allowed("dsa")'),false);
+ assert.equal(run('allowed("settings")&&allowed("exams")&&allowed("labs")&&allowed("resources")'),true);
+ assert.doesNotMatch(run('V.settings()'),/id="file"|data-a="reset"/);
+ assert.match(run('V.settings()'),/data-a="editProfile"/);
+ assert.match(run('courseStatus("DB")[0]'),/Guided course pending/);
+ assert.doesNotMatch(run('courseStatus("DB").join(" ")'),/\bdraft\b/i);
  dialog=null;await run('account.restore')({size:10,text:async()=>'{}'});assert.equal(dialog,null);
  await run('account.preview')(true);assert.equal(run('account.previewing'),false);
  login('owner');await until(()=>run('account.ready')&&run('account.isOwner'));
+ assert.match(run('V.settings()'),/id="file"/);assert.match(run('V.settings()'),/data-a="reset"/);
  run('st.profile={name:"Owner",target:"9+",completed:true};save()');
  const data={done:{},notes:{legacy:'owner backup'},lab:{},extra:{},hours:{},edits:{},subjects:{DB:{lecture:{ch1:true,ch2:true}},CN:{courseV2:{lessons:{},playback:{'x-0':{start:0,end:9,at:4}}}}},learning:{last:'CN'},pyq:{CN:{records:{[run('pyqRows("CN")[0].id')]:{rating:'Confident',answer:'kept'}}}},profile:{name:'Wrong name'}};
  await run('account.restore')({size:500,text:async()=>JSON.stringify({version:1,data})});

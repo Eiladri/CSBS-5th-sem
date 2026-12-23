@@ -9,7 +9,7 @@ window.MISSION9_STUDY_LIBRARY = {
         {
           "id": "cn-textbook",
           "type": "textbook",
-          "title": "Mission 9+ Integrated Computer Networks Textbook",
+          "title": "Integrated Computer Networks Textbook",
           "chapter": null,
           "pages": 28,
           "bookPages": [
