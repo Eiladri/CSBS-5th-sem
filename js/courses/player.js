@@ -68,7 +68,7 @@ function setupVideoOverlay(box,video){
 function closeCourseClip(){
  if(!activeClip)return;
  activeClip.save();
- activeClip.video.pause();
+ activeClip.video?.pause?.();
  activeClip.dispose();
  activeClip=null;
 }
@@ -79,6 +79,13 @@ function playCourseClip(k,lesson,index,restart=false){
  closeCourseClip();
  let wanted=restart?start:clipPosition(k,clip); // Where to begin once the file is ready.
  const player=$('#course-player');
+ if(source?.provider==='unavailable'){
+  player.innerHTML='<div class="course-cover"><h3>'+esc(source.unavailableReason||'Lecture video is not available yet.')+'</h3></div>';
+  return;
+ }
+ if(source?.provider==='youtube'){
+  return mountEmbedPlayer(k,lesson,index,source,player);
+ }
  player.innerHTML=`<div class="course-local" tabindex="-1" role="group" aria-label="Lesson video" aria-keyshortcuts="Space F ArrowLeft ArrowRight">
   <video playsinline preload="metadata" aria-label="${esc(S[k.subject][0])} lecture"></video>
   <div class="course-panel">
@@ -359,6 +366,11 @@ function playCourseClip(k,lesson,index,restart=false){
    source=mediaSource(k,clip);
    return open();
   }
+  const embed=source.provider==='drive'&&mediaEmbedFallback(k,clip);
+  if(embed){
+   closeCourseClip();
+   return mountEmbedPlayer(k,lesson,index,embed,player);
+  }
   unavailable(source.mode==='local file'?'The file '+source.url+' is missing or cannot be played.':'Playback failed (media error '+(video.error?.code||'unknown')+'). Retry to reconnect.');
  };
  video.onloadedmetadata=()=>{
@@ -453,4 +465,28 @@ function playCourseClip(k,lesson,index,restart=false){
   }
  }
  open();
+}
+function mountEmbedPlayer(k,lesson,index,source,player){
+ const clip=lesson.clips[index],{start,end}=clip;
+ const trace=traceMedia(source,clip.id);
+ trace.mark('playing');
+ player.innerHTML=`<div class="course-local" tabindex="-1" role="group" aria-label="Embedded lesson video">
+  <iframe src="${esc(source.url)}" title="${esc(clip.title||lesson.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <p class="course-online mu">Playing embedded segment · ${esc(clockTime(clip.sourceStart??start))} – ${esc(clockTime(clip.sourceEnd??end))} · ${esc(S[k.subject][0])}</p>
+ </div>`;
+ const iframe=player.querySelector('iframe');
+ activeClip={
+  video:null,
+  subject:k.subject,
+  get index(){return index},
+  get clip(){return clip.id},
+  save(){
+   const {playback}=courseState(k.subject);
+   courseSave(k.subject,{playback:{...playback,[clip.id]:{start,end,at:start,updated:Date.now(),watched:true}}});
+  },
+  dispose(){
+   if(iframe){iframe.removeAttribute('src');iframe.remove()}
+  }
+ };
+ activeClip.save();
 }

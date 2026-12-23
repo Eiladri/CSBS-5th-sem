@@ -1,17 +1,36 @@
 /* Where a segment's video comes from. The browser only ever knows a logical asset ID such as
    "cn-lecture". The Drive file behind it is known to the server alone (see docs/MEDIA_SETUP.md). */
 const clipAsset=(k,clip)=>clip.asset||k.video;
+const clipSourceMeta=(k,m)=>(k.sources||[]).find(s=>s.id===m?.source)||null;
+function youtubeEmbedUrl(ref,start=0,end=0){
+ if(!/^[\w-]{11}$/.test(ref||''))return '';
+ const params=new URLSearchParams({rel:'0',modestbranding:'1',autoplay:'1'});
+ if(Number.isFinite(start)&&start>0)params.set('start',String(Math.floor(start)));
+ if(Number.isFinite(end)&&end>start)params.set('end',String(Math.ceil(end)));
+ return 'https://www.youtube-nocookie.com/embed/'+ref+'?'+params.toString();
+}
+function mediaEmbedFallback(k,clip){
+ const id=clipAsset(k,clip),m=k.media[id],src=clipSourceMeta(k,m);
+ if(!m||m.embed===false||src?.embed===false||src?.kind!=='youtube')return null;
+ const embedUrl=youtubeEmbedUrl(src.ref,clip.sourceStart??clip.start,clip.sourceEnd??clip.end);
+ return embedUrl?{id,provider:'youtube',url:embedUrl,mode:'embedded lecture',start:clip.start,end:clip.end}:null;
+}
 function mediaSource(k,clip){
  const id=clipAsset(k,clip),m=k.media[id];
  if(!m)return null;
- // The owner's own copy on this computer needs no network.
- if(m.local&&account.isOwner&&onLocalhost())return {id,url:'assets/videos/'+m.local,mode:'local file'};
- if(m.url)return {id,url:m.url,mode:'direct address'};
- // A new kind of source, such as HLS, belongs here.
+ // 1. Owner-local copy during local development.
+ if(m.local&&account.isOwner&&onLocalhost())return {id,provider:'local',url:'assets/videos/'+m.local,mode:'local file'};
+ // 2. Authorized hosted MP4 asset.
+ if(m.url)return {id,provider:'direct',url:m.url,mode:'direct address'};
+ // 3. Explicit permitted YouTube embed provider.
+ if(m.provider==='youtube'||m.embed===true){
+  return mediaEmbedFallback(k,clip)||{id,provider:'unavailable',mode:'unavailable',unavailableReason:'Embedded playback is not available for this lecture.'};
+ }
+ // 4. Authenticated Google Drive streaming via /api/video.
  const url='/api/video?asset='+encodeURIComponent(id);
- if(uncut.has(id))return {id,url,mode:'private stream, whole file',session:true};
+ if(uncut.has(id))return {id,provider:'drive',url,mode:'private stream, whole file',session:true};
  const [from,to]=clipPart(k,clip);
- return {id,url:url+'&part='+from+'-'+to,mode:'private stream',session:true,part:true};
+ return {id,provider:'drive',url:url+'&part='+from+'-'+to,mode:'private stream',session:true,part:true};
 }
 /* A browser downloads the index of the whole file before the first picture: tens of megabytes for a
    ten-hour lecture. So the server sends only the minutes around a segment, with the lecture's own times.
@@ -73,6 +92,11 @@ const MEDIA_PROBLEMS={401:'Sign in again.',403:'The service account cannot open 
 async function checkMedia(k,id){
  const m=k.media[id],row={course:k.subject,id,title:m.title||id};
  if(m.url)return {...row,ok:true,note:'Direct address. Not checked here.'};
+ if(m.provider==='youtube'||m.embed===true){
+  const src=clipSourceMeta(k,m);
+  const valid=src?.kind==='youtube'&&/^[\w-]{11}$/.test(src.ref||'')&&src.embed!==false&&m.embed!==false;
+  return {...row,ok:valid,note:valid?'Embedded YouTube lecture ('+src.ref+').':'Embedded playback disabled or invalid YouTube reference.'};
+ }
  const t0=performance.now();
  try{
   const access=await openMedia();

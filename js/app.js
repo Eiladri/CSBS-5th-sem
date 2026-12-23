@@ -14,7 +14,7 @@
         const bar = (p, c) => `<div class="bar"><i style="width:${p}%${c ? ';background:' + c : ''}"></i></div>`;
         const tag = c => `<span class="tag" style="--c:${S[c][2]}">${c}</span>`;
         const ext = (u, t, cls = '') => `<a class="${cls}" href="${esc(safeUrl(u)||'#')}" target="_blank" rel="noopener noreferrer">${t}</a>`;
-        const link = (c, off) => { if(courseOf(c))return courseLink(c,'overview',c+' guided course');const r=THEORY.includes(c)?subjectData(c).primary:null; return r?.url ? ext(r.url,esc(r.title)) : ext(RES[c][1] + (off ? '?t=' + off : ''),esc(RES[c][0])); };
+        const link = (c, off) => THEORY.includes(c) ? courseLink(c, 'overview', S[c][0]) : ext(RES[c][1] + (off ? '?t=' + off : ''), esc(RES[c][0]));
         const open = new Set();
         const todayIx = () => Math.floor((istDay() - START) / DAY);
         const OWNER_PAGES = [['home', 'Overview'], ['exams','Exam routine'], ['dsa', 'DSA · Java'], ['subjects', 'Subjects'], ['library', 'Study library'], ['labs', 'Practicals'], ['bank', 'Practice bank'], ['revision', 'Revision'], ['progress', 'My progress'], ['resources', 'Resources'], ['settings', 'Settings'], ['console', 'Creator console']];
