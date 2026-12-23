@@ -127,8 +127,21 @@ function playCourseClip(lesson,index,restart=false){
   if(row)row.querySelector('progress').value=at-start;
  }
  const disposeOverlay=setupVideoOverlay(box,video);
- let renewal;
- activeClip={video,save:remember,get index(){return index},dispose(){clearInterval(renewal);clearTimeout(boundaryTimer);disposeOverlay();video.onerror=null;video.onpause=null;video.removeAttribute("src");video.load()}};
+ let renewal, slowTimer;
+ function buffering(){
+  if(activeClip?.video!==video || video.paused)return;
+  status.textContent='Buffering lecture…';
+  toggle.textContent='Loading…';
+  clearTimeout(slowTimer);
+  slowTimer=setTimeout(()=>{
+   if(activeClip?.video===video && !video.paused && video.readyState<3)
+    unavailable('The lecture stalled. Check your connection and retry.');
+  },30000);
+ }
+ video.addEventListener('waiting',buffering);
+ video.addEventListener('playing',()=>{clearTimeout(slowTimer);status.textContent='';update()});
+ video.addEventListener('pause',()=>{clearTimeout(slowTimer);status.textContent=''});
+ activeClip={video,save:remember,get index(){return index},dispose(){clearInterval(renewal);clearTimeout(slowTimer);clearTimeout(boundaryTimer);disposeOverlay();video.onerror=null;video.onpause=null;video.removeAttribute("src");video.load()}};
  function scheduleBoundary(){
   clearTimeout(boundaryTimer);
   if(!loaded||finished||video.paused||video.seeking||activeClip?.video!==video)return;
@@ -144,7 +157,7 @@ function playCourseClip(lesson,index,restart=false){
   const elapsed=Math.max(0,Math.min(limit-start,video.currentTime-start));
   position.value=elapsed;
   time.textContent=cnTime(Math.floor(elapsed))+' / '+cnTime(Math.floor(limit-start));
-  toggle.textContent=finished?'Replay':video.paused?'Play':'Pause';
+  toggle.textContent=finished?'Replay':video.paused?'Play':video.readyState<3?'Loading…':'Pause';
  }
  function finish(advance=false){
   if(finished||activeClip?.video!==video)return;
@@ -241,7 +254,7 @@ function playCourseClip(lesson,index,restart=false){
   box.innerHTML='<div class="cn-cover"><h3>'+esc(message)+'</h3><button class="cta">Retry</button></div>';
   find('button').onclick=()=>playCourseClip(lesson,index,restart);
  }
- video.onerror=()=>unavailable('Playback interrupted. Retry to reconnect.');
+ video.onerror=()=>unavailable('Playback failed (media error '+(video.error?.code||'unknown')+'). Retry to reconnect.');
  video.onloadedmetadata=()=>{
   if(video.duration<=start)return unavailable('This video ends before the segment starts');
   limit=Math.min(video.duration,end);
@@ -292,13 +305,8 @@ function playCourseClip(lesson,index,restart=false){
    if(activeClip?.video!==video)return;
    if(!session.ok)return unavailable(session.status===503?'Video hosting is not configured.':'Unable to confirm access. Sign in again.');
    if(!first)return;
-   const check=await fetch('/api/cn',{method:'HEAD'});
-   if(activeClip?.video!==video)return;
-   if(!check.ok || !check.headers.get('content-type')?.startsWith('video/')){
-    return unavailable([403,404].includes(check.status)?'Check Drive file sharing and file ID.':'Lecture unavailable. Check the video service.');
-   }
    renewal=setInterval(()=>connect(false),180000);
-   video.src='/api/cn#t='+initial;
+   video.src='/api/cn';
    play();
   } catch {unavailable('Connection failed. Check your network and retry.')}
  }

@@ -9,12 +9,15 @@ const handler = require('../api/cn.js');
 let approved = false, driveStatus=206;
 global.fetch = async (url,options)=>{
   if(url.includes('supabase.co/'))return Response.json(approved?[{role:'student'}]:[]);
+  if(options.headers.Range==='bytes=100-100')return new Response('d',{status:206,headers:{'Content-Range':'bytes 100-100/104'}});
   assert.equal(options.headers.Range,'bytes=100-3145827');
   return new Response('data',{status:driveStatus,headers:{'Content-Range':'bytes 100-103/104'}});
 };
 async function request(method,headers={}) {
-  const res={headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},
-    writeHead(n,h){this.code=n;Object.assign(this.headers,h)},end(data){this.data=data}};
+  const res=Object.assign(new (require('node:stream').Writable)({
+    write(chunk,encoding,done){this.data=chunk;done()}
+  }),{headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},
+    writeHead(n,h){this.code=n;Object.assign(this.headers,h)},end(data){if(data)this.data=data;return require("node:stream").Writable.prototype.end.call(this)}});
   await handler({method,headers},res);
   return res;
 }

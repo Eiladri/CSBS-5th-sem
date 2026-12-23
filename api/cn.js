@@ -1,4 +1,6 @@
 // Vercel Node function. Only the configured lecture can be requested.
+const {pipeline} = require('node:stream/promises');
+const {Readable} = require('node:stream');
 const CHUNK = 3 * 1024 * 1024;
 const cookie = '__Secure-m9cn';
 const scope = 'Path=/api/cn; HttpOnly; Secure; SameSite=Strict';
@@ -43,7 +45,7 @@ module.exports = async function handler(req,res) {
     const match = range?.match(/^bytes=(\d+)-(\d*)$/);
     if (range && !match) return fail(416,'Invalid range');
     const start = Number(match?.[1] || 0);
-    const end = Math.min(Number(match?.[2] || Infinity),start+CHUNK-1);
+    const end = method === "HEAD" ? start : Math.min(Number(match?.[2] || Infinity),start+CHUNK-1);
     if (!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<start) return fail(416,'Invalid range');
     const access = await driveToken(key);
     const upstream = await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media&supportsAllDrives=true',{
@@ -64,11 +66,12 @@ module.exports = async function handler(req,res) {
       res.writeHead(200,headers);
       return res.end();
     }
-    const data = Buffer.from(await upstream.arrayBuffer());
-    if (data.length!==length) return fail(502,'Incomplete video chunk');
+    // Forward bytes immediately and cancel the upstream reader on disconnect.
     res.writeHead(206,headers);
-    res.end(data);
+    await pipeline(Readable.fromWeb(upstream.body), res);
   } catch {
+    if (res.destroyed) return;
+    if (res.headersSent) return res.destroy();
     return fail(502,'Video service unavailable');
   }
 };
