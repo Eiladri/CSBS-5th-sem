@@ -1,5 +1,5 @@
 /* The video endpoint against stand-ins for Supabase and Google Drive:  node tests/courses/video-api.cjs */
-const assert=require('node:assert/strict'),Module=require('node:module'),{Writable}=require('node:stream');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),{Writable}=require('node:stream');
 const load=Module._load;
 Module._load=function(name,...rest){return name==='google-auth-library'?{GoogleAuth:class{async getAccessToken(){return 'drive-token'}}}:load.call(this,name,...rest)};
 const video=require('../../api/video.js'),cn=require('../../api/cn.js');
@@ -22,9 +22,9 @@ const file=(url,{headers})=>{
  return new Response(new Uint8Array(end-a+1),{status:206,headers:{'Content-Range':`bytes ${a}-${end}/${size}`,'Content-Type':'video/mp4'}});
 };
 async function request(handler,method,url,headers={}){
- const res=Object.assign(new Writable({write(chunk,e,done){this.bytes=(this.bytes||0)+chunk.length;done()}}),{headers:{},
+ const res=Object.assign(new Writable({write(chunk,e,done){this.bytes=(this.bytes||0)+chunk.length;this.data=Buffer.concat([this.data||Buffer.alloc(0),chunk]);done()}}),{headers:{},
   setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},writeHead(n,h){this.code=n;this.headersSent=true;Object.assign(this.headers,h)}});
- const end=res.end;res.end=function(data){this.message=data;return end.call(this)};
+ const end=res.end;res.end=function(data){this.message=data;return Buffer.isBuffer(data)?end.call(this,data):end.call(this)};
  calls=[];
  await handler({method,url,headers},res);
  return res;
@@ -96,6 +96,33 @@ let n=0;const ok=async(name,fn)=>{drive=file;role='student';await fn();n++;conso
   await video({method:'GET',url:'/api/video?asset=db-lecture',headers:{cookie,range:'bytes=0-'}},res);
   await new Promise(r=>setTimeout(r,20));
   assert.ok(cancelled);assert.ok(signal.aborted);
+ });
+ const real=fs.readFileSync(path.join(__dirname,'../fixtures/frames.mp4')),movie=(bytes=real)=>(url,{headers})=>{
+  const [,a,b]=headers.Range.match(/bytes=(\d+)-(\d+)/).map(Number),end=Math.min(b,bytes.length-1);
+  return new Response(bytes.subarray(a,end+1),{status:206,headers:{'Content-Range':`bytes ${a}-${end}/${bytes.length}`,'Content-Type':'video/mp4'}});
+ };
+ await ok('a part is a small file of its own, the same bytes in any pieces',async()=>{
+  drive=movie();const all=await get('db-lecture&part=33-41');
+  assert.equal(all.code,206);const size=+all.headers['Content-Range'].split('/')[1];
+  assert.ok(size<real.length/2);assert.equal(all.data.length,size);assert.equal(all.headers['Content-Length'],size);
+  assert.equal((await get('db-lecture&part=33-41',{range:undefined},'HEAD')).headers['Content-Length'],String(size));
+  const pieces=[];
+  for(let at=0;at<size;at+=1777){const r=await get('db-lecture&part=33-41',{range:`bytes=${at}-${at+1776}`});assert.equal(r.code,206);assert.ok(driveCalls().length<2,'the index is read once');pieces.push(r.data)}
+  assert.ok(Buffer.concat(pieces).equals(all.data));
+  assert.equal((await get('db-lecture&part=33-41',{range:'bytes='+size+'-'})).code,416);
+ });
+ await ok('parts pass the same checks as whole files',async()=>{
+  drive=movie();
+  for(const part of ['','5','9-3','-1-5','1.5-3','0-9999999','a-b'])assert.equal((await get('db-lecture&part='+part)).code,400,part);
+  assert.equal((await get('db-draft&part=0-9')).code,404);role=null;assert.equal((await get('db-lecture&part=33-41')).code,403);assert.equal(driveCalls().length,0);
+ });
+ await ok('a file without a usable index says so, and a replaced file is read again',async()=>{
+  process.env.MEDIA_REGISTRY_JSON=process.env.MEDIA_REGISTRY_JSON.replace('db-file','new-file');
+  assert.equal((await get('db-lecture&part=0-9')).code,422);
+  drive=()=>new Response('',{status:403});assert.equal((await get('db-lecture&part=0-9')).code,403);
+  drive=movie();assert.equal((await get('db-lecture&part=0-9')).code,206,'a failure is not remembered');
+  drive=movie(Buffer.concat([real,Buffer.from([0,0,0,8,102,114,101,101])]));
+  assert.equal((await get('db-lecture&part=0-9')).code,502);assert.equal((await get('db-lecture&part=0-9')).code,206);
  });
  await ok('a broken registry never stops CN; missing settings are reported',async()=>{
   const log=console.error;let said='';console.error=m=>said+=m;
