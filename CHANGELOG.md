@@ -18,6 +18,12 @@ All notable changes to Mission 9+ are documented here.
 - Computer Networks runs on the course engine. Lessons, addresses and saved progress are the same
 - Daily plan, revision, weak areas, results and Continue learning work for every published course
 - The local server lets the browser jump inside a long video
+- The video service runs in Tokyo, next to the database
+
+### Fixed
+
+- Long lectures stalled before starting, because each segment downloaded the index of the whole file. The server now sends only the lesson
+- A slow connection was reported as a stall while video was still arriving
 
 ### Removed
 

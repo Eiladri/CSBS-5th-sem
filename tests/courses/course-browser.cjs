@@ -30,7 +30,8 @@ let n=0;
    const [clip]=await run(()=>courseOf('CN').lessons[2].clips);
    await page.locator('.course-clips button').first().click();await playing(clip.id);
    assert.ok(await time()>=clip.start&&await time()<clip.start+10);
-   assert.deepEqual(requests.slice(0,2),['POST ','GET ?asset=cn-lecture']);
+   assert.equal(requests[0],'POST ');
+   assert.deepEqual([...new Set(requests.filter(r=>r.startsWith('GET')))],['GET ?asset=cn-lecture&part=2922-3291'],'only this lesson is asked for');
    await page.locator('.course-forward').click();await page.waitForFunction(s=>activeClip.video.currentTime>=s+9,clip.start);
    await page.keyboard.press('ArrowLeft');await page.waitForFunction(s=>activeClip.video.currentTime<s+9,clip.start);
    await page.keyboard.press('Space');assert.ok(await run(()=>activeClip.video.paused));
@@ -63,7 +64,7 @@ let n=0;
    assert.ok(await run(()=>activeClip.video===first&&document.querySelectorAll('video').length===1),'the same element is reused');
    assert.ok(await time()<5,'an extracted clip starts at 0');
    assert.equal(await run(()=>sounds[0]),true,'the first file was silent before the second opened');
-   assert.ok(requests.includes('HEAD ?asset=se-short'),'the next file was woken first');
+   assert.ok(requests.includes('HEAD ?asset=se-short&part=0-'+await run(()=>Math.ceil(courseOf('SE').lessons[0].clips[1].end))),'the next file was woken first');
    assert.equal(requests.filter(r=>r==='POST ').length<=1,true,'access is confirmed once');
    const p=await run(()=>st.subjects.SE.courseV2.playback);
    assert.equal(p['se-l01-0'].watched,true);assert.ok(!p['se-l01-1'].watched);
@@ -89,6 +90,22 @@ let n=0;
    await page.locator('.course-cover [data-course-clip]').click();await page.getByText('Connection failed').waitFor();
    await page.unroute('**/api/video**');await page.locator('.course-cover button').click();await playing('se-l02-0');
    assert.ok(await time()>=229);
+  });
+  await ok('a file that cannot be cut still plays whole, from the same place',async()=>{
+   await go('subjects/SE');await page.route('**/api/video?*part=*',r=>r.fulfill({status:422,body:''}));await run(()=>resetMedia());
+   await go('subjects/SE/se-l02');requests.length=0;await page.locator('.course-cover [data-course-clip]').click();await playing('se-l02-0');
+   assert.ok(await time()>=229);assert.ok(requests.includes('GET ?asset=se-long'),requests.join());
+   await page.unroute('**/api/video?*part=*');await run(()=>resetMedia());
+  });
+  await ok('a slow connection is not a stall while data still arrives; silence is',async()=>{
+   await go('subjects/SE');await go('subjects/SE/se-l02');await page.route('**/api/video?*',()=>{}); // Never answers.
+   // Half a second stands for the 30 seconds of the real limit.
+   await run(()=>{const real=setTimeout;window.setTimeout=(f,ms,...a)=>real(f,ms===30000?500:ms,...a)});
+   await page.locator('.course-cover [data-course-clip]').click();await page.waitForFunction(()=>activeClip?.video.hasAttribute('src'));
+   await run(async()=>{for(let i=0;i<8;i++){activeClip.video.dispatchEvent(new Event('progress'));await new Promise(r=>setTimeout(r,200))}});
+   assert.ok(await run(()=>!!activeClip),'still loading after three limits');
+   await page.getByText('The lecture stalled').waitFor({timeout:3000});
+   await page.unroute('**/api/video?*');await page.locator('.course-cover button').click();await playing('se-l02-0');
   });
 
   await ok('sections without data are left out; reading-only and video-only lessons work',async()=>{
@@ -155,7 +172,7 @@ let n=0;
    await o.go('console');
    await o.page.locator('#media-check').click();
    await o.page.waitForFunction(()=>[...document.querySelectorAll('[data-media]')].every(e=>/^[✓✕]/.test(e.textContent)));
-   assert.match(await o.page.locator('[data-media="CN/cn-lecture"]').innerText(),/^✓ 0 MB · access \d+ ms · video \d+ ms$/);
+   assert.match(await o.page.locator('[data-media="CN/cn-lecture"]').innerText(),/^✓ 0 MB · access \d+ ms · video \d+ ms · quick start ready in \d+ ms$/);
    assert.match(await o.page.locator('[data-media="SE/se-draft"]').innerText(),/^✕.*students cannot play/);
    if(shots)await o.page.screenshot({path:path.join(shots,'console.png'),fullPage:true});
    const before=await o.run(()=>JSON.stringify(st.subjects.DB||null));
