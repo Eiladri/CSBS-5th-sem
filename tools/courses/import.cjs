@@ -97,6 +97,7 @@ function importCsv(text){
     const ref=r.source_ref.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1]||r.source_ref,sourceKey=r.source_type+'|'+(ref||r.source_title);
     if(!sources.has(sourceKey))sources.set(sourceKey,{id:slug(r.source_title)||'source-'+(sources.size+1),kind:r.source_type.toLowerCase()||'other',...(ref&&{ref}),...(r.educator&&{educator:educators.get(r.educator).id}),title:r.source_title});
     m.source=sources.get(sourceKey).id;
+    if(r.source_type.toLowerCase()==='youtube')m.provider='youtube';
    }
   }
   const number=r.segment_number?Number(r.segment_number):l.clips.length+1;

@@ -30,7 +30,7 @@ function mediaSource(k,clip){
  if(m.local&&account.isOwner&&onLocalhost())return {id,provider:'html5',url:'assets/videos/'+m.local,mode:'local file'};
  if(m.url)return {id,provider:'html5',url:m.url,mode:'direct address'};
  const src=m.source&&Array.isArray(k.sources)?k.sources.find(s=>s.id===m.source):null;
- const ytId=(src?.kind==='youtube'&&extractYouTubeId(src.ref||src.url))||(m.provider==='youtube'&&extractYouTubeId(m.youtubeId||m.ref));
+ const ytId=(m.provider==='youtube'||m.youtubeId)?extractYouTubeId(m.youtubeId||m.ref||src?.ref||src?.url):null;
  if(ytId)return {id,provider:'youtube',videoId:ytId,url:'https://www.youtube.com/watch?v='+ytId,mode:'youtube',title:m.title||src?.title||id};
  // A new kind of source, such as HLS, belongs here.
  const url='/api/video?asset='+encodeURIComponent(id);
@@ -99,7 +99,7 @@ async function checkMedia(k,id){
  const m=k.media[id],row={course:k.subject,id,title:m.title||id};
  if(m.url)return {...row,ok:true,note:'Direct address. Not checked here.'};
  const src=m.source&&Array.isArray(k.sources)?k.sources.find(s=>s.id===m.source):null;
- const ytId=(src?.kind==='youtube'&&extractYouTubeId(src.ref||src.url))||(m.provider==='youtube'&&extractYouTubeId(m.youtubeId||m.ref));
+ const ytId=(m.provider==='youtube'||m.youtubeId)?extractYouTubeId(m.youtubeId||m.ref||src?.ref||src?.url):null;
  if(ytId)return {...row,ok:true,note:'YouTube ('+ytId+'). Verified in browser.'};
  const t0=performance.now();
  try{

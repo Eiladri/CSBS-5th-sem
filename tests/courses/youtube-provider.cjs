@@ -31,25 +31,17 @@ assert.strictEqual(ctx.extractYouTubeId('YRnjGeQbsHQ'),'YRnjGeQbsHQ');
 assert.strictEqual(ctx.extractYouTubeId('https://example.com/watch?v=YRnjGeQbsHQ'),null);
 assert.strictEqual(ctx.extractYouTubeId('not-a-url'),null);
 
-// 2. Media provider selection
-const ytCourse={
- subject:'DB',
- video:'db-lecture',
- sources:[{id:'kg-oneshot',kind:'youtube',ref:'YRnjGeQbsHQ',title:'DBMS One Shot'}],
- media:{'db-lecture':{title:'DBMS One Shot',source:'kg-oneshot'}},
- lessons:[{clips:[{id:'db-l01-0',start:140,end:1316}]}]
-};
-const ytSrc=ctx.mediaSource(ytCourse,ytCourse.lessons[0].clips[0]);
+// 2. Media provider selection (explicit provider: 'youtube' vs CN source attribution)
+const readCourse=file=>{let d;vm.runInNewContext(fs.readFileSync(path.join(ROOT,file),'utf8'),{defineCourse:x=>{d=x}});return d;};
+const dbDef=readCourse('drafts/courses/DB.js');
+dbDef.lessons=dbDef.units.flatMap(u=>u.lessons);
+const ytSrc=ctx.mediaSource(dbDef,dbDef.lessons[0].clips[0]);
 assert.strictEqual(ytSrc.provider,'youtube');
 assert.strictEqual(ytSrc.videoId,'YRnjGeQbsHQ');
 
-const cnCourse={
- subject:'CN',
- video:'cn-lecture',
- media:{'cn-lecture':{title:'CN Lecture'}},
- lessons:[{clips:[{id:'cn-l01-0',start:0,end:60}]}]
-};
-const cnSrc=ctx.mediaSource(cnCourse,cnCourse.lessons[0].clips[0]);
+const cnDef=readCourse('data/courses/CN.js');
+cnDef.lessons=cnDef.units.flatMap(u=>u.lessons);
+const cnSrc=ctx.mediaSource(cnDef,cnDef.lessons[0].clips[0]);
 assert.strictEqual(cnSrc.provider,'html5');
 assert.strictEqual(cnSrc.session,true);
 

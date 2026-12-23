@@ -103,7 +103,7 @@ function mountCourseStudio(){
   lastCourse={
    schema:1,id:cid,subject,version:'0.1.0',title,source:'YouTube · guided course',
    sources:[{id:srcId,kind:'youtube',ref:ytId,title}],
-   media:{[assetId]:{title,source:srcId}},
+   media:{[assetId]:{title,source:srcId,provider:'youtube'}},
    video:assetId,
    units:[{id:`${cid}-u1`,title:unitTitle,lessons}]
   };
