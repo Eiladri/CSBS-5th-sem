@@ -27,8 +27,7 @@ Project > Settings > Environment Variables. A change takes effect at the next de
 
 ## Adding a video
 
-1. Use an MP4 with H.264 video and AAC audio, with its index at the front, or it starts slowly:
-   `ffmpeg -i input.mp4 -c copy -movflags +faststart output.mp4`
+1. Use an ordinary MP4 with H.264 video and AAC audio. A full lecture of any length can stay in one file: the server sends each lesson as a small part of it.
 2. Upload it to Drive. Do **not** share it by link.
 3. Share it with the service account's address (`client_email` in the key) as **Viewer**.
 4. The file ID is the part of the Drive link between `/d/` and `/view`. Put it in `MEDIA_REGISTRY_JSON` with status `draft`.
@@ -36,6 +35,12 @@ Project > Settings > Environment Variables. A change takes effect at the next de
 6. On the live site open Creator console > **Check videos**. It lists the videos of published courses. A video still marked `draft` is reported as owner only.
 
 Until then, preview the draft course with your own copy of the video in `assets/videos/`.
+
+The check also says **quick start ready** when the server can cut lessons out of the file. If it says **No quick start**, the file plays whole and a long one starts slowly. Rewriting it usually helps: `ffmpeg -i input.mp4 -c copy output.mp4`
+
+## Region
+
+`vercel.json` runs the video service in Tokyo (`hnd1`), next to the Supabase database it checks when opening or renewing a session and on cache misses. If the database moves, change the region with it. The free plan allows one region.
 
 ## Messages
 
@@ -68,7 +73,7 @@ ffprobe -v trace -i assets/videos/cn.mp4 2>&1 | grep -E "type:'(ftyp|moov|mdat)'
 ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 assets/videos/cn.mp4 | head -n 20
 ```
 
-If `moov` appears **after** `mdat`, or if a 10+ hour file has a very large `moov` atom (~12–20 MB), browsers must transfer the entire header before showing the first frame. Either rewrite with fast-start or extract per-lesson clips:
+`/api/video` includes an on-the-fly MP4 index slicer (`api/_lib/mp4.js`) that serves each lesson (`?part=start-end`) with a compact header so the browser does not download a 10+ hour `moov` atom. If **Check videos** reports `No quick start`, if `moov` appears **after** `mdat`, or if streaming still stalls on the live file, rewrite with fast-start or extract per-lesson clips:
 
 ```bash
 # Remux whole file with moov at the front (no quality loss)

@@ -175,12 +175,14 @@ function playCourseClip(k,lesson,index,restart=false){
  function onProgress(){
   if(activeClip?.video!==video)return;
   const current=bufferedTotal();
-  if(current>lastBuffered+0.01){
+  // Before metadata arrives buffered ranges are empty, so TCP progress events still prove data is flowing.
+  if(video.readyState<1||current>lastBuffered+0.01){
    lastBuffered=current;
    trace?.progress();
    noteProgress();
   }
  }
+ video.addEventListener('seeking',()=>{lastBuffered=bufferedTotal()});
  for(const event of ['loadedmetadata','loadeddata','canplay','canplaythrough','seeked'])video.addEventListener(event,noteProgress);
  video.addEventListener('progress',onProgress);
  video.addEventListener('stalled',buffering);
@@ -318,6 +320,7 @@ function playCourseClip(k,lesson,index,restart=false){
  function unavailable(message){
   if(activeClip?.video!==video)return;
   trace?.fail(message);
+  uncut.delete(source?.id); // Retry starts with the quick way again.
   closeCourseClip();
   box.innerHTML='<div class="course-cover"><h3>'+esc(message)+'</h3><button class="cta">Retry</button></div>';
   find('button').onclick=()=>playCourseClip(k,lesson,index,restart);
@@ -346,6 +349,15 @@ function playCourseClip(k,lesson,index,restart=false){
     }
    },800);
    return;
+  }
+  // Some files cannot be cut. Those still play whole, only with a slower start.
+  if(source.part&&video.error?.code>2){
+   trace?.fail('Playing the whole file instead');
+   wanted=loaded?video.currentTime:wanted;
+   uncut.add(source.id);
+   loaded=false;
+   source=mediaSource(k,clip);
+   return open();
   }
   unavailable(source.mode==='local file'?'The file '+source.url+' is missing or cannot be played.':'Playback failed (media error '+(video.error?.code||'unknown')+'). Retry to reconnect.');
  };

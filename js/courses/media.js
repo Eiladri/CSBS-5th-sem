@@ -8,7 +8,23 @@ function mediaSource(k,clip){
  if(m.local&&account.isOwner&&onLocalhost())return {id,url:'assets/videos/'+m.local,mode:'local file'};
  if(m.url)return {id,url:m.url,mode:'direct address'};
  // A new kind of source, such as HLS, belongs here.
- return {id,url:'/api/video?asset='+encodeURIComponent(id),mode:'private stream',session:true};
+ const url='/api/video?asset='+encodeURIComponent(id);
+ if(uncut.has(id))return {id,url,mode:'private stream, whole file',session:true};
+ const [from,to]=clipPart(k,clip);
+ return {id,url:url+'&part='+from+'-'+to,mode:'private stream',session:true,part:true};
+}
+/* A browser downloads the index of the whole file before the first picture: tens of megabytes for a
+   ten-hour lecture. So the server sends only the minutes around a segment, with the lecture's own times.
+   Segments that follow on in a lesson share one part, and moving between them needs no new request. */
+const uncut=new Set(); // Files the server or this browser could not play in parts.
+function clipPart(k,clip){
+ const id=clipAsset(k,clip),near=(k.lessons.find(l=>l.clips.includes(clip))?.clips||[]).filter(c=>clipAsset(k,c)===id);
+ let {start,end}=clip,size;
+ do{
+  size=end-start;
+  for(const c of near)if(c.start<=end+30&&c.end>=start-30){start=Math.min(start,c.start);end=Math.max(end,c.end)}
+ }while(end-start>size);
+ return [Math.floor(start),Math.ceil(end)];
 }
 
 // The access cookie lasts five minutes. Reuse a fresh confirmation instead of asking twice.
@@ -22,18 +38,19 @@ function openMedia(force=false){
  return access.promise;
 }
 const saveData=()=>!!navigator.connection?.saveData;
-function warmMedia(k,lesson){
- if(!saveData()&&lesson.clips.some(clip=>mediaSource(k,clip)?.session))openMedia().catch(()=>{});
+function warmMedia(k,clip){
+ const source=clip&&mediaSource(k,clip);
+ if(source?.session&&!saveData())openMedia().then(r=>{if(r.ok)warmNext(source)}).catch(()=>{});
 }
-/* Shortly before a segment ends, wake the next video if it is a different file. This asks for its
-   size only. Responses are never cached, so downloading ahead would waste the student's data. */
+/* Shortly before a segment ends, have the server prepare the next video if it is a different one. This
+   asks for its size only. Responses are never cached, so downloading ahead would waste the student's data. */
 const warmedAssets=new Set();
 function warmNext(source){
- if(!source?.session||saveData()||warmedAssets.has(source.id))return;
- warmedAssets.add(source.id);
+ if(!source?.session||saveData()||warmedAssets.has(source.url))return;
+ warmedAssets.add(source.url);
  fetch(source.url,{method:'HEAD'}).catch(()=>{});
 }
-function resetMedia(){mediaAccess=null;warmedAssets.clear();mediaLog.length=0}
+function resetMedia(){mediaAccess=null;warmedAssets.clear();uncut.clear();mediaLog.length=0}
 
 /* Timings of recent playback, kept in this tab only. The owner sees them in the Creator console. */
 const mediaLog=[];
@@ -62,8 +79,12 @@ async function checkMedia(k,id){
   if(!access.ok)return {...row,note:MEDIA_PROBLEMS[access.status]||'Access check failed ('+access.status+').'};
   const t1=performance.now(),r=await fetch('/api/video?asset='+encodeURIComponent(id),{method:'HEAD'});
   if(!r.ok)return {...row,note:MEDIA_PROBLEMS[r.status]||'Failed ('+r.status+').'};
+  // The first lesson, cut out of the file, shows whether lessons can start quickly.
+  const clip=k.lessons.flatMap(l=>l.clips).find(c=>clipAsset(k,c)===id),t2=performance.now();
+  const part=clip&&await fetch('/api/video?asset='+encodeURIComponent(id)+'&part='+clipPart(k,clip).join('-'),{method:'HEAD'});
+  const quick=!part?'':part.ok?` · quick start ready in ${Math.round(performance.now()-t2)} ms`:' · No quick start: this file plays whole, so long lectures start slowly.';
   const size=Number(r.headers.get('content-length')),ownerOnly=r.headers.get('x-media-status')!=='published';
-  return {...row,ok:!ownerOnly,note:`${(size/1048576).toFixed(0)} MB · access ${Math.round(t1-t0)} ms · video ${Math.round(performance.now()-t1)} ms${ownerOnly?' · Owner only: students cannot play this until its status is "published".':''}`,timing:r.headers.get('server-timing')||''};
+  return {...row,ok:!ownerOnly,note:`${(size/1048576).toFixed(0)} MB · access ${Math.round(t1-t0)} ms · video ${Math.round(t2-t1)} ms${quick}${ownerOnly?' · Owner only: students cannot play this until its status is "published".':''}`,timing:r.headers.get('server-timing')||''};
  }catch{return {...row,note:onLocalhost()?'No video service on this computer. Open the deployed site to check.':'Connection failed.'}}
 }
 function mediaPanel(){

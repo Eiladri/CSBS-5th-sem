@@ -164,6 +164,7 @@ node tests/permissions/rls.cjs
 node tests/account-smoke.cjs
 node tools/courses/validate.cjs
 node tests/courses/validate.cjs
+node tests/courses/mp4.cjs
 node tests/courses/video-api.cjs
 node tests/courses/course-browser.cjs
 ```
