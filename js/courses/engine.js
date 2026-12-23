@@ -11,9 +11,10 @@
     const hasTests = (assessments.unitTests?.length || 0) > 0;
     const hasMocks = (assessments.mocks?.length || 0) > 0;
 
+    const activeRoute = typeof route !== 'undefined' ? route : root.route;
     const pages = {
       overview: () => root.CourseRenderer.renderOverview(course),
-      chapters: () => lesson ? root.CourseRenderer.renderLesson(course, lesson, root.route) : root.CourseRenderer.renderCurriculum(course),
+      chapters: () => lesson ? root.CourseRenderer.renderLesson(course, lesson, activeRoute) : root.CourseRenderer.renderCurriculum(course),
       bank: () => hasPractice ? root.CoursePractice.renderBank(course) : `<section class="glass"><h3>Question bank</h3><p class="mu">No practice questions have been authored for this course yet.</p></section>`,
       assessments: () => mock ? root.CourseAssessments.renderMock(course, mock)
         : testNum ? root.CourseAssessments.renderUnitTest(course, testNum)
@@ -39,10 +40,17 @@
     });
   }
 
+  function notify(msg) {
+    const fn = typeof toast === 'function' ? toast : root.toast;
+    if (typeof fn === 'function') fn(msg);
+  }
+
   function showPlayingLesson(course, lesson) {
     const newRoute = root.CourseNavigation.coursePath(course.courseId, lesson.id);
-    root.route = newRoute;
-    try { history.replaceState({ r: newRoute, d: root.depth }, '', '#' + newRoute); } catch {}
+    if (typeof route !== 'undefined') route = newRoute;
+    else root.route = newRoute;
+    const curDepth = typeof depth !== 'undefined' ? depth : root.depth;
+    try { history.replaceState({ r: newRoute, d: curDepth }, '', '#' + newRoute); } catch {}
     const content = document.querySelector(`.course-shell[data-course-id="${course.courseId}"] .course-content`) || document.querySelector('.cn-content');
     if (!content) return;
     const fresh = document.createElement('div');
@@ -96,7 +104,7 @@
           const score = quizzable.filter(t => answers[t.id] === t.quiz.correct).length;
           root.CourseProgress.patchLesson(courseId, lesson.id, { answers, score });
           root.render();
-          root.toast?.(`${score}/${quizzable.length} correct`);
+          notify(`${score}/${quizzable.length} correct`);
         };
       }
     }
@@ -119,7 +127,7 @@
         root.CourseProgress.toggleBookmark(courseId, lid, !current);
         btn.setAttribute('aria-pressed', String(!current));
         btn.textContent = !current ? '★ Bookmarked' : '☆ Bookmark lesson';
-        root.toast?.(!current ? 'Lesson bookmarked' : 'Bookmark removed');
+        notify(!current ? 'Lesson bookmarked' : 'Bookmark removed');
         return;
       }
       if (btn.hasAttribute('data-course-finish') && lesson) {
@@ -142,7 +150,7 @@
           if (unitLessons.every(item => root.CourseProgress.isLessonDone(courseId, item))) {
             root.showCheckpoint?.(`Chapter ${unitNum} complete`, unit?.title || `Chapter ${unitNum}`, `${unitLessons.length} lessons completed · Revision scheduled`);
           } else {
-            root.toast?.('Lesson complete · revision scheduled');
+            notify('Lesson complete · revision scheduled');
           }
         }
         return;
@@ -184,7 +192,7 @@
         const sel = { ...r.selected, [d.courseMockChoice]: t.checked };
         if (group.questions.filter(q => sel[q.id]).length > group.choose) {
           t.checked = false;
-          root.toast?.(`Maximum ${group.choose} questions in this group`);
+          notify(`Maximum ${group.choose} questions in this group`);
           return;
         }
         root.CourseProgress.patchMock(courseId, mock.id, { selected: sel });
@@ -210,16 +218,18 @@
 
   function courseStatus(courseId) {
     const course = root.CourseRegistry.getCourse(courseId);
+    const acct = typeof account !== 'undefined' ? account : root.account;
+    const subData = typeof subjectData === 'function' ? subjectData : root.subjectData;
     if (course && root.CourseRegistry.hasPublishedCourse(courseId)) {
       const stats = root.CourseRegistry.getCourseStats(course);
       if (stats.isVideoOnly) return ['Video course', 'Guided chapters and video segments.'];
       if (stats.unitTests || stats.mocks) return ['Full course', 'Lessons, notes, tests and mock exams'];
       return ['Guided course', 'Structured lessons and revision checkpoints'];
     }
-    if (course && root.account?.isOwner && course.status === 'draft') {
+    if (course && acct?.isOwner && course.status === 'draft') {
       return ['Draft course', 'Owner-only draft preview. Not published to students yet.'];
     }
-    if (root.subjectData?.(courseId)?.chapters?.length) {
+    if (subData?.(courseId)?.chapters?.length) {
       return ['Video chapters', 'Lecture chapters and exercises. No mastery tests yet.'];
     }
     return ['Topic list', 'Topics, exercises and one main resource. Lessons are not ready yet.'];
@@ -319,7 +329,8 @@
 
   function nextPendingTest() {
     for (const id of root.CourseRegistry.getPublishedCourseIds()) {
-      if (typeof root.examOver === 'function' && root.examOver(id)) continue;
+      const overFn = typeof examOver === 'function' ? examOver : root.examOver;
+      if (typeof overFn === 'function' && overFn(id)) continue;
       const course = root.CourseRegistry.getCourse(id);
       const tests = root.CourseRegistry.getCourseAssessments(id).unitTests || [];
       if (!tests.length) continue;

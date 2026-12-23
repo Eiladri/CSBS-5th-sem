@@ -97,5 +97,22 @@ let passed=0;
  await ok('draft tables are closed to the API',async()=>{
   await denied('asha',"update profiles set role='owner'");await denied('anon','select * from profiles');
  });
+ await ok('courses metadata enforces published-only visibility for students and owner-only writes',async()=>{
+  await as('owner',"insert into mission9_courses(course_id,subject_id,title,status) values('CN','CN','Computer Networks','published'),('DB','DB','DBMS','draft')");
+  assert.equal((await as('asha','select course_id from mission9_courses')).rows.length,1);
+  assert.equal((await as('asha','select course_id from mission9_courses')).rows[0].course_id,'CN');
+  assert.equal((await as('owner','select course_id from mission9_courses')).rows.length,2);
+  assert.equal((await as('asha',"update mission9_courses set status='published' where course_id='DB'")).affectedRows,0);
+  assert.equal((await as('owner',"select status from mission9_courses where course_id='DB'")).rows[0].status,'draft');
+  await denied('asha',"insert into mission9_courses(course_id,subject_id,title,status) values('FAKE','FAKE','Fake','published')");
+  assert.equal((await as('outsider','select * from mission9_courses')).rows.length,0);
+  await denied('anon','select * from mission9_courses');
+ });
+ await ok('protected media asset registry denies all direct browser access',async()=>{
+  await denied('anon','select * from mission9_media_assets');
+  await denied('outsider','select * from mission9_media_assets');
+  await denied('asha','select * from mission9_media_assets');
+  await denied('owner','select * from mission9_media_assets');
+ });
  console.log('PASS: '+passed+' database permission checks');
 })().catch(e=>{console.error('FAIL',e);process.exitCode=1});

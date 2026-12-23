@@ -9,7 +9,7 @@
   }
 
   function courseLink(courseId, focus, label, cls = '') {
-    const e = root.esc || (v => String(v ?? ''));
+    const e = v => (typeof esc === 'function' ? esc : root.esc || (x => String(x ?? '')))(v);
     return `<button class="${cls}" data-go="${coursePath(courseId, focus)}">${e(label)}</button>`;
   }
 

@@ -44,7 +44,7 @@
   const cnNext = () => root.CourseProgress.getNextLesson(cnCourse());
   const cnLink = (focus, label, cls = '') => root.CourseNavigation.courseLink('CN', focus, label, cls);
   const cnPdf = (file, p, label) => {
-    const e = root.esc || (v => String(v ?? ''));
+    const e = v => (typeof esc === 'function' ? esc : root.esc || (x => String(x ?? '')))(v);
     return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${CN_BASE}${file}${p ? '#page=' + p : ''}">${e(label)}</a>`;
   };
   const clipPoster = (id, index) => {

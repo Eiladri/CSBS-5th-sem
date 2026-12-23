@@ -7,11 +7,13 @@
     return base + fileOrPath;
   }
 
+  const e = v => (typeof esc === 'function' ? esc : root.esc || (x => String(x ?? '')))(v);
+  const urlOk = v => (typeof safeUrl === 'function' ? safeUrl : root.safeUrl || (() => ''))(v);
+
   function resourceLink(course, res, page = null, label = '') {
-    const e = root.esc || (v => String(v ?? ''));
     const text = label || res.title || 'Open resource';
-    if (res.url && root.safeUrl?.(res.url)) {
-      return `<a class="btn" href="${e(root.safeUrl(res.url))}" target="_blank" rel="noopener noreferrer">${e(text)}</a>`;
+    if (res.url && urlOk(res.url)) {
+      return `<a class="btn" href="${e(urlOk(res.url))}" target="_blank" rel="noopener noreferrer">${e(text)}</a>`;
     }
     const p = resolvePath(course, res.path || res.file);
     if (!p) return '';
@@ -21,18 +23,17 @@
   }
 
   function renderResources(course) {
-    const e = root.esc || (v => String(v ?? ''));
     const resources = course.resources || [];
     const sources = root.CourseRegistry.getCourseSources(course);
     const units = root.CourseRegistry.getCourseUnits(course);
     const lessons = root.CourseRegistry.getCourseLessons(course);
     const hasTopics = lessons.some(l => l.topics?.length);
-    const ratings = root.COURSE_SCHEMA?.ratingLabels || { C: 'Core-covered', P: 'Partial — supplement required', M: 'Missing — textbook required' };
+    const ratings = (typeof COURSE_SCHEMA !== 'undefined' ? COURSE_SCHEMA : root.COURSE_SCHEMA)?.ratingLabels || { C: 'Core-covered', P: 'Partial — supplement required', M: 'Missing — textbook required' };
 
     const sourceItems = [
       ...resources.map(r => resourceLink(course, r, r.page || null, r.title)),
-      ...sources.filter(s => s.url && root.safeUrl?.(s.url))
-        .map(s => `<a class="btn" href="${e(root.safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${e(s.title)}</a>`)
+      ...sources.filter(s => s.url && urlOk(s.url))
+        .map(s => `<a class="btn" href="${e(urlOk(s.url))}" target="_blank" rel="noopener noreferrer">${e(s.title)}</a>`)
     ].filter(Boolean);
 
     const libraryHtml = typeof root.renderSubjectLibrary === 'function' ? root.renderSubjectLibrary(course.courseId) : '';

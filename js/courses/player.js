@@ -39,8 +39,9 @@
     const localPath = clip.localPath || source.localPath || course.localVideoPath || '';
     const mode = clip.mode || source.mode || (clip.extracted ? 'extracted-clip' : 'full-mp4');
 
+    const acct = typeof account !== 'undefined' ? account : root.account;
     // Owner-local development file playback (never forced on remote students).
-    if (root.account?.isOwner && isLocalHost && localPath) {
+    if (acct?.isOwner && isLocalHost && localPath) {
       return { kind: 'local-dev', mode, url: localPath, assetId, requiresAuth: false, hls: false };
     }
     if (mode === 'hls' && clip.directUrl) {
@@ -145,8 +146,10 @@
     };
   }
 
+  const e = v => (typeof esc === 'function' ? esc : root.esc || (x => String(x ?? '')))(v);
+  const urlOk = v => (typeof safeUrl === 'function' ? safeUrl : root.safeUrl || (() => ''))(v);
+
   function renderSegments(course, lesson) {
-    const e = root.esc || (v => String(v ?? ''));
     const clips = lesson.clips || [];
     const recent = root.CourseProgress.getLatestClip(course, [lesson]);
     const selected = recent?.index ?? 0;
@@ -173,7 +176,8 @@
       const offset = root.CourseProgress.getClipPosition(course.courseId, lesson.id, i, clip) - start;
       const segPoster = clip.thumbnail || (course.status === 'published' ? root.CourseRegistry.getClipPoster(course, lesson, i) : '');
       const durationMax = end !== null ? Math.max(1, end - start) : 1;
-      const segTitle = clip.title ? ` · ${e(clip.title)}` : '';
+      const rawTitle = (clip.title || '').trim();
+      const segTitle = rawTitle && rawTitle.toLowerCase() !== `segment ${i + 1}` ? ` · ${e(rawTitle)}` : '';
       return `<div class="cn-clip course-clip">
         ${segPoster ? `<img class="cn-preview course-preview" src="${e(segPoster)}" alt="">` : ''}
         <div>
@@ -213,7 +217,6 @@
   }
 
   function playClip(course, lesson, index, restart = false) {
-    const e = root.esc || (v => String(v ?? ''));
     let currentCourse = course;
     let currentLesson = lesson;
     let currentIndex = index;
@@ -243,7 +246,7 @@
     }
 
     if (sourceInfo.kind === 'external') {
-      player.innerHTML = `<div class="cn-cover course-cover"><h3>External lecture source</h3><p class="mu">${e(currentLesson.title)} · ${formatRange(clip)}</p><a class="cta" href="${e(root.safeUrl?.(sourceInfo.url) || '#')}" target="_blank" rel="noopener noreferrer">Open source ↗</a></div>`;
+      player.innerHTML = `<div class="cn-cover course-cover"><h3>External lecture source</h3><p class="mu">${e(currentLesson.title)} · ${formatRange(clip)}</p><a class="cta" href="${e(urlOk(sourceInfo.url) || '#')}" target="_blank" rel="noopener noreferrer">Open source ↗</a></div>`;
       return;
     }
 
@@ -582,7 +585,8 @@
     async function connect(first) {
       const authStart = performance.now();
       try {
-        const session = await root.account.videoSession(sourceInfo.assetId, activeAbort?.signal);
+        const acct = typeof account !== 'undefined' ? account : root.account;
+        const session = await acct.videoSession(sourceInfo.assetId, activeAbort?.signal);
         if (!isCurrent()) return;
         metric.authMs = Math.round(performance.now() - authStart);
         if (!session.ok) {

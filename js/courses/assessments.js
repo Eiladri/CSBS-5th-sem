@@ -10,8 +10,10 @@
     }
   }
 
+  const e = v => (typeof esc === 'function' ? esc : root.esc || (x => String(x ?? '')))(v);
+  const notify = msg => { const fn = typeof toast === 'function' ? toast : root.toast; if (typeof fn === 'function') fn(msg); };
+
   function renderTestList(course) {
-    const e = root.esc || (v => String(v ?? ''));
     const tests = root.CourseRegistry.getCourseAssessments(course.courseId).unitTests || [];
     if (!tests.length) return '';
     const state = root.CourseProgress.getCourseState(course.courseId);
@@ -32,7 +34,6 @@
   }
 
   function renderUnitTest(course, unitNum) {
-    const e = root.esc || (v => String(v ?? ''));
     const test = root.CourseRegistry.getUnitTest(course, unitNum);
     if (!test) return '';
     const total = test.totalMarks ?? test.questions.reduce((s, q) => s + (q.marks ?? q[1] ?? 0), 0);
@@ -61,7 +62,6 @@
   }
 
   function renderMockList(course) {
-    const e = root.esc || (v => String(v ?? ''));
     const mocks = root.CourseRegistry.getMocks(course);
     if (!mocks.length) return '';
     const state = root.CourseProgress.getCourseState(course.courseId);
@@ -81,7 +81,6 @@
   }
 
   function renderMock(course, mock) {
-    const e = root.esc || (v => String(v ?? ''));
     const record = root.CourseProgress.getCourseState(course.courseId).mocks[mock.id] || {};
     const submitted = Boolean(record.submitted);
     const totalMarks = mock.totalMarks ?? 70;
@@ -137,7 +136,7 @@
             date: root.CourseProgress.courseDate()
           });
           root.render();
-          root.toast?.('Mastery result saved');
+          notify('Mastery result saved');
         };
       }
     }
@@ -161,7 +160,7 @@
           const latest = root.CourseProgress.getCourseState(course.courseId).mocks[mock.id] || {};
           if (!latest.submitted) {
             if (mock.groups.some(g => g.questions.filter(q => latest.selected?.[q.id]).length !== g.choose)) {
-              root.toast?.('Choose exactly the required number in each group.');
+              notify('Choose exactly the required number in each group.');
               return;
             }
             root.CourseProgress.patchMock(course.courseId, mock.id, { submitted: true, submittedAt: Date.now() });
@@ -177,7 +176,7 @@
             root.CourseProgress.patchMock(course.courseId, mock.id, { marks, final });
           }
           root.render();
-          root.toast?.(latest.submitted ? 'Mock score saved' : 'Answers submitted');
+          notify(latest.submitted ? 'Mock score saved' : 'Answers submitted');
         };
       }
     }

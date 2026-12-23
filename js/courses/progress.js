@@ -12,7 +12,8 @@
   const toObj = v => (isObj(v) ? v : {});
 
   function getCourseState(courseId) {
-    const p = toObj(root.st?.subjects?.[courseId]?.courseV2);
+    const stateRoot = typeof st !== 'undefined' ? st : root.st;
+    const p = toObj(stateRoot?.subjects?.[courseId]?.courseV2);
     return {
       ...p,
       lessons: toObj(p.lessons),
@@ -36,10 +37,12 @@
     for (const k of ['watched', 'bookmarks', 'notes']) {
       if (isObj(next[k]) && Object.keys(next[k]).length === 0) delete next[k];
     }
-    if (typeof root.updateSubject === 'function') {
-      root.updateSubject(courseId, { courseV2: next });
-    } else if (root.st?.subjects) {
-      root.st.subjects[courseId] = { ...toObj(root.st.subjects[courseId]), courseV2: next };
+    const updater = typeof updateSubject === 'function' ? updateSubject : root.updateSubject;
+    const stateRoot = typeof st !== 'undefined' ? st : root.st;
+    if (typeof updater === 'function') {
+      updater(courseId, { courseV2: next });
+    } else if (stateRoot?.subjects) {
+      stateRoot.subjects[courseId] = { ...toObj(stateRoot.subjects[courseId]), courseV2: next };
     }
     return next;
   }

@@ -34,7 +34,8 @@
   }
 
   function isOwnerSession() {
-    return Boolean(root.account?.isOwner);
+    const acct = typeof account !== 'undefined' ? account : root.account;
+    return Boolean(acct?.isOwner);
   }
 
   function getCourseStatus(courseId) {

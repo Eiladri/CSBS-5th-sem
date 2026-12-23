@@ -24,7 +24,7 @@
   }
 
   function renderRevision(course) {
-    const e = root.esc || (v => String(v ?? ''));
+    const e = v => (typeof esc === 'function' ? esc : root.esc || (x => String(x ?? '')))(v);
     const state = root.CourseProgress.getCourseState(course.courseId);
     const today = root.CourseProgress.courseDate();
     const due = getRevisionDue(course);

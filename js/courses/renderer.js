@@ -4,7 +4,8 @@
    Empty optional sections are hidden gracefully. */
 (function (root) {
   function e(v) {
-    return typeof root.esc === 'function' ? root.esc(v) : String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const fn = typeof esc === 'function' ? esc : root.esc;
+    return typeof fn === 'function' ? fn(v) : String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   }
 
   function renderMetrics(course) {
@@ -65,7 +66,8 @@
     const units = root.CourseRegistry.getCourseUnits(course);
     const next = root.CourseProgress.getNextLesson(course);
     const nextUnitNum = next ? root.CourseRegistry.getUnitNumber(course, next) : 0;
-    const accent = course.accent || root.S?.[course.courseId]?.[2] || '#94c0e8';
+    const sMap = typeof S !== 'undefined' ? S : root.S;
+    const accent = course.accent || sMap?.[course.courseId]?.[2] || '#94c0e8';
     const summaryParts = [];
     if (stats.topics) summaryParts.push(`${stats.topics} topics`);
     else summaryParts.push(`${stats.lessons} lessons`);
@@ -87,8 +89,11 @@
         const pct = ls.length ? Math.round(done / ls.length * 100) : 0;
         const totalMin = ls.reduce((s, l) => s + (Number.isFinite(l.estimatedMinutes ?? l.minutes) ? (l.estimatedMinutes ?? l.minutes) : 0), 0);
         const hasTest = Boolean(root.CourseRegistry.getUnitTest(course, u.number));
-        const hasPyqs = typeof root.pyqRows === 'function' && root.pyqRows(course.courseId).length > 0;
-        const pyqBtn = hasPyqs && typeof root.pyqButton === 'function' ? root.pyqButton(course.courseId, `u${u.number}`, 'Chapter PYQs') : '';
+        const rowsFn = typeof pyqRows === 'function' ? pyqRows : root.pyqRows;
+        const btnFn = typeof pyqButton === 'function' ? pyqButton : root.pyqButton;
+        const barFn = typeof bar === 'function' ? bar : root.bar;
+        const hasPyqs = typeof rowsFn === 'function' && rowsFn(course.courseId).length > 0;
+        const pyqBtn = hasPyqs && typeof btnFn === 'function' ? btnFn(course.courseId, `u${u.number}`, 'Chapter PYQs') : '';
         const pdfBtn = unitPdf(u.number);
         const testBtn = hasTest ? root.CourseNavigation.courseLink(course.courseId, `test-${u.number}`, `Chapter ${u.number} mastery test`) : '';
         const numLabel = String(u.number).padStart(2, '0');
@@ -101,7 +106,7 @@
             </span>
             <span class="path-percent">${pct}%</span>
           </summary>
-          ${typeof root.bar === 'function' ? root.bar(pct, accent) : ''}
+          ${typeof barFn === 'function' ? barFn(pct, accent) : ''}
           <div class="path-steps">
             ${ls.map(l => {
               const lDone = root.CourseProgress.isLessonDone(course.courseId, l);
@@ -202,7 +207,8 @@
     const lessonResources = (lesson.resources || []).map(r => {
       if (typeof r === 'string') {
         const ref = (course.resources || []).find(x => x.id === r);
-        return ref ? root.CourseResources.resourceLink(course, ref) : '';
+        if (!ref || (bookRefs && ref.type === 'textbook')) return '';
+        return root.CourseResources.resourceLink(course, ref);
       }
       return root.CourseResources.resourceLink(course, r);
     }).filter(Boolean).join(' ');
@@ -280,7 +286,15 @@
   function renderProgress(course) {
     const state = root.CourseProgress.getCourseState(course.courseId);
     const units = root.CourseRegistry.getCourseUnits(course);
-    const accent = course.accent || root.S?.[course.courseId]?.[2] || '#94c0e8';
+    const sMap = typeof S !== 'undefined' ? S : root.S;
+    const barFn = typeof bar === 'function' ? bar : root.bar;
+    const secFn = typeof section === 'function' ? section : root.section;
+    const stateRoot = typeof st !== 'undefined' ? st : root.st;
+    const acct = typeof account !== 'undefined' ? account : root.account;
+    const subData = typeof subjectData === 'function' ? subjectData : root.subjectData;
+    const labFor = typeof LAB_FOR !== 'undefined' ? LAB_FOR : root.LAB_FOR;
+    const labsMap = typeof LABS !== 'undefined' ? LABS : root.LABS;
+    const accent = course.accent || sMap?.[course.courseId]?.[2] || '#94c0e8';
     const revDays = course.defaults?.revisionDays || [1, 3, 7];
     const chapters = units.map(u => {
       const ls = root.CourseRegistry.getUnitLessons(course, u.id);
@@ -294,29 +308,29 @@
         <div>
           <strong>${e(u.title)}</strong>
           <p class="mu">${finished.length}/${ls.length} lessons · ${reviews}/${finished.length * revDays.length} scheduled reviews${test ? ` · ${Number.isFinite(score) ? `${score}/${total}` : 'Test pending'}` : ''}</p>
-          ${typeof root.bar === 'function' ? root.bar(ls.length ? finished.length / ls.length * 100 : 0, accent) : ''}
+          ${typeof barFn === 'function' ? barFn(ls.length ? finished.length / ls.length * 100 : 0, accent) : ''}
         </div>
         ${root.CourseNavigation.courseLink(course.courseId, target, finished.length === ls.length && test ? 'Mastery test' : 'Continue')}
       </div>`;
     }).join('');
 
-    const labKey = root.LAB_FOR?.[course.courseId];
-    const labCard = labKey && root.LABS?.[labKey]
-      ? `<section class="glass"><h3>Practical preparation</h3><p class="mu">Tick an item once you can demonstrate it on your own.</p>${root.LABS[labKey].split('|').map((x, n) => `<label class="ck"><input type="checkbox" data-k="lab" data-id="${labKey + n}" ${root.st.lab[labKey + n] ? 'checked' : ''}><span>${e(x)}</span></label>`).join('')}<button data-go="labs">Open practicals</button></section>`
+    const labKey = labFor?.[course.courseId];
+    const labCard = labKey && labsMap?.[labKey]
+      ? `<section class="glass"><h3>Practical preparation</h3><p class="mu">Tick an item once you can demonstrate it on your own.</p>${labsMap[labKey].split('|').map((x, n) => `<label class="ck"><input type="checkbox" data-k="lab" data-id="${labKey + n}" ${stateRoot.lab[labKey + n] ? 'checked' : ''}><span>${e(x)}</span></label>`).join('')}<button data-go="labs">Open practicals</button></section>`
       : '';
 
-    const ownerNote = root.account?.isOwner
+    const ownerNote = acct?.isOwner
       ? `<section class="glass"><h3>Study records</h3>
           ${course.legacyRecordNote ? `<p class="mu">${e(course.legacyRecordNote)}</p>` : '<p class="mu">Personal study logs and export for this subject.</p>'}
-          <p>${e(root.subjectData(course.courseId).notes)}</p>
+          <p>${e(subData(course.courseId).notes)}</p>
           <button data-a="subjectLog" data-v="${e(course.courseId)}">Log study session</button>
           <button data-a="subjectExport" data-v="${e(course.courseId)}">Export ${e(course.shortTitle || course.courseId)} progress</button>
-          <details><summary>Existing study log</summary>${root.subjectData(course.courseId).activity.map(a => `<p><strong>${e(a.date)}</strong> ${e(a.note)}</p>`).join('')}</details>
+          <details><summary>Existing study log</summary>${subData(course.courseId).activity.map(a => `<p><strong>${e(a.date)}</strong> ${e(a.note)}</p>`).join('')}</details>
         </section>`
       : '';
 
     return renderMetrics(course) +
-      root.section('Chapter progress', 'Lesson completion, revision and mastery results', chapters) +
+      secFn('Chapter progress', 'Lesson completion, revision and mastery results', chapters) +
       ((labCard || ownerNote) ? `<div class="g ${labCard && ownerNote ? 'g2' : ''}">${labCard}${ownerNote}</div>` : '');
   }
 
@@ -325,7 +339,8 @@
     if (!course || !root.CourseRegistry.isCourseAccessible(course.courseId)) return '';
     const map = course.sessionLessonMap;
     if (!Array.isArray(map)) return '';
-    const subSessions = root.all().filter(x => x.c === session.c);
+    const allFn = typeof all === 'function' ? all : root.all;
+    const subSessions = allFn().filter(x => x.c === session.c);
     const idx = subSessions.findIndex(x => x.id === session.id);
     const lessonNum = map[idx];
     const lesson = lessonNum ? root.CourseRegistry.getCourseLessons(course)[lessonNum - 1] : null;

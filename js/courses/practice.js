@@ -55,8 +55,10 @@
     return `${q.kind || 'Practice'} · original`;
   }
 
+  const e = v => (typeof esc === 'function' ? esc : root.esc || (x => String(x ?? '')))(v);
+  const urlOk = v => (typeof safeUrl === 'function' ? safeUrl : root.safeUrl || (() => ''))(v);
+
   function renderBank(course) {
-    const e = root.esc || (v => String(v ?? ''));
     const f = getFilters(course.courseId);
     const items = getBankItems(course);
     if (!items.length) return '';
@@ -77,7 +79,6 @@
   }
 
   function mountBank(course, rootEl) {
-    const e = root.esc || (v => String(v ?? ''));
     const listEl = rootEl.querySelector('#course-bank-list');
     const countEl = rootEl.querySelector('#course-bank-count');
     if (!listEl || !countEl) return;
@@ -95,7 +96,7 @@
       listEl.innerHTML = filtered.map(t => `<article class="cn-question-card course-question-card">
         <div class="k">${e(formatKind(t))} · Unit ${t.unit}${t.marks ? ` · ${t.marks} marks${t.kind === 'related' && String(t.ref).includes('themes') ? ' per theme' : ''}` : ' · submarks not specified'}</div>
         <p>${e(t.q)}</p>
-        ${t.source && root.safeUrl?.(t.source) ? `<a href="${e(root.safeUrl(t.source))}" target="_blank" rel="noopener noreferrer">View original paper</a>` : ''}
+        ${t.source && urlOk(t.source) ? `<a href="${e(urlOk(t.source))}" target="_blank" rel="noopener noreferrer">View original paper</a>` : ''}
         ${t.a ? `<details><summary>Reveal answer guide</summary><p>${e(t.a)}</p></details>` : ''}
         <label class="ck"><input type="checkbox" data-course-bank="${e(t.id)}" ${state.bank[t.id] ? 'checked' : ''}><span>Solved independently</span></label>
       </article>`).join('') || '<p>No questions match.</p>';
