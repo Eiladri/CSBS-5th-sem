@@ -7,7 +7,7 @@ const updateSubject=(c,patch)=>{
  if(!THEORY.includes(c))return;
  markStudyDay();
  st.subjects[c]={...mapObj(st.subjects[c]),...patch};
- if(c!=='CN'&&Object.hasOwn(patch,'resume')){
+ if(!CourseRegistry.hasPublishedCourse(c)&&Object.hasOwn(patch,'resume')){
   st.learning[c]={path:'subjects/'+c,updated:Date.now()};
   st.learning.last=c;
   lastTask=null;
@@ -20,7 +20,7 @@ const resumeUrl=(url,seconds)=>{try{const u=new URL(url);if(Number.isFinite(seco
 const plannedTopics=c=>all().filter(s=>s.c===c);
 const chapterList=c=>{const d=subjectData(c);return d.chapters.length?d.chapters:plannedTopics(c).map(s=>({id:s.id,title:s.topic,topics:'Study topic · not a confirmed lecture chapter',seconds:null}));};
 const measured=(ids,values)=>{const known=ids.filter(i=>Object.prototype.hasOwnProperty.call(values,i)).length,done=ids.filter(i=>values[i]===true).length;return {p:known&&ids.length?Math.round(done/ids.length*100):null,done,total:ids.length,label:known?`${done}/${ids.length}`:'Unconfirmed'};};
-function lectureStat(c){if(c==="CN")return cnProgress();const d=subjectData(c),list=chapterList(c);const m=measured(list.map(x=>x.id),d.lecture);return {...m,label:m.p===null?'Unconfirmed':`${m.p}% · ${m.label}`};}
+function lectureStat(c){const course=CourseRegistry.getCourse(c);if(course&&CourseRegistry.hasPublishedCourse(c))return CourseProgress.getCourseProgress(course);const d=subjectData(c),list=chapterList(c);const m=measured(list.map(x=>x.id),d.lecture);return {...m,label:m.p===null?'Unconfirmed':`${m.p}% · ${m.label}`};}
 const subjectMetrics=c=>{const d=subjectData(c),chapters=chapterList(c),topics=plannedTopics(c),verified=d.questions.filter(q=>q.type==='pyq'&&safeUrl(q.source));return [['Lecture coverage',lectureStat(c),d.chapters.length?'Video chapters':'Topic checklist'],['Mastery',measured(topics.map(x=>x.id),d.mastery),'Topics independently demonstrated'],['PYQ readiness',pyqMetric(c,verified,d.solved),'Sourced questions only'],['Revision readiness',measured(chapters.flatMap(ch=>[1,3,7].map(n=>`${ch.id}-${n}`)),d.revision),'1 / 3 / 7-day checkpoints']];};
 const metricCard=([title,m,note],c)=>`<div class="glass subject-metric"><div class="k">${esc(title)}</div><div class="big">${m.p===null?'—':m.p+'%'}</div><div class="mu">${esc(m.label)} · ${esc(note)}</div>${m.p===null?'':bar(m.p,S[c][2])}</div>`;
 const subcheck=(c,field,id,label,checked)=>`<label class="ck subject-check"><input type="checkbox" data-subject-field="${field}" data-subject="${c}" data-item="${esc(id)}" ${checked?'checked':''}><span>${esc(label)}</span></label>`;
@@ -32,7 +32,7 @@ function updateSubjectField(t){
  // The revision queue counts 1, 3 and 7 days from this date.
  if(f==='lecture'){
   patch.completed={...mapObj(d.completed)};
-  if(t.checked)patch.completed[id]=cnDate();else delete patch.completed[id];
+  if(t.checked)patch.completed[id]=CourseProgress.courseDate();else delete patch.completed[id];
  }
  updateSubject(c,patch);
  render();
@@ -56,8 +56,11 @@ function showCheckpoint(heading,title,note,parent=document.body){
 }
 const section=(title,desc,body)=>`<section class="glass subject-section"><h3>${esc(title)}</h3><p class="mu">${esc(desc)}</p>${body}</section>`;
 function renderSubjects(c,focus){
- if(c==="CN")return renderCNCourse(focus);
- if(!S[c])return head('Subjects','Seven theory subjects. One consistent preparation system.')+`<div class="g g3 subject-catalog">${THEORY.map(id=>{const m=lectureStat(id),d=subjectData(id);return `<button class="glass hv subject-tile" data-go="subjects/${id}"><div>${tag(id)} <span class="mu">${S[id][1]} credits</span></div><h3>${S[id][0]}</h3><div class="big">${m.p===null?'—':m.p+'%'}</div><p class="mu">${id==="CN"?"Syllabus progress":"Lecture coverage"} · ${m.label}</p>${m.p===null?'':bar(m.p,S[id][2])}${id==="CN"?`<p class="path-overview">Guided course · ${cnProgress().done}/${cnProgress().total} lessons</p>`:d.learningPath?.length?`<p class="path-overview">Learning path · ${pathStat(d,pathUnits(id,d)).done}/${pathStat(d,pathUnits(id,d)).total} tasks</p>`:''}</button>`}).join('')}</div><br><button data-go="labs">Open practical preparation →</button>`;
+ const useUniversal=c&&CourseRegistry.hasPublishedCourse(c);
+ const inDraftView=c&&account.isOwner&&CourseRegistry.getCourse(c)?.status==='draft'&&(focus==='preview'||CourseNavigation.resolveFocus(CourseRegistry.getCourse(c),focus).lesson);
+ if(useUniversal)return CourseEngine.renderCourse(c,focus);
+ if(inDraftView)return CourseEngine.renderCourse(c,focus==='preview'?'overview':focus);
+ if(!S[c])return head('Subjects','Seven theory subjects. One consistent preparation system.')+`<div class="g g3 subject-catalog">${THEORY.map(id=>{const m=lectureStat(id),d=subjectData(id),pub=CourseRegistry.hasPublishedCourse(id),course=CourseRegistry.getCourse(id),stats=pub?CourseRegistry.getCourseStats(course):null;return `<button class="glass hv subject-tile" data-go="subjects/${id}"><div>${tag(id)} <span class="mu">${S[id][1]} credits</span></div><h3>${S[id][0]}</h3><div class="big">${m.p===null?'—':m.p+'%'}</div><p class="mu">${pub&&stats?.topics?"Syllabus progress":"Lecture coverage"} · ${m.label}</p>${m.p===null?'':bar(m.p,S[id][2])}${pub?`<p class="path-overview">Guided course · ${m.done}/${m.total} lessons</p>`:d.learningPath?.length?`<p class="path-overview">Learning path · ${pathStat(d,pathUnits(id,d)).done}/${pathStat(d,pathUnits(id,d)).total} tasks</p>`:account.isOwner&&course?.status==='draft'?`<p class="path-overview">Draft course ready for owner preview</p>`:''}</button>`}).join('')}</div><br><button data-go="labs">Open practical preparation →</button>`;
  if(!THEORY.includes(c)){
   return head(S[c][0],'Lab topics and exercises')+link(c)+`<div class="card-set lab-topics">${plannedTopics(c).map(s=>`<article class="glass"><h3>${esc(s.topic)}</h3><p class="mu">${esc(s.practice)}</p></article>`).join('')}</div><button data-go="labs">Practical checklist</button>`;
  }
@@ -77,7 +80,8 @@ function renderSubjects(c,focus){
    resources:()=>renderSubjectLibrary(c)+resources(),
    progress:()=>metrics()+(account.isOwner?grid(activity(),practicals())+transfer():practicals())
  };
- return subjectShell(c,page,pages,account.isOwner?`<button data-a="subjectEdit" data-v="${c}">Update study progress</button>`:'');
+ const draftBtn=account.isOwner&&CourseRegistry.getCourse(c)?.status==='draft'?` <button class="cta" data-go="subjects/${c}/preview">Preview draft course</button>`:'';
+ return subjectShell(c,page,pages,(account.isOwner?`<button data-a="subjectEdit" data-v="${c}">Update study progress</button>`:'')+draftBtn);
  function resume(){return section('Continue studying','Primary resource and resume point.',`<div class="subject-item"><h3>${esc(d.primary.title)}</h3><p class="mu">${d.resume===null?'Resume point unconfirmed':`Resume · ${timeLabel(d.resume)}`} ${next?' · Next: '+esc(next.title):''}</p>${url?ext(url,'Continue ↗','btn'):''}</div>`);}
  function resources(){return section('Learning resources','Primary and supplementary sources.',[d.primary,...d.supplementary].map(resource).join(''));}
  function tracker(){return section('Syllabus & chapter tracker',d.chapters.length?'Resource chapters; not a claim of complete MAKAUT syllabus alignment.':'Study topics grouped by exercise.',ch.map((x,i)=>`<div class="subject-item"><div class="row"><strong>${i+1}. ${esc(x.title)}</strong>${Number.isFinite(x.seconds)?`<span class="mu">${timeLabel(x.seconds)}</span>`:''}</div><p class="mu">${esc(x.topics)}</p>${subcheck(c,'lecture',x.id,'Lecture covered',d.lecture[x.id])}${Number.isFinite(x.seconds)&&resumeUrl(d.primary.url,x.seconds)?ext(resumeUrl(d.primary.url,x.seconds),'Open chapter ↗'):''}${libraryChapterLink(c,x.id)}</div>`).join(''));}
@@ -116,13 +120,19 @@ function subjectNext(c,target,title,detail){
  <h3>${esc(title)}</h3><p class="mu">${esc(detail)}</p></div>
  <button class="cta" ${action}>Continue learning ${saved?.direct?'↗':'→'}</button></section>`;
 }
-function subjectShell(c,page,pages,action=''){
- const active=subjectPages.some(([id])=>id===page)?page:'overview';
- const tabs=subjectPages.map(([id,label])=>`<button data-go="subjects/${c}/${id}" ${active===id?'aria-current="page"':''}>${label}</button>`).join('');
- return `<div class="subject-shell ${c==='CN'?'cn-course':''}">
- <div class="subject-heading"><div><div class="k">MAKAUT · Semester 05 · ${c==='CN'?'PCC-CSBS501':esc(c)}</div>
- <h2>${esc(S[c][0])}</h2><div class="mu">${S[c][1]} credits${c==='CN'?' · Target 65+/70':''}</div></div>${action}</div>
+function subjectShell(c,page,pages,action='',options={}){
+ const hideTabs=new Set(options.hideTabs||[]);
+ const visiblePages=subjectPages.filter(([id])=>!hideTabs.has(id));
+ const active=visiblePages.some(([id])=>id===page)?page:'overview';
+ const tabs=visiblePages.map(([id,label])=>`<button data-go="subjects/${c}/${id}" ${active===id?'aria-current="page"':''}>${label}</button>`).join('');
+ const meta=options.course||CourseRegistry.getCourseMeta(c);
+ const codeLabel=meta?.paperCode||c;
+ const targetLabel=meta?.targetLabel||(meta?.status==='draft'?'Draft preview':'');
+ const isCourse=Boolean(options.course);
+ return `<div class="subject-shell ${isCourse?'course-shell cn-course':''}" ${isCourse?`data-course-id="${esc(c)}"`:''}>
+ <div class="subject-heading"><div><div class="k">MAKAUT · Semester 05 · ${esc(codeLabel)}</div>
+ <h2>${esc(S[c][0])}</h2><div class="mu">${S[c][1]} credits${targetLabel?' · '+esc(targetLabel):''}</div></div>${action}</div>
  ${subjectExam(c)}
  <div class="subject-tabs" role="navigation" aria-label="Subject sections">${tabs}</div>
- <div class="subject-content ${c==='CN'?'cn-content':''}">${pyqStrip(c,active)}${pages[active]()}</div></div>`;
+ <div class="subject-content ${isCourse?'course-content cn-content':''}">${pyqStrip(c,active)}${pages[active]()}</div></div>`;
 }

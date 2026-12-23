@@ -14,7 +14,7 @@
         const bar = (p, c) => `<div class="bar"><i style="width:${p}%${c ? ';background:' + c : ''}"></i></div>`;
         const tag = c => `<span class="tag" style="--c:${S[c][2]}">${c}</span>`;
         const ext = (u, t, cls = '') => `<a class="${cls}" href="${esc(safeUrl(u)||'#')}" target="_blank" rel="noopener noreferrer">${t}</a>`;
-        const link = (c, off) => { if(c==='CN')return cnLink('overview','CN guided course');const r=THEORY.includes(c)?subjectData(c).primary:null; return r?.url ? ext(r.url,esc(r.title)) : ext(RES[c][1] + (off ? '?t=' + off : ''),esc(RES[c][0])); };
+        const link = (c, off) => { if(CourseRegistry.hasPublishedCourse(c))return CourseNavigation.courseLink(c,'overview',c+' guided course');const r=THEORY.includes(c)?subjectData(c).primary:null; return r?.url ? ext(r.url,esc(r.title)) : ext(RES[c][1] + (off ? '?t=' + off : ''),esc(RES[c][0])); };
         const open = new Set();
         const todayIx = () => Math.floor((istDay() - START) / DAY);
         const OWNER_PAGES = [['home', 'Overview'], ['exams','Exam routine'], ['dsa', 'DSA · Java'], ['subjects', 'Subjects'], ['library', 'Study library'], ['labs', 'Practicals'], ['bank', 'Practice bank'], ['revision', 'Revision'], ['progress', 'My progress'], ['resources', 'Resources'], ['settings', 'Settings'], ['console', 'Creator console']];
@@ -56,7 +56,7 @@
                 return head('Practicals', 'Tick an item only after you can demonstrate it on your own.') + `<div class="g g3">${Object.entries(LABS).map(([c, v]) => { const l = v.split('|'), d = l.filter((_, n) => st.lab[c + n]).length; return `<div class="glass">${tag(c)}<h3>${S[c][0]}</h3><span class="mu">${d}/${l.length} demonstrated</span>${bar(d / l.length * 100, S[c][2])}${l.map((x, n) => ck('lab', c + n, x)).join('')}<button data-go="subjects/${c}">View lab topics</button></div>` }).join('')}</div><br><div class="glass"><h3>Reserve checklist</h3>${EXTRA.map((e, n) => ck('extra', n, `${tag(e[0])} <b>${e[1]}</b> <span class="mu">${e[2]}</span>`)).join('')}</div>`
             },
             bank(c,mode) { if(THEORY.includes(c))return practiceTabs(false)+pyqPage(c,mode); return practiceTabs(true) + `<div class="glass note">Academic integrity: attempt each task yourself. Use references to check your work, and follow your college’s rules on AI help for submitted assignments.</div><br><div class="row"><select id="f" aria-label="Subject">${['ALL', ...Object.keys(S)].map(c => `<option value="${c}" ${c === filter ? 'selected' : ''}>${c === 'ALL' ? 'ALL' : S[c][0]}</option>`).join('')}</select><input id="q" type="search" placeholder="Search tasks" value="${esc(query)}"><button data-a="sheet">↓ Practice sheet</button></div><br><div id="list">${bankHTML()}</div>` },
-            resources() { return head('Resources', 'One main source for each component.') + `<div class="glass note">These links open external sites. Check each topic against your official syllabus.</div><div class="g g3">${Object.keys(S).map(c => `<div class="glass hv">${tag(c)}<h3>${esc(c==='CN'?'5 Minutes Engineering · guided course':THEORY.includes(c)?subjectData(c).primary.title:RES[c][0])}</h3><p class="mu">${S[c][0]}</p>${c==='CN'?cnLink('overview','Open CN course','cta'):ext(THEORY.includes(c)?subjectData(c).primary.url:RES[c][1], 'Open resource', 'btn')}</div>`).join('')}<div class="glass hv">${tag('SQL')}<h3>Chai aur Code · supplementary SQL practice</h3><p class="mu">Extra practice</p>${ext('https://youtu.be/hi9yINy2Yj4', 'Open resource', 'btn')}</div></div>` },
+            resources() { return head('Resources', 'One main source for each component.') + `<div class="glass note">These links open external sites. Check each topic against your official syllabus.</div><div class="g g3">${Object.keys(S).map(c => { const pub = CourseRegistry.hasPublishedCourse(c), meta = CourseRegistry.getCourseMeta(c); return `<div class="glass hv">${tag(c)}<h3>${esc(pub ? (meta?.sourceLabel || CourseRegistry.getCourse(c).title + ' · guided course') : THEORY.includes(c) ? subjectData(c).primary.title : RES[c][0])}</h3><p class="mu">${S[c][0]}</p>${pub ? CourseNavigation.courseLink(c, 'overview', 'Open ' + (meta?.shortTitle || c) + ' course', 'cta') : ext(THEORY.includes(c) ? subjectData(c).primary.url : RES[c][1], 'Open resource', 'btn')}</div>`; }).join('')}<div class="glass hv">${tag('SQL')}<h3>Chai aur Code · supplementary SQL practice</h3><p class="mu">Extra practice</p>${ext('https://youtu.be/hi9yINy2Yj4', 'Open resource', 'btn')}</div></div>` },
             settings() { return head('Settings', 'Your profile and study progress belong to your signed-in account.') + `<div class="g g3"><div class="glass"><h3>Backup</h3><p class="mu">Save all progress as mission9-backup.json.</p><button data-a="backup">↓ Download backup</button></div><div class="glass"><h3>Restore</h3><p class="mu">Load a backup from the earlier version or this one. It replaces your current progress, not your profile.</p><input type="file" id="file" accept=".json,application/json"></div><div class="glass"><h3>Storage</h3><p>Progress saves to your private cloud workspace. The status at the top shows when it is saved.</p><button data-a="reset">Reset all data</button></div></div>` }
         };
         let route = 'home', depth = 0, lastDay = istDay();
@@ -64,7 +64,7 @@
             if (!account.ready) return;
             if(fresh){lastResource=null;lastTask=null}
             clearInterval(pyqTimer);
-            closeCourseClip();
+            CoursePlayer.close();
             if(route.split('/')[0]==='plan'){route='home';history.replaceState({r:route,d:depth},'','#home')}
             if(route==='bank'){
                 route='bank/'+defaultPyqSubject();
@@ -75,15 +75,21 @@
             const sx = $('.strip')?.scrollLeft;
             m.innerHTML = (page==='subjects' && v ? '<div class="subject-back"><button data-a="back">← Back</button><button data-go="subjects">All subjects</button></div>' : page === 'home' ? '' : '<button class="compact-back" data-a="back">← Back</button>') + V[page](v,focus);
             if(page==='library') mountStudyLibrary(m,v);
-            clearInterval(cnTimer); if(page==='subjects'&&v==='CN')mountCNCourse(focus);
+            CourseAssessments.clearTimer();
+            if(page==='subjects'&&v){
+                const course=CourseRegistry.getCourse(v);
+                if(course&&(CourseRegistry.hasPublishedCourse(v)||(account.isOwner&&course.status==='draft'&&(focus==='preview'||CourseNavigation.resolveFocus(course,focus).lesson)))){
+                    CourseEngine.mountCourse(v,focus==='preview'?'overview':focus);
+                }
+            }
             layoutPage(m,page);
             if(page==='home')revealNextExam();
             if(page==='console')mountConsole();
             const s = $('.strip'); if (s) { if (sx != null) s.scrollLeft = sx; const c = s.querySelector('[aria-current]'); if (fresh) s.scrollLeft = c.offsetLeft - s.offsetLeft - s.clientWidth / 2 + 31 }
             if (fresh) { m.className = ''; void m.offsetWidth; m.className = 'enter'; scrollTo(0, 0); if(page==='subjects'&&focus) jumpPath(v+'/'+focus); } lastDay = istDay(); account.bindAvatars()
         }
-        function go(r) { if (r === route || !account.ready) return; const prevStep=typeof cnLessonStep==='function'?cnLessonStep(route):null; const nextStep=typeof cnLessonStep==='function'?cnLessonStep(r):null; if(prevStep&&nextStep&&prevStep.id===nextStep.id){ rememberStudy(); route=r; depth++; try{history.pushState({r,d:depth},'','#'+r)}catch{}; if(typeof cnApplyStep==='function')cnApplyStep(prevStep.id,nextStep.step); window.scrollTo(0,0); return; } rememberStudy(); route = r; depth++; try { history.pushState({ r, d: depth }, '', '#' + r) } catch { } render(true) }
-        function read() { if (!account.ready) return; rememberStudy(); const newRoute=history.state?.r || location.hash.slice(1) || 'home'; const prevStep=typeof cnLessonStep==='function'?cnLessonStep(route):null; const nextStep=typeof cnLessonStep==='function'?cnLessonStep(newRoute):null; if(prevStep&&nextStep&&prevStep.id===nextStep.id){ route=newRoute; depth=history.state?.d||0; if(typeof cnApplyStep==='function')cnApplyStep(prevStep.id,nextStep.step); return; } route=newRoute; depth=history.state?.d||0; render(true) }
+        function go(r) { if (r === route || !account.ready) return; const prevStep=CourseNavigation.getLessonStep(route); const nextStep=CourseNavigation.getLessonStep(r); if(prevStep&&nextStep&&prevStep.courseId===nextStep.courseId&&prevStep.id===nextStep.id){ rememberStudy(); route=r; depth++; try{history.pushState({r,d:depth},'','#'+r)}catch{}; CourseNavigation.applyLessonStep(prevStep.courseId,prevStep.id,nextStep.step); window.scrollTo(0,0); return; } rememberStudy(); route = r; depth++; try { history.pushState({ r, d: depth }, '', '#' + r) } catch { } render(true) }
+        function read() { if (!account.ready) return; rememberStudy(); const newRoute=history.state?.r || location.hash.slice(1) || 'home'; const prevStep=CourseNavigation.getLessonStep(route); const nextStep=CourseNavigation.getLessonStep(newRoute); if(prevStep&&nextStep&&prevStep.courseId===nextStep.courseId&&prevStep.id===nextStep.id){ route=newRoute; depth=history.state?.d||0; CourseNavigation.applyLessonStep(prevStep.courseId,prevStep.id,nextStep.step); return; } route=newRoute; depth=history.state?.d||0; render(true) }
         addEventListener('popstate', read);
 
         const dl = window.claude?.use?.('downloads');
@@ -115,7 +121,7 @@
         document.addEventListener('pointermove', e => {
             if(!hoverMotion.matches||e.pointerType==='touch'||document.fullscreenElement)return;
             cancelAnimationFrame(glowFrame);
-            const card=e.target.closest?.('.workspace-banner,.glass,.workspace-tools button,.library-card,.cn-clip,.subject-item,.cn-question-card,.path-unit');
+            const card=e.target.closest?.('.workspace-banner,.glass,.workspace-tools button,.library-card,.course-clip,.cn-clip,.subject-item,.course-question-card,.cn-question-card,.path-unit');
             if(!card)return;
             glowFrame=requestAnimationFrame(()=>{
                 const rect=card.getBoundingClientRect();

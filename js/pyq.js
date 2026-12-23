@@ -24,8 +24,10 @@ function pyqStrip(c,page){
  if(page==='resources')return '';
  const rows=pyqRows(c),part=route.split('/')[2];
  if(!rows.length)return page==='bank'?pyqButton(c,'','PYQs pending'):'';
- const lesson=c==='CN'?CN_COURSE.lessons.findIndex(l=>l.id===part)+1:0;
- if(lesson)return rows.some(q=>q.lesson===lesson)?pyqButton(c,'l'+lesson,'Lesson PYQs'):pyqButton(c,'u'+CN_COURSE.lessons[lesson-1].unit,'Chapter PYQs');
+ const course=CourseRegistry.hasPublishedCourse(c)?CourseRegistry.getCourse(c):null;
+ const lessons=course?CourseRegistry.getCourseLessons(course):[];
+ const lesson=course?lessons.findIndex(l=>l.id===part)+1:0;
+ if(lesson)return rows.some(q=>q.lesson===lesson)?pyqButton(c,'l'+lesson,'Lesson PYQs'):pyqButton(c,'u'+CourseRegistry.getUnitNumber(course,lessons[lesson-1]),'Chapter PYQs');
  if(page==='assessments'&&part!=='assessments')return '';
  const solved=rows.filter(q=>pyqRecord(c,q).rating==='Confident').length;
  const exam=pyqState(c).exam;
@@ -214,12 +216,14 @@ function pqHandle(action,value){
   }
   return;
  }
- if(action==='clip'&&c==='CN'){
-  const lesson=CN_COURSE.lessons[q.lesson-1],index=pqClip(q);
-  go(cnPath(lesson.id));
-  document.querySelector('.cn-clips [data-cn-clip="'+index+'"]')?.click();
-  $('#cn-player')?.scrollIntoView({block:'center'});
-  return;
+ if(action==='clip'&&CourseRegistry.hasPublishedCourse(c)){
+  const course=CourseRegistry.getCourse(c),lesson=CourseRegistry.getCourseLessons(course)[q.lesson-1],index=pqClip(q);
+  if(lesson){
+   go(CourseNavigation.coursePath(c,lesson.id));
+   document.querySelector(`.course-clips [data-course-clip="${index}"], .cn-clips [data-cn-clip="${index}"]`)?.click();
+   (document.getElementById('course-player')||document.getElementById('cn-player'))?.scrollIntoView({block:'center'});
+   return;
+  }
  }
  if(action==='reset')Object.assign(v,{unit:'',marks:'',search:'',tab:'All questions',id:null,writing:false});
  if(['tab','unit','marks','search'].includes(action))Object.assign(v,{[action]:value,id:null,writing:false});

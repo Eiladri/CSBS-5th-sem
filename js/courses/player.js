@@ -159,7 +159,7 @@
 
     const deck = `<div class="cn-deck course-deck">
       <div class="k">MISSION 9+ · LESSON PLAYER</div>
-      <div id="cn-player" class="cn-player course-player">
+      <div id="course-player" class="cn-player course-player">
         <div class="cn-cover cn-poster course-cover course-poster">
           ${posterContent}
           <button class="cta" data-course-clip="${selected}" data-cn-clip="${selected}">▶ ${recent ? `Resume · ${recent.time}` : 'Play segment 1'}</button>
