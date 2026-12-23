@@ -8,12 +8,13 @@ const daysToExam=c=>examOf(c)?(examDay(c)-istDay())/DAY:null;
 const examOver=c=>!!examOf(c)&&Date.now()>=examOf(c).end;
 const markStudyDay=()=>{st.days[courseDate()]=true};
 
-// Say plainly how complete each course is.
+// Say plainly how complete each course is without exposing internal draft state to students.
 function courseStatus(c){
- const k=courseOf(c);
+ const k=courseOf(c),entry=courseEntry(c);
  if(k)return k.tests.length&&k.mocks.length?['Full course','Lessons, notes, tests and mock exams']:['Guided course','Lessons'+(k.tests.length?' and tests':'')+'. '+(k.tests.length?'No mock exams yet.':'No mastery tests yet.')];
- if(subjectData(c).chapters.length)return ['Video chapters','Lecture chapters and exercises. No mastery tests yet.'];
- return ['Topic list','Topics, exercises and one main resource. Lessons are not ready yet.'];
+ if(entry?.status==='archived')return ['Course unavailable','This guided course is currently unavailable. Existing study materials remain accessible below.'];
+ if(subjectData(c).chapters.length)return ['Guided course pending','Guided course is not published yet. Verified lecture chapters, resources and available PYQs remain accessible below.'];
+ return ['Course coming soon','Guided course is not published yet. Existing syllabus topics, resources and available PYQs remain accessible below.'];
 }
 function studyTasks(c){
  const k=courseOf(c);

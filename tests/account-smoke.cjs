@@ -24,14 +24,17 @@ const launch=()=>process.env.BROWSER_MODULE?require(process.env.BROWSER_MODULE)(
   assert.equal(await page.locator('#profile-name').inputValue(),'Rohan Das');
   await page.click('[data-ok]');
 
-  // First visit: six modules, no backlog, nothing already ticked.
-  assert.deepEqual(await page.locator('#nav button').allTextContents(),['Overview','Subjects','Study library','Practice & tests','Revision','My progress']);
+  // First visit: student navigation with CSBS - 5th sem branding, no backlog, nothing already ticked.
+  assert.deepEqual(await page.locator('#nav button').allTextContents(),['Overview','Exam routine','Subjects','Study library','Practicals','Practice & tests','Revision','My progress','Resources','Settings']);
+  assert.equal(await page.locator('#brand-title').textContent(),'CSBS - 5th sem');
   assert.match(await text(),/Rohan/);assert.match(await text(),/0 of \d+ lessons and topics/);
   assert.equal(await run(()=>revisionQueue().length),0);
   assert.equal(await page.locator('#tools *').count(),0);
 
   // Creator pages and tools stay closed, by address or by a forged button.
-  for(const r of ['console','settings','dsa','resources']){await go(r);assert.match(await text(),/Good (morning|afternoon|evening)/,r)}
+  for(const r of ['console','dsa']){await go(r);assert.match(await text(),/Good (morning|afternoon|evening)/,r)}
+  await go('settings');assert.equal(await page.locator('#file').count(),0);assert.equal(await page.locator('[data-a=reset]').count(),0);
+  await go('subjects/DB');assert.match(await text(),/Guided course pending/);assert.doesNotMatch(await text(),/\bdraft\b/i);
   await run(()=>{const b=document.createElement('button');b.dataset.a='reset';document.querySelector('#main').append(b);b.click()});
   assert.equal(await page.locator('#dlg[open]').count(),0);
   assert.equal(await run(()=>account.invite('friend@example.test').then(()=>'allowed',e=>e.code)),'42501');
@@ -63,11 +66,13 @@ const launch=()=>process.env.BROWSER_MODULE?require(process.env.BROWSER_MODULE)(
   await page.click('[data-revoke="new@example.test"]');await page.click('[data-ok]');
   await page.locator('.member-row',{hasText:'new@example.test'}).waitFor({state:'detached'});
   await page.click('[data-a=previewStudent]');await page.locator('#preview-bar').waitFor();
-  assert.equal(await page.locator('#nav button').count(),6);
+  assert.equal(await page.locator('#nav button').count(),10);
+  assert.equal(await page.locator('#brand-title').textContent(),'CSBS - 5th sem');
   await run(()=>{st.notes.mine='changed in preview';save()});await page.waitForTimeout(1700);
   assert.equal(await run(()=>mock.db.rows.owner.state.notes.mine),'real');
   await page.click('#preview-exit');
   assert.equal(await run(()=>st.notes.mine),'real');assert.equal(await page.locator('#nav button').count(),12);
+  assert.equal(await page.locator('#brand-title').textContent(),'Mission 9+');
 
   // Removed while signed in: closed at the next save. Never invited: never opened.
   await as('rohan');await run(()=>{mock.db.members=mock.db.members.filter(m=>m.email!=='rohan@example.test');st.notes.late='x';save()});
@@ -77,7 +82,7 @@ const launch=()=>process.env.BROWSER_MODULE?require(process.env.BROWSER_MODULE)(
 
   // No sideways scrolling on a phone.
   await page.setViewportSize({width:375,height:800});await as('asha');
-  for(const r of ['home','subjects','subjects/CN','library','bank','revision','progress']){await go(r);assert.ok(await run(()=>document.documentElement.scrollWidth<=innerWidth),r+' is too wide on a phone')}
+  for(const r of ['home','exams','subjects','subjects/CN','subjects/DB','library','labs','bank','revision','progress','resources','settings']){await go(r);assert.ok(await run(()=>document.documentElement.scrollWidth<=innerWidth),r+' is too wide on a phone')}
   assert.deepEqual(errors,[]);
   console.log('PASS: sign-in, student modules, closed creator tools, saving and reload, revision queue, offline retry, separate accounts, access management, student preview, removal, invitation gate, phone layout');
  }finally{await browser?.close();server.close()}

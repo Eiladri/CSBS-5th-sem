@@ -34,21 +34,55 @@ function defineCourse(def){
 const courseOf=c=>courseEntry(c)?.status==='published'?loadedCourses.get(c)||null:null;
 const publishedCourses=()=>COURSE_REGISTRY.map(x=>courseOf(x.subject)).filter(Boolean);
 
-/* Draft preview. Files in drafts/ are not deployed, so this only works on the owner's computer.
+/* Draft preview. Files in drafts/ are not deployed, so on deployed previews the owner can still
+   preview a draft configured in Creator Console or from verified subject chapters.
    Progress made in a draft lives in memory and is thrown away. */
 const draftStates=new Map();
 const onLocalhost=()=>['localhost','127.0.0.1'].includes(location.hostname);
 const draftOpen=c=>draftStates.has(c)&&account.isOwner&&!account.previewing;
 const courseView=c=>draftOpen(c)?loadedCourses.get(c):courseOf(c);
+function buildSubjectCourse(c,stub=false){
+ const d=subjectData(c),meta=S[c]||[c,0,'#94c0e8'],entry=courseEntry(c);
+ const chapters=d.chapters||[];
+ const primaryUrl=d.primary?.url||RES[c]?.[1]||'';
+ const ytId=primaryUrl.match(/(?:v=|youtu\.be\/)([\w-]{11})/)?.[1]||'';
+ const sources=ytId?[{id:c.toLowerCase()+'-primary',kind:'youtube',ref:ytId,title:d.primary?.title||RES[c]?.[0]||meta[0]}]:[];
+ const media=ytId?{[c.toLowerCase()+'-lecture']:{title:d.primary?.title||meta[0],source:sources[0].id,provider:'youtube'}}:{};
+ const units=chapters.length?[{
+  id:c.toLowerCase()+'-u1',title:meta[0]+' · Verified lecture chapters',
+  lessons:chapters.map((ch,i)=>({
+   id:c.toLowerCase()+'-l'+String(i+1).padStart(2,'0'),
+   title:ch.title,pyq:i+1,
+   topics:ch.topics?ch.topics.split(/;\s*/).filter(Boolean).map((t,j)=>({id:`${c.toLowerCase()}-l${i+1}-t${j+1}`,title:t})):[],
+   clips:ytId&&Number.isFinite(ch.seconds)?[{id:`${c.toLowerCase()}-l${i+1}-0`,start:ch.seconds,end:chapters[i+1]?.seconds??(ch.seconds+1800)}]:[],
+   notice:ytId?undefined:'Lecture chapters listed for reference.'
+  }))
+ }]:[];
+ return buildCourse({
+  schema:1,id:c.toLowerCase(),subject:c,version:'0.1.0',title:meta[0],
+  source:d.primary?.title||RES[c]?.[0]||'Course configuration',
+  sources,media,video:ytId?c.toLowerCase()+'-lecture':undefined,
+  units,isStub:stub,status:entry?.status||'coming-soon'
+ });
+}
+function courseShellFor(c){
+ const active=courseView(c);
+ if(active)return active;
+ if(!THEORY.includes(c))return null;
+ return buildSubjectCourse(c,true);
+}
 async function openDraft(c){
  const entry=courseEntry(c);
- if(!account.isOwner||account.previewing||!onLocalhost()||entry?.status!=='draft')return;
- if(!loadedCourses.has(c))await new Promise(done=>{
+ if(!account.isOwner||account.previewing||entry?.status!=='draft')return;
+ if(!loadedCourses.has(c)&&onLocalhost())await new Promise(done=>{
   const script=document.createElement('script');
   script.src=entry.file;script.onload=script.onerror=done;
   document.head.append(script);
  });
- if(!loadedCourses.has(c))return toast('The draft could not be loaded. Check '+entry.file+'.');
+ if(!loadedCourses.has(c)&&subjectData(c).chapters?.length){
+  loadedCourses.set(c,buildSubjectCourse(c,false));
+ }
+ if(!loadedCourses.has(c))return toast('The draft could not be loaded. Configure it in Creator console or check '+entry.file+'.');
  draftStates.set(c,{});
  go('subjects/'+c);
 }

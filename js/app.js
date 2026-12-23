@@ -14,13 +14,13 @@
         const bar = (p, c) => `<div class="bar"><i style="width:${p}%${c ? ';background:' + c : ''}"></i></div>`;
         const tag = c => `<span class="tag" style="--c:${S[c][2]}">${c}</span>`;
         const ext = (u, t, cls = '') => `<a class="${cls}" href="${esc(safeUrl(u)||'#')}" target="_blank" rel="noopener noreferrer">${t}</a>`;
-        const link = (c, off) => { if(courseOf(c))return courseLink(c,'overview',c+' guided course');const r=THEORY.includes(c)?subjectData(c).primary:null; return r?.url ? ext(r.url,esc(r.title)) : ext(RES[c][1] + (off ? '?t=' + off : ''),esc(RES[c][0])); };
+        const link = (c, off) => THEORY.includes(c) ? courseLink(c, 'overview', S[c][0]) : ext(RES[c][1] + (off ? '?t=' + off : ''), esc(RES[c][0]));
         const open = new Set();
         const todayIx = () => Math.floor((istDay() - START) / DAY);
         const OWNER_PAGES = [['home', 'Overview'], ['exams','Exam routine'], ['dsa', 'DSA · Java'], ['subjects', 'Subjects'], ['library', 'Study library'], ['labs', 'Practicals'], ['bank', 'Practice bank'], ['revision', 'Revision'], ['progress', 'My progress'], ['resources', 'Resources'], ['settings', 'Settings'], ['console', 'Creator console']];
-        const STUDENT_PAGES = [['home', 'Overview'], ['subjects', 'Subjects'], ['library', 'Study library'], ['bank', 'Practice & tests'], ['revision', 'Revision'], ['progress', 'My progress']];
-        // Pages students reach from inside another page rather than from the menu.
-        const STUDENT_LINKED = ['exams', 'labs'];
+        const STUDENT_PAGES = [['home', 'Overview'], ['exams', 'Exam routine'], ['subjects', 'Subjects'], ['library', 'Study library'], ['labs', 'Practicals'], ['bank', 'Practice & tests'], ['revision', 'Revision'], ['progress', 'My progress'], ['resources', 'Resources'], ['settings', 'Settings']];
+        // Every student-facing module now lives directly in the sidebar.
+        const STUDENT_LINKED = [];
         // Hiding these is a simpler interface, not security. Database rules protect accounts and records.
         const OWNER_ACTIONS = ['subjectEdit', 'subjectLog', 'subjectPatch', 'subjectExport', 'subjectQuestion', 'reset', 'previewStudent'];
         const menu = () => account.isOwner ? OWNER_PAGES : STUDENT_PAGES;
@@ -57,7 +57,13 @@
             },
             bank(c,mode) { if(THEORY.includes(c))return practiceTabs(false)+pyqPage(c,mode); return practiceTabs(true) + `<div class="glass note">Academic integrity: attempt each task yourself. Use references to check your work, and follow your college’s rules on AI help for submitted assignments.</div><br><div class="row"><select id="f" aria-label="Subject">${['ALL', ...Object.keys(S)].map(c => `<option value="${c}" ${c === filter ? 'selected' : ''}>${c === 'ALL' ? 'ALL' : S[c][0]}</option>`).join('')}</select><input id="q" type="search" placeholder="Search tasks" value="${esc(query)}"><button data-a="sheet">↓ Practice sheet</button></div><br><div id="list">${bankHTML()}</div>` },
             resources() { return head('Resources', 'One main source for each component.') + `<div class="glass note">These links open external sites. Check each topic against your official syllabus.</div><div class="g g3">${Object.keys(S).map(c => `<div class="glass hv">${tag(c)}<h3>${esc(courseOf(c)?courseOf(c).source:THEORY.includes(c)?subjectData(c).primary.title:RES[c][0])}</h3><p class="mu">${S[c][0]}</p>${courseOf(c)?courseLink(c,'overview','Open '+c+' course','cta'):ext(THEORY.includes(c)?subjectData(c).primary.url:RES[c][1], 'Open resource', 'btn')}</div>`).join('')}<div class="glass hv">${tag('SQL')}<h3>Chai aur Code · supplementary SQL practice</h3><p class="mu">Extra practice</p>${ext('https://youtu.be/hi9yINy2Yj4', 'Open resource', 'btn')}</div></div>` },
-            settings() { return head('Settings', 'Your profile and study progress belong to your signed-in account.') + `<div class="g g3"><div class="glass"><h3>Backup</h3><p class="mu">Save all progress as mission9-backup.json.</p><button data-a="backup">↓ Download backup</button></div><div class="glass"><h3>Restore</h3><p class="mu">Load a backup from the earlier version or this one. It replaces your current progress, not your profile.</p><input type="file" id="file" accept=".json,application/json"></div><div class="glass"><h3>Storage</h3><p>Progress saves to your private cloud workspace. The status at the top shows when it is saved.</p><button data-a="reset">Reset all data</button></div></div>` }
+            settings() {
+                if (!account.isOwner) {
+                    const p = account.profile();
+                    return head('Account settings', 'Your profile and study progress belong to your signed-in account.') + `<div class="g g3"><div class="glass"><h3>Profile</h3><p><b>${esc(p.name)}</b></p><p class="mu">${esc(p.email)}${p.college ? ' · ' + esc(p.college) : ''} · Target ${esc(p.target)}</p><button class="cta" data-a="editProfile">Edit profile</button></div><div class="glass"><h3>Cloud sync &amp; backup</h3><p class="mu">Progress saves automatically to your private cloud workspace. Save a personal copy as csbs-5th-sem-backup.json.</p><button data-a="backup">↓ Download a copy</button></div><div class="glass"><h3>Account</h3><p class="mu">Signed in with Google. Other students cannot view your progress, notes, or answers.</p><button data-a="signOut">Sign out</button></div></div>`;
+                }
+                return head('Settings', 'Your profile and study progress belong to your signed-in account.') + `<div class="g g3"><div class="glass"><h3>Backup</h3><p class="mu">Save all progress as csbs-5th-sem-backup.json.</p><button data-a="backup">↓ Download backup</button></div><div class="glass"><h3>Restore</h3><p class="mu">Load a backup from the earlier version or this one. It replaces your current progress, not your profile.</p><input type="file" id="file" accept=".json,application/json"></div><div class="glass"><h3>Storage</h3><p>Progress saves to your private cloud workspace. The status at the top shows when it is saved.</p><button data-a="reset">Reset all data</button></div></div>`;
+            }
         };
         let route = 'home', depth = 0, lastDay = istDay();
         function render(fresh) {
@@ -71,7 +77,7 @@
                 history.replaceState({r:route,d:depth},'','#'+route);
             }
             const [p, v, focus] = route.split('/'), page = allowed(p) ? p : 'home', m = $('#main');
-            $('#nav').innerHTML = menu().map(([k, n]) => `<button data-go="${k}" ${k === ({labs:'subjects',exams:'home'}[!account.isOwner && page] || page) ? 'aria-current="page"' : ''}>${n}</button>`).join('');
+            $('#nav').innerHTML = menu().map(([k, n]) => `<button data-go="${k}" ${k === page ? 'aria-current="page"' : ''}>${n}</button>`).join('');
             const sx = $('.strip')?.scrollLeft;
             m.innerHTML = (page==='subjects' && v ? '<div class="subject-back"><button data-a="back">← Back</button><button data-go="subjects">All subjects</button></div>' : page === 'home' ? '' : '<button class="compact-back" data-a="back">← Back</button>') + V[page](v,focus);
             if(page==='library') mountStudyLibrary(m,v);
@@ -88,14 +94,16 @@
 
         const dl = window.claude?.use?.('downloads');
         async function download(filename, data) { try { if (window.claude) { const d = await dl; if (!d) return toast('Downloads are unavailable in this view.'); await d.save({ filename, data }) } else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data])); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) } } catch { toast('Download was not completed.') } }
-        const backup = () => account.previewing ? toast('Not available in student preview.') : download('mission9-backup.json', JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), data: { ...st, profile: {} } }, null, 2));
+        const backup = () => account.previewing ? toast('Not available in student preview.') : download('csbs-5th-sem-backup.json', JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), data: { ...st, profile: {} } }, null, 2));
         function ask(html, label, fn) { const d = $('#dlg'); d.innerHTML = html + `<div class="row"><button data-x>Cancel</button><button class="cta" data-ok>${label}</button></div>`; d.querySelector('[data-x]').onclick = () => d.close(); d.querySelector('[data-ok]').onclick = () => { if (fn(d) !== false) d.close() }; d.showModal() }
         const A = {
-            calendar: () => download('mission9-exams-2027.ics',examCalendar()),
+            calendar: () => download('csbs-5th-sem-exams-2027.ics',examCalendar()),
             continueStudy,
+            editProfile: () => account.editProfile(),
+            signOut: () => account.signOut(),
             pathJump: jumpPath, subjectEdit: editSubject, subjectLog: logSubject, subjectPatch: importSubject, subjectExport: exportSubject, subjectQuestion: addQuestion,
             back: () => depth ? history.back() : go('home'), backup,
-            sheet: () => download('mission9-practice-sheet.txt', bankList().map(s => `[ ] ${S[s.c][0]}\n${s.topic}\n${s.practice}\n`).join('\n')),
+            sheet: () => download('csbs-5th-sem-practice-sheet.txt', bankList().map(s => `[ ] ${S[s.c][0]}\n${s.topic}\n${s.practice}\n`).join('\n')),
             previewStudent: () => account.preview(true), openDraft, closeDraft,
             reset: () => ask('<h3>Reset all data?</h3><p class="mu">This erases your own ticks, notes, answers and subject updates. Your profile stays. Download a backup first if you want to keep them.</p>', 'Reset all data', () => { st = { ...clean(), profile: st.profile }; save(); render(); toast('All data reset') })
         };

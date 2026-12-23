@@ -58,7 +58,7 @@ const section=(title,desc,body)=>`<section class="glass subject-section"><h3>${e
 function renderSubjects(c,focus){
  const course=courseView(c);
  if(course)return renderCourse(course,focus);
- if(!S[c])return head('Subjects','Seven theory subjects. One consistent preparation system.')+`<div class="g g3 subject-catalog">${THEORY.map(id=>{const m=lectureStat(id),d=subjectData(id),k=courseOf(id);return `<button class="glass hv subject-tile" data-go="subjects/${id}"><div>${tag(id)} <span class="mu">${S[id][1]} credits</span></div><h3>${S[id][0]}</h3><div class="big">${m.p===null?'—':m.p+'%'}</div><p class="mu">${k?progressName(k):"Lecture coverage"} · ${m.label}</p>${m.p===null?'':bar(m.p,S[id][2])}${k?`<p class="path-overview">Guided course · ${m.done}/${m.total} lessons</p>`:d.learningPath?.length?`<p class="path-overview">Learning path · ${pathStat(d,pathUnits(id,d)).done}/${pathStat(d,pathUnits(id,d)).total} tasks</p>`:''}</button>`}).join('')}</div><br><button data-go="labs">Open practical preparation →</button>`;
+ if(!S[c])return head('Subjects','Seven theory subjects. One consistent preparation system.')+`<div class="g g3 subject-catalog">${THEORY.map(id=>{const m=lectureStat(id),d=subjectData(id),k=courseOf(id);return `<button class="glass hv subject-tile" data-go="subjects/${id}"><div>${tag(id)} <span class="mu">${S[id][1]} credits</span></div><h3>${S[id][0]}</h3><div class="big">${m.p===null?'—':m.p+'%'}</div><p class="mu">${k?progressName(k):"Lecture coverage"} · ${m.label}</p>${m.p===null?'':bar(m.p,S[id][2])}${k?`<p class="path-overview">${esc(courseStatus(id)[0])} · ${m.done}/${m.total} lessons</p>`:d.learningPath?.length?`<p class="path-overview">Learning path · ${pathStat(d,pathUnits(id,d)).done}/${pathStat(d,pathUnits(id,d)).total} tasks</p>`:`<p class="path-overview">${esc(courseStatus(id)[0])}</p>`}</button>`}).join('')}</div><br><button data-go="labs">Open practical preparation →</button>`;
  if(!THEORY.includes(c)){
   return head(S[c][0],'Lab topics and exercises')+link(c)+`<div class="card-set lab-topics">${plannedTopics(c).map(s=>`<article class="glass"><h3>${esc(s.topic)}</h3><p class="mu">${esc(s.practice)}</p></article>`).join('')}</div><button data-go="labs">Practical checklist</button>`;
  }
@@ -79,9 +79,9 @@ function renderSubjects(c,focus){
    progress:()=>metrics()+(account.isOwner?grid(activity(),practicals())+transfer():practicals())
  };
  return subjectShell(c,page,pages,account.isOwner?`<button data-a="subjectEdit" data-v="${c}">Update study progress</button>`:'');
- function resume(){return section('Continue studying','Primary resource and resume point.',`<div class="subject-item"><h3>${esc(d.primary.title)}</h3><p class="mu">${d.resume===null?'Resume point unconfirmed':`Resume · ${timeLabel(d.resume)}`} ${next?' · Next: '+esc(next.title):''}</p>${url?ext(url,'Continue ↗','btn'):''}</div>`);}
- function resources(){return section('Learning resources','Primary and supplementary sources.',[d.primary,...d.supplementary].map(resource).join(''));}
- function tracker(){return section('Syllabus & chapter tracker',d.chapters.length?'Resource chapters; not a claim of complete MAKAUT syllabus alignment.':'Study topics grouped by exercise.',ch.map((x,i)=>`<div class="subject-item"><div class="row"><strong>${i+1}. ${esc(x.title)}</strong>${Number.isFinite(x.seconds)?`<span class="mu">${timeLabel(x.seconds)}</span>`:''}</div><p class="mu">${esc(x.topics)}</p>${subcheck(c,'lecture',x.id,'Lecture covered',d.lecture[x.id])}${Number.isFinite(x.seconds)&&resumeUrl(d.primary.url,x.seconds)?ext(resumeUrl(d.primary.url,x.seconds),'Open chapter ↗'):''}${libraryChapterLink(c,x.id)}</div>`).join(''));}
+ function resume(){return section('Course lecture','Integrated lecture playback status.',`<div class="subject-item"><h3>${esc(d.primary.title)}</h3><p class="mu">${d.chapters.length?'Guided course is not published yet. Chapter outlines remain available in Chapters.':'No integrated lecture configured for this subject yet.'}</p><button class="cta" data-go="subjects/${c}/chapters">Open chapters →</button></div>`);}
+ function resources(){return section('Learning resources','Supplementary and reference links.',[d.primary,...d.supplementary].filter(Boolean).map(resource).join(''));}
+ function tracker(){return section('Syllabus & chapter tracker',d.chapters.length?'Resource chapters; not a claim of complete MAKAUT syllabus alignment.':'Study topics grouped by exercise.',ch.map((x,i)=>`<div class="subject-item"><div class="row"><strong>${i+1}. ${esc(x.title)}</strong>${Number.isFinite(x.seconds)?`<span class="mu">${timeLabel(x.seconds)}</span>`:''}</div><p class="mu">${esc(x.topics)}</p>${subcheck(c,'lecture',x.id,'Lecture covered',d.lecture[x.id])}${libraryChapterLink(c,x.id)}</div>`).join(''));}
  function topicChecklist(field){
    const mastery=field==='mastery';
    return section(mastery?'Mastery check':'Practice exercises',
@@ -121,10 +121,13 @@ function subjectShell(c,page,pages,action=''){
  const k=courseView(c);
  const active=subjectPages.some(([id])=>id===page)?page:'overview';
  const tabs=subjectPages.map(([id,label])=>`<button data-go="subjects/${c}/${id}" ${active===id?'aria-current="page"':''}>${label}</button>`).join('');
+ const [statusTitle,statusNote]=k?['','']:courseStatus(c);
+ const availability=k?'':`<div class="glass course-availability" role="status"><strong>${esc(statusTitle)}</strong><p class="mu">${esc(statusNote)}</p></div>`;
  return `<div class="subject-shell ${k?'course-page':''}">
  <div class="subject-heading"><div><div class="k">MAKAUT · Semester 05 · ${esc(k?.code||c)}</div>
  <h2>${esc(S[c][0])}</h2><div class="mu">${S[c][1]} credits${k?.target?' · Target '+esc(k.target):''}</div></div>${action}</div>
  ${subjectExam(c)}
+ ${availability}
  <div class="subject-tabs" role="navigation" aria-label="Subject sections">${tabs}</div>
  <div class="subject-content ${k?'course-content':''}">${pyqStrip(c,active)}${pages[active]()}</div></div>`;
 }

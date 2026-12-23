@@ -99,12 +99,17 @@ let n=0;
   });
   await ok('a slow connection is not a stall while data still arrives; silence is',async()=>{
    await go('subjects/SE');await go('subjects/SE/se-l02');await page.route('**/api/video?*',()=>{}); // Never answers.
-   // Half a second stands for the 30 seconds of the real limit.
-   await run(()=>{const real=setTimeout;window.setTimeout=(f,ms,...a)=>real(f,ms===30000?500:ms,...a)});
+   // The stall watchdog compares performance.now() against a 30-second limit on a 3-second interval,
+   // so run the clock 40x faster and tick the interval every 50 ms: 30 s of the real limit pass in ~0.75 s.
+   await run(()=>{const realNow=performance.now.bind(performance),t0=realNow();window.__realNow=realNow;
+    Object.defineProperty(performance,'now',{configurable:true,value:()=>t0+(realNow()-t0)*40});
+    window.__realSetInterval=window.setInterval;window.setInterval=(f,ms,...a)=>window.__realSetInterval(f,ms>=3000?50:ms,...a)});
    await page.locator('.course-cover [data-course-clip]').click();await page.waitForFunction(()=>activeClip?.video.hasAttribute('src'));
    await run(async()=>{for(let i=0;i<8;i++){activeClip.video.dispatchEvent(new Event('progress'));await new Promise(r=>setTimeout(r,200))}});
    assert.ok(await run(()=>!!activeClip),'still loading after three limits');
    await page.getByText('The lecture stalled').waitFor({timeout:3000});
+   await run(()=>{Object.defineProperty(performance,'now',{configurable:true,value:window.__realNow});
+    window.setInterval=window.__realSetInterval});
    await page.unroute('**/api/video?*');await page.locator('.course-cover button').click();await playing('se-l02-0');
   });
 

@@ -73,10 +73,10 @@ function renderExams(){
 function examCalendar(){
  const stamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
  const created=stamp(Date.now());
- const events=THEORY_EXAMS.flatMap(e=>['BEGIN:VEVENT','UID:mission9-'+e.date+'-'+e.paper+'@mission9.local',
+ const events=THEORY_EXAMS.flatMap(e=>['BEGIN:VEVENT','UID:csbs5-'+e.date+'-'+e.paper+'@csbs-5th-sem.local',
   'DTSTAMP:'+created,'DTSTART:'+stamp(e.start),'DTEND:'+stamp(e.end),
   'SUMMARY:'+examName(e)+' - '+e.paper,'DESCRIPTION:MAKAUT CSBS Semester 05 - Paper '+e.paper,'END:VEVENT']);
- return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mission 9+//Exam Routine//EN','CALSCALE:GREGORIAN',...events,'END:VCALENDAR',''].join('\r\n');
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CSBS - 5th sem//Exam Routine//EN','CALSCALE:GREGORIAN',...events,'END:VCALENDAR',''].join('\r\n');
 }
 
 // Update only exam UI. Never remount a lesson, timer, or editable form.
