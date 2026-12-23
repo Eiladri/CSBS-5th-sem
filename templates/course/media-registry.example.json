@@ -1,0 +1,4 @@
+{
+ "db-lecture": { "file": "DRIVE_FILE_ID", "status": "draft" },
+ "ml-lecture": { "file": "ANOTHER_DRIVE_FILE_ID", "status": "published" }
+}
