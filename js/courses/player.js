@@ -624,8 +624,9 @@ function playYouTubeClip(k,lesson,index,restart,source){
   dispose:()=>{
    disposed=true;
    clearInterval(pollTimer);
-   try{yt?.destroy?.()}catch{}
-   yt=null;
+   pollTimer=null;
+   const inst=yt;yt=null;ready=false;
+   try{inst?.destroy?.()}catch{}
   }
  };
  activeClip=controller;
@@ -646,8 +647,9 @@ function playYouTubeClip(k,lesson,index,restart,source){
      if(disposed)return;
      ready=true;
      trace.mark('playing');
-     status.textContent='Ready';
+     status.textContent='Starting…';
      pollTimer=setInterval(handleBoundary,250);
+     try{yt.playVideo()}catch{}
     },
     onStateChange:e=>{
      if(disposed)return;
