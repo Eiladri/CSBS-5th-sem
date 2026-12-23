@@ -78,7 +78,7 @@
             clearInterval(courseTimer); if(page==='subjects'&&courseView(v))mountCourse(courseView(v),focus);
             layoutPage(m,page);
             if(page==='home')revealNextExam();
-            if(page==='console'){mountConsole();mountMediaPanel()}
+            if(page==='console'){mountConsole(v);mountMediaPanel()}
             const s = $('.strip'); if (s) { if (sx != null) s.scrollLeft = sx; const c = s.querySelector('[aria-current]'); if (fresh) s.scrollLeft = c.offsetLeft - s.offsetLeft - s.clientWidth / 2 + 31 }
             if (fresh) { m.className = ''; void m.offsetWidth; m.className = 'enter'; scrollTo(0, 0); if(page==='subjects'&&focus) jumpPath(v+'/'+focus); } lastDay = istDay(); account.bindAvatars()
         }
