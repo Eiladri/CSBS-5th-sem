@@ -49,3 +49,34 @@ Until then, preview the draft course with your own copy of the video in `assets/
 ## What the server checks
 
 Signed in → approved member → video exists → published, or the viewer is the owner. Drive IDs, addresses and paths sent by the browser are never used. An approved classmate can still record what they are allowed to watch; no website can prevent that.
+
+## Streaming performance tuning & diagnostics
+
+- **Chunk size (`VIDEO_CHUNK_BYTES`):** `/api/video` streams HTTP `206` ranges immediately in **12 MiB** chunks by default (clamped between `1 MiB` and `32 MiB`), reducing sequential serverless/Supabase/Drive round-trips by 4× compared to 3 MiB. Set `VIDEO_CHUNK_BYTES` in Vercel Environment Variables only if you need to tune for slower or faster connections.
+- **Short-lived membership cache:** Approved membership lookups are cached in memory per warm instance for **20 seconds** (keyed by SHA-256 of the JWT, capped below token `exp`) so consecutive range requests skip repeated Supabase calls. `POST /api/video` (open/renew) always checks Supabase live, and `DELETE /api/video` evicts immediately.
+- **Inspecting Chrome DevTools:** Check the `Server-Timing` header on `/api/video` responses (`member;dur=…;desc=cache|live, drive;dur=…`).
+
+### Inspecting a large single MP4 (e.g. 2.3 GB / 10.5 h CN lecture)
+
+Run locally where `cn.mp4` is stored:
+
+```bash
+# Check bitrate, duration, codecs, and moov atom position
+ffprobe -v trace -i assets/videos/cn.mp4 2>&1 | grep -E "type:'(ftyp|moov|mdat)'|Duration:|Video:|Audio:" | head -n 30
+
+# Measure GOP / keyframe spacing (seconds)
+ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 assets/videos/cn.mp4 | head -n 20
+```
+
+If `moov` appears **after** `mdat`, or if a 10+ hour file has a very large `moov` atom (~12–20 MB), browsers must transfer the entire header before showing the first frame. Either rewrite with fast-start or extract per-lesson clips:
+
+```bash
+# Remux whole file with moov at the front (no quality loss)
+ffmpeg -i assets/videos/cn.mp4 -c copy -movflags +faststart assets/videos/cn-faststart.mp4
+
+# Extract an individual fast-start segment clip (no re-encode; set start: 0, end: duration, sourceStart, sourceEnd in course data)
+ffmpeg -ss 121 -to 569 -i assets/videos/cn.mp4 -c copy -movflags +faststart assets/videos/cn-l01-0.mp4
+```
+
+> Extracted clips reduce the `moov` header from ~12–20 MB to ~50–500 KB, eliminating initial seek overhead and enabling near-instant startup on Google Drive.
+

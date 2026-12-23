@@ -10,7 +10,7 @@ let approved = false, driveStatus=206;
 global.fetch = async (url,options)=>{
   if(url.includes('supabase.co/'))return Response.json(approved?[{role:'student'}]:[]);
   if(options.headers.Range==='bytes=100-100')return new Response('d',{status:206,headers:{'Content-Range':'bytes 100-100/104'}});
-  assert.equal(options.headers.Range,'bytes=100-3145827');
+  assert.equal(options.headers.Range,'bytes=100-12583011');
   return new Response('data',{status:driveStatus,headers:{'Content-Range':'bytes 100-103/104'}});
 };
 async function request(method,headers={}) {

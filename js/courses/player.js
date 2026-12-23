@@ -80,7 +80,7 @@ function playCourseClip(k,lesson,index,restart=false){
  let wanted=restart?start:clipPosition(k,clip); // Where to begin once the file is ready.
  const player=$('#course-player');
  player.innerHTML=`<div class="course-local" tabindex="-1" role="group" aria-label="Lesson video" aria-keyshortcuts="Space F ArrowLeft ArrowRight">
-  <video playsinline aria-label="${esc(S[k.subject][0])} lecture"></video>
+  <video playsinline preload="metadata" aria-label="${esc(S[k.subject][0])} lecture"></video>
   <div class="course-panel">
    <div class="clip-navigation">
     ${['Segment','Lesson','Chapter'].map(level=>`<div>
@@ -127,22 +127,67 @@ function playCourseClip(k,lesson,index,restart=false){
   if(row)row.querySelector('progress').value=at-start;
  }
  const disposeOverlay=setupVideoOverlay(box,video);
- let renewal, slowTimer, retry;
- function buffering(){
-  if(activeClip?.video!==video || video.paused)return;
-  trace?.stall();
-  status.textContent='Buffering lecture…';
-  toggle.textContent='Loading…';
-  clearTimeout(slowTimer);
-  slowTimer=setTimeout(()=>{
-   if(activeClip?.video===video && !video.paused && video.readyState<3)
-    unavailable('The lecture stalled. Check your connection and retry.');
-  },30000);
+ const STALL_INACTIVITY_MS=30000,MAX_BUFFER_WAIT_MS=150000;
+ let renewal,slowTimer,retry,autoRetryTimer,renewing=false,autoRetried=false;
+ let lastProgressAt=performance.now(),lastBuffered=0,lastMediaTime=-1,waitStartedAt=0;
+ function bufferedTotal(){
+  let total=0;
+  try{for(let i=0;i<video.buffered.length;i++)total+=video.buffered.end(i)-video.buffered.start(i)}catch{}
+  return total;
  }
+ function noteProgress(){
+  lastProgressAt=performance.now();
+  if(waitStartedAt&&video.readyState<3&&!video.paused){
+   status.textContent=loaded?'Downloading lecture data…':'Loading lecture data…';
+  }
+ }
+ function clearWatchdog(){
+  clearInterval(slowTimer);slowTimer=null;waitStartedAt=0;
+ }
+ function armWatchdog(){
+  if(activeClip?.video!==video||video.paused)return;
+  if(!waitStartedAt)waitStartedAt=performance.now();
+  if(slowTimer)return;
+  slowTimer=setInterval(()=>{
+   if(activeClip?.video!==video||video.paused){clearWatchdog();return}
+   if(video.readyState>=3&&!video.seeking){clearWatchdog();return}
+   const now=performance.now(),idleFor=now-lastProgressAt,waitedFor=now-waitStartedAt;
+   // Active byte transfer keeps idleFor low, so healthy large-file downloads are not falsely killed.
+   if(idleFor<6000)status.textContent=loaded?'Downloading lecture data…':'Loading lecture data…';
+   else status.textContent='Buffering lecture…';
+   if(idleFor>=STALL_INACTIVITY_MS){
+    clearWatchdog();
+    unavailable('The lecture stalled. Check your connection and retry.');
+   }else if(waitedFor>=MAX_BUFFER_WAIT_MS){
+    clearWatchdog();
+    unavailable('Loading is taking too long on this connection. Retry or try again later.');
+   }
+  },3000);
+ }
+ function buffering(){
+  if(activeClip?.video!==video||video.paused)return;
+  trace?.stall();
+  const active=performance.now()-lastProgressAt<6000;
+  status.textContent=active?'Downloading lecture data…':'Buffering lecture…';
+  toggle.textContent='Loading…';
+  armWatchdog();
+ }
+ function onProgress(){
+  if(activeClip?.video!==video)return;
+  const current=bufferedTotal();
+  if(current>lastBuffered+0.01){
+   lastBuffered=current;
+   trace?.progress();
+   noteProgress();
+  }
+ }
+ for(const event of ['loadedmetadata','loadeddata','canplay','canplaythrough','seeked'])video.addEventListener(event,noteProgress);
+ video.addEventListener('progress',onProgress);
+ video.addEventListener('stalled',buffering);
  video.addEventListener('waiting',buffering);
- video.addEventListener('playing',()=>{trace?.resume();trace?.mark('playing');clearTimeout(slowTimer);status.textContent='';update()});
- video.addEventListener('pause',()=>{clearTimeout(slowTimer);status.textContent=''});
- activeClip={video,save:remember,subject:k.subject,get index(){return index},get clip(){return clip.id},dispose(){clearInterval(renewal);clearTimeout(retry);clearTimeout(slowTimer);clearTimeout(boundaryTimer);disposeOverlay();video.onerror=video.onpause=video.onloadedmetadata=null;video.removeAttribute("src");video.load()}};
+ video.addEventListener('playing',()=>{autoRetried=false;trace?.resume();trace?.mark('playing');noteProgress();clearWatchdog();status.textContent='';update()});
+ video.addEventListener('pause',()=>{clearWatchdog();status.textContent=''});
+ activeClip={video,save:remember,subject:k.subject,get index(){return index},get clip(){return clip.id},dispose(){clearInterval(renewal);clearTimeout(retry);clearTimeout(autoRetryTimer);clearTimeout(boundaryTimer);clearWatchdog();disposeOverlay();video.onerror=video.onpause=video.onloadedmetadata=null;video.removeAttribute("src");video.load()}};
  function scheduleBoundary(){
   clearTimeout(boundaryTimer);
   if(!loaded||finished||video.paused||video.seeking||activeClip?.video!==video)return;
@@ -226,6 +271,8 @@ function playCourseClip(k,lesson,index,restart=false){
   video.poster=clip.thumb||'';
   wanted=clipPosition(k,clip);
   if(sameFile){
+   clearWatchdog();
+   noteProgress();
    prepare();
    remember();
   }else{
@@ -246,11 +293,13 @@ function playCourseClip(k,lesson,index,restart=false){
   showCheckpoint(heading,lesson.title,reading.length?'Reading only: Lesson '+reading.join(', '):'',box);
   return true;
  }
- // Fit the segment to the real length of the file and move to the wanted time.
+  // Fit the segment to the real length of the file and move to the wanted time.
  function prepare(){
   limit=Math.min(video.duration,end);
   position.max=limit-start;
-  video.currentTime=wanted<limit?wanted:start;
+  const target=wanted<limit?wanted:start;
+  if(Math.abs(video.currentTime-target)>2&&!video.paused)status.textContent='Seeking to segment…';
+  video.currentTime=target;
  }
  function seek(seconds){
   if(!video.readyState)return;
@@ -273,7 +322,33 @@ function playCourseClip(k,lesson,index,restart=false){
   box.innerHTML='<div class="course-cover"><h3>'+esc(message)+'</h3><button class="cta">Retry</button></div>';
   find('button').onclick=()=>playCourseClip(k,lesson,index,restart);
  }
- video.onerror=()=>unavailable(source.mode==='local file'?'The file '+source.url+' is missing or cannot be played.':'Playback failed (media error '+(video.error?.code||'unknown')+'). Retry to reconnect.');
+ video.onerror=()=>{
+  if(activeClip?.video!==video)return;
+  // Retry once automatically on transient network drop (e.g. mid-chunk reset) while keeping the viewer's place.
+  if(video.error?.code===2&&!autoRetried&&navigator.onLine!==false&&source.session){
+   autoRetried=true;
+   if(loaded)wanted=Math.max(start,Math.min(limit,video.currentTime));
+   trace?.retry();
+   status.textContent='Connection interrupted. Reconnecting…';
+   clearWatchdog();
+   clearTimeout(autoRetryTimer);
+   autoRetryTimer=setTimeout(async()=>{
+    if(activeClip?.video!==video)return;
+    try{
+     const session=await openMedia(true);
+     if(activeClip?.video!==video)return;
+     if(!session.ok)return unavailable('Unable to confirm access. Sign in again.');
+     lastBuffered=0;noteProgress();
+     video.src=source.url;
+     play();
+    }catch{
+     if(activeClip?.video===video)unavailable('Connection failed. Check your network and retry.');
+    }
+   },800);
+   return;
+  }
+  unavailable(source.mode==='local file'?'The file '+source.url+' is missing or cannot be played.':'Playback failed (media error '+(video.error?.code||'unknown')+'). Retry to reconnect.');
+ };
  video.onloadedmetadata=()=>{
   if(video.duration<=start)return unavailable('This video ends before the segment starts');
   trace?.mark('metadata');
@@ -284,6 +359,10 @@ function playCourseClip(k,lesson,index,restart=false){
   update();
  };
  video.ontimeupdate=()=>{
+  if(Math.abs(video.currentTime-lastMediaTime)>0.05){
+   lastMediaTime=video.currentTime;
+   noteProgress();
+  }
   if(!finished&&!video.seeking&&!video.paused&&video.currentTime>=limit)finish(true);
   else update();
   if(!warmed&&!video.paused&&limit-video.currentTime<20){warmed=true;warmUpcoming()}
@@ -324,6 +403,9 @@ function playCourseClip(k,lesson,index,restart=false){
  async function open(){
   const mine=++request,current=()=>activeClip?.video===video&&mine===request;
   clearInterval(renewal);
+  clearTimeout(autoRetryTimer);
+  clearWatchdog();
+  lastBuffered=0;lastMediaTime=-1;autoRetried=false;noteProgress();
   warmed=false;
   if(!source)return unavailable('This segment has no video yet.');
   trace=traceMedia(source,clip.id);
@@ -345,12 +427,17 @@ function playCourseClip(k,lesson,index,restart=false){
   }catch{if(current())unavailable('Connection failed. Check your network and retry.')}
  }
  async function renew(){
+  if(renewing||activeClip?.video!==video)return;
+  renewing=true;
   try{
    const session=await openMedia(true);
    if(activeClip?.video===video&&!session.ok)unavailable('Unable to confirm access. Sign in again.');
   }catch{
    // The cookie has two minutes left, so a short network drop need not stop the lecture.
+   clearTimeout(retry);
    retry=setTimeout(()=>{if(activeClip?.video===video)renew()},30000);
+  }finally{
+   renewing=false;
   }
  }
  open();
