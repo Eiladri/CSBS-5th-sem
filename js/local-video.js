@@ -76,16 +76,8 @@ function clipPosition(id,index,{start,end}){
  const record=cnState().playback?.[id+'-'+index];
  return record?.start===start&&record.end===end&&Number.isFinite(record.at)&&record.at>start&&record.at<end?record.at:start;
 }
-// Classmates don't have the owner's local lecture file, so they watch the same segment on YouTube.
-// The iframe needs its own referrer policy: YouTube refuses embeds that send no referrer.
-function playOnlineClip(lesson,index,note=''){
- closeCourseClip();
- const {start,end}=lesson.clips[index];
- $('#cn-player').innerHTML=`<iframe title="${esc(lesson.title)} · segment ${index+1}" src="https://www.youtube-nocookie.com/embed/${CN_COURSE.video}?start=${start}&end=${end}&autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
- <p class="mu cn-online">${note}<a href="https://www.youtube.com/watch?v=${CN_COURSE.video}&t=${start}s" target="_blank" rel="noopener">Open on YouTube ↗</a></p>`;
-}
 function playCourseClip(lesson,index,restart=false){
- if(!account.isOwner)return playOnlineClip(lesson,index);
+
  let {id,clips}=lesson,clip=clips[index],{start,end}=clip;
  closeCourseClip();
  const initial=restart?start:clipPosition(id,index,clip);
@@ -135,7 +127,8 @@ function playCourseClip(lesson,index,restart=false){
   if(row)row.querySelector('progress').value=at-start;
  }
  const disposeOverlay=setupVideoOverlay(box,video);
- activeClip={video,save:remember,get index(){return index},dispose(){clearTimeout(boundaryTimer);disposeOverlay()}};
+ let renewal;
+ activeClip={video,save:remember,get index(){return index},dispose(){clearInterval(renewal);clearTimeout(boundaryTimer);disposeOverlay();video.onerror=null;video.onpause=null;video.removeAttribute("src");video.load()}};
  function scheduleBoundary(){
   clearTimeout(boundaryTimer);
   if(!loaded||finished||video.paused||video.seeking||activeClip?.video!==video)return;
@@ -243,11 +236,12 @@ function playCourseClip(lesson,index,restart=false){
   });
  }
  function unavailable(message){
-  video.pause();
-  box.innerHTML='<div class="cn-cover"><h3>'+message+'</h3><p>Place the full lecture at <strong>assets/videos/cn.mp4</strong> and press Retry. Use H.264 video with AAC audio.</p><button class="cta">Retry</button><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+CN_COURSE.video+'&amp;t='+start+'s">Open original lecture ↗</a></div>';
+  if(activeClip?.video!==video)return;
+  closeCourseClip();
+  box.innerHTML='<div class="cn-cover"><h3>'+esc(message)+'</h3><button class="cta">Retry</button></div>';
   find('button').onclick=()=>playCourseClip(lesson,index,restart);
  }
- video.onerror=()=>playOnlineClip(lesson,index,'Local lecture file not found, so this is the online version. ');
+ video.onerror=()=>unavailable('Playback interrupted. Retry to reconnect.');
  video.onloadedmetadata=()=>{
   if(video.duration<=start)return unavailable('This video ends before the segment starts');
   limit=Math.min(video.duration,end);
@@ -287,6 +281,27 @@ function playCourseClip(lesson,index,restart=false){
  };
  update();
  // Use our own boundaries: media-fragment end times pause the shared element.
- video.src='assets/videos/cn.mp4#t='+initial;
- play();
+ if(account.isOwner && ['localhost','127.0.0.1'].includes(location.hostname)){
+  video.src='assets/videos/cn.mp4#t='+initial;
+  play();
+  return;
+ }
+ async function connect(first){
+  try {
+   const session=await account.videoSession();
+   if(activeClip?.video!==video)return;
+   if(!session.ok)return unavailable(session.status===503?'Video hosting is not configured.':'Unable to confirm access. Sign in again.');
+   if(!first)return;
+   const check=await fetch('/api/cn',{method:'HEAD'});
+   if(activeClip?.video!==video)return;
+   if(!check.ok || !check.headers.get('content-type')?.startsWith('video/')){
+    return unavailable([403,404].includes(check.status)?'Check Drive file sharing and file ID.':'Lecture unavailable. Check the video service.');
+   }
+   renewal=setInterval(()=>connect(false),180000);
+   video.src='/api/cn#t='+initial;
+   play();
+  } catch {unavailable('Connection failed. Check your network and retry.')}
+ }
+ status.textContent='Connecting to lecture…';
+ connect(true);
 }

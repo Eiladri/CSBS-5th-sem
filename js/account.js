@@ -44,7 +44,13 @@ const account = (() => {
       img.replaceWith(document.createTextNode(profile().name.split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase()));
     },{once:true}));
   }
+  async function videoSession(){
+    const {data}=await client.auth.getSession();
+    if(!ready||!data.session||data.session.user.id!==user?.id)throw Error('Session expired');
+    return fetch('/api/cn',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token}});
+  }
   function clear() {
+    if(user && location.protocol==='https:')fetch('/api/cn',{method:'DELETE',keepalive:true}).catch(()=>{});
     if(user)history.replaceState({r:'home',d:0},'','#home'); // The next account starts on its own overview.
     ++epoch; ready=false;loading=false; user=null; role=''; kept=null; clearTimeout(timer);
     inFlight=null; changed=synced=0;revision=0;blocked=false;st=clean();open.clear();
@@ -261,5 +267,5 @@ const account = (() => {
       setTimeout(()=>load(session),0);
     });
   }
-  return {get ready(){return ready},get isOwner(){return role==='owner'&&!kept},get previewing(){return !!kept},profile,avatar,bindAvatars,start,queue,restore,preview,roster,invite,revoke};
+  return {videoSession,get ready(){return ready},get isOwner(){return role==='owner'&&!kept},get previewing(){return !!kept},profile,avatar,bindAvatars,start,queue,restore,preview,roster,invite,revoke};
 })();
