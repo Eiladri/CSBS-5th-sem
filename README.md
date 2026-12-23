@@ -71,6 +71,25 @@ for CSBS Semester V students.
 Feature coverage varies across subjects while development
 continues.
 
+## Guided Courses
+
+Every guided course uses the same pages, player and video service. A course is one data file.
+
+| Subject | Status |
+|---------|--------|
+| Computer Networks | Published |
+| Database Management Systems | Draft, visible only to the owner. One lecture; not the full syllabus |
+| Other theory subjects | No course yet. Topic lists and practice questions as before |
+
+| Guide | For |
+|-------|-----|
+| [Adding a course](docs/COURSE_AUTHORING.md) | Ten steps, from a spreadsheet |
+| [Setting up videos](docs/MEDIA_SETUP.md) | Google Drive and Vercel settings |
+| [Course file format](docs/COURSE_SCHEMA.md) | Every field |
+| [How the engine works](docs/COURSE_ENGINE.md) | Design, progress rules, tests |
+| [Release and rollback](docs/COURSE_MIGRATION.md) | Moving from the CN-only version |
+| [Audit](docs/COURSE_ENGINE_AUDIT.md) | What was found before the change |
+
 ## Academic Coverage
 
 | Subject | Category |
@@ -143,6 +162,10 @@ node tests/account-unit.cjs
 npm install --no-save @electric-sql/pglite playwright && npx playwright install chromium
 node tests/permissions/rls.cjs
 node tests/account-smoke.cjs
+node tools/courses/validate.cjs
+node tests/courses/validate.cjs
+node tests/courses/video-api.cjs
+node tests/courses/course-browser.cjs
 ```
 
 Sign-in and database setup is in [supabase/README.md](supabase/README.md).

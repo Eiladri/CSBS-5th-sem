@@ -19,9 +19,10 @@ function examState(e,now=Date.now()){
 function examHint(e,now=Date.now()){
  if(!e||now>=e.start||e.start-now>2*DAY)return '';
  const morning=examState(e,now).unit==='To start';
- const review=morning&&e.id==='CN'?cnPdf('integrated-textbook.pdf',25,'Rapid revision ↗'):
+ const k=courseOf(e.id);
+ const review=morning&&k?.revisionSheet?resourceLink(k,{...k.revisionSheet,label:'Rapid revision ↗'}):
   `<button data-go="subjects/${e.id}/revision">${morning?'Rapid revision':'Revision'}</button>`;
- const test=e.id==='CN'?cnLink('mocks','Mock exams'):`<button data-go="subjects/${e.id}/assessments">Self-check</button>`;
+ const test=k?.mocks.length?courseLink(e.id,'mocks','Mock exams'):`<button data-go="subjects/${e.id}/assessments">Self-check</button>`;
  return `<div class="exam-actions">${review}${morning?'':test}</div>`;
 }
 function examBanner(){

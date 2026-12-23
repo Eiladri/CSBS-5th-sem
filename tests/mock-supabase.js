@@ -16,7 +16,7 @@
   members:[{email:'owner@example.test',role:'owner',added_at:ago(9)},{email:'asha@example.test',role:'student',added_at:ago(8)},{email:'rohan@example.test',role:'student',added_at:ago(1)}],
   rows:{asha:{updated_at:new Date(Date.now()-36e5).toISOString(),revision:4,state:{profile:{name:'Asha Sen',college:'Sample College',target:'9+',completed:true},
    days:{[ago(4)]:true,[ago(3)]:true,[ago(1)]:true},
-   subjects:{CN:{courseV2:{lessons:Object.fromEntries(CN_COURSE.lessons.slice(0,4).map((l,i)=>[l.id,lesson(4-i)])),tests:{1:{score:12}}}},
+   subjects:{CN:{courseV2:{lessons:Object.fromEntries(courseOf('CN').lessons.slice(0,4).map((l,i)=>[l.id,lesson(4-i)])),tests:{1:{score:12}}}},
     DB:{lecture:{ch1:true},completed:{ch1:ago(3)}},BS:{lecture:Object.fromEntries(RAW.flatMap((d,i)=>d.map(([c],j)=>c==='BS'?'d'+i+'-'+j:0)).filter(Boolean).slice(0,2).map(id=>[id,true]))}},
    learning:{}}}},
   joined:['asha'],session:null
@@ -26,7 +26,7 @@
  const persist=()=>{try{localStorage.setItem(store,JSON.stringify(db))}catch{}};
  let callback=()=>{};
  const me=()=>people[db.session]?.user,role=()=>db.members.find(m=>m.email===me()?.email)?.role;
- const session=()=>me()?{user:me()}:null;
+ const session=()=>me()?{user:me(),access_token:'preview.'+db.session}:null;
  const denied={data:null,error:{code:'42501',message:'permission denied'}};
  window.mock={db,offline:false,switch(id){db.session=id;if(id&&!db.joined.includes(id))db.joined.push(id);persist();callback(id?'SIGNED_IN':'SIGNED_OUT',session())}};
  function choose(){

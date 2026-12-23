@@ -80,17 +80,17 @@ function layoutPage(main,page){
  content.querySelectorAll('.path-unit').forEach((unit,i)=>{
   const steps=unit.querySelector('.path-steps');
   if(steps?.querySelector('.path-step'))pageCards(steps,route+'/unit/'+i,4);
-  if(steps?.querySelector('.cn-lesson-row'))groupCards(steps.querySelectorAll('.cn-lesson-row'),'lesson-cards');
+  if(steps?.querySelector('.course-lesson-row'))groupCards(steps.querySelectorAll('.course-lesson-row'),'lesson-cards');
  });
- for(const section of content.querySelectorAll('section,.cn-course-list')){
+ for(const section of content.querySelectorAll('section,.course-list')){
   groupCards(section.querySelectorAll(':scope > .path-unit'),'chapter-cards');
-  const rows=section.querySelectorAll(':scope > .cn-lesson-row');
+  const rows=section.querySelectorAll(':scope > .course-lesson-row');
   if(rows.length>=2)pageCards(groupCards(rows,'lesson-cards'),route+'/rows/'+section.querySelector('h3')?.textContent,6);
  }
- const test=content.querySelector('#cn-test-form');
- if(test)groupCards(test.querySelectorAll('.cn-question-card'),'test-cards');
- content.querySelectorAll('#cn-mock-form section').forEach(section=>{
-  groupCards(section.querySelectorAll('.cn-question-card'),'test-cards');
+ const test=content.querySelector('#course-test-form');
+ if(test)groupCards(test.querySelectorAll('.course-question-card'),'test-cards');
+ content.querySelectorAll('#course-mock-form section').forEach(section=>{
+  groupCards(section.querySelectorAll('.course-question-card'),'test-cards');
  });
  content.querySelectorAll('section').forEach((section,i)=>{
   const checks=section.querySelectorAll(':scope > label.ck:has([data-k=lab])');
@@ -98,9 +98,9 @@ function layoutPage(main,page){
  });
  const library=content.querySelector('.library-mini-grid');
  if(library)foldItems([library],'Browse chapter files','chapters');
- const deck=content.querySelector('.cn-deck');
+ const deck=content.querySelector('.course-deck');
  if(deck){
-  const clips=content.querySelector('.cn-clips');
+  const clips=content.querySelector('.course-clips');
   groupCards([deck,clips],'video-layout');
  }
 }

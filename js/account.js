@@ -47,18 +47,18 @@ const account = (() => {
   async function videoSession(){
     const {data}=await client.auth.getSession();
     if(!ready||!data.session||data.session.user.id!==user?.id)throw Error('Session expired');
-    return fetch('/api/cn',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token}});
+    return fetch('/api/video',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token}});
   }
   function clear() {
-    if(user && location.protocol==='https:')fetch('/api/cn',{method:'DELETE',keepalive:true}).catch(()=>{});
+    if(user && location.protocol==='https:')fetch('/api/video',{method:'DELETE',keepalive:true}).catch(()=>{});
     if(user)history.replaceState({r:'home',d:0},'','#home'); // The next account starts on its own overview.
     ++epoch; ready=false;loading=false; user=null; role=''; kept=null; clearTimeout(timer);
     inFlight=null; changed=synced=0;revision=0;blocked=false;st=clean();open.clear();
     pathExpanded.clear(); collectionPages.clear(); for(const k of Object.keys(librarySearchState))delete librarySearchState[k];
     lastResource=null;lastTask=null;clearInterval(pyqTimer);closeCourseClip();route='home';
     document.querySelector('.study-checkpoint')?.remove();$id('tools').replaceChildren();$id('preview-bar').hidden=true;
-    cnFilters={type:'all',unit:'all',q:''};query='';filter='ALL';
-    clearInterval(cnTimer);$id('app-sidebar').hidden=$id('app-workspace').hidden=true;
+    for(const k of Object.keys(courseFilters))delete courseFilters[k];draftStates.clear();resetMedia();query='';filter='ALL';
+    clearInterval(courseTimer);$id('app-sidebar').hidden=$id('app-workspace').hidden=true;
     $id('main').replaceChildren(); $id('nav').replaceChildren(); $id('brand-avatar').innerHTML='<b>9+</b>';
     const dialog=$id('dlg');if(dialog.open)dialog.close();dialog.replaceChildren();
   }
@@ -186,7 +186,7 @@ const account = (() => {
       const {courseV2,...rest}=p;
       if(!validatePatch(rest))throw Error('Invalid subject update');
       if(courseV2!==undefined){
-        if(code!=='CN'||!obj(courseV2)||!Object.entries(courseV2).every(([k,v])=>['lessons','tests','revision','bank','mocks','playback'].includes(k)&&obj(v)))throw Error('Invalid guided course records');
+        if(!obj(courseV2)||!Object.entries(courseV2).every(([k,v])=>COURSE_RECORDS.includes(k)&&obj(v)))throw Error('Invalid guided course records');
         for(const lesson of Object.values(courseV2.lessons||{})){
           if(!obj(lesson)|| (lesson.completed && (typeof lesson.completedDate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(lesson.completedDate)||!Number.isFinite(Date.parse(lesson.completedDate)))))throw Error('Invalid lesson date');
         }

@@ -4,6 +4,26 @@ All notable changes to Mission 9+ are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Course engine: guided courses for any subject from one data file, with shared pages and one player
+- `/api/video`, which streams any registered video and keeps unpublished ones for the owner
+- DBMS draft course, visible only to the owner on their own computer. It is not published
+- Course checker, spreadsheet importer and course templates
+- Video check in the Creator console
+- Optional setting `MEDIA_REGISTRY_JSON` for videos other than CN
+
+### Changed
+
+- Computer Networks runs on the course engine. Lessons, addresses and saved progress are the same
+- Daily plan, revision, weak areas, results and Continue learning work for every published course
+- The local server lets the browser jump inside a long video
+
+### Removed
+
+- The CN-only pages, player and data files, now replaced
+- `cn-drive-playback/`, an accidental copy of older files
+
 ### Planned
 
 - Google sign-in keys and the first classmates

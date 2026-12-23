@@ -1,6 +1,6 @@
 # Mission 9+ CN Guided Course — December 22, 2026
 
-> Historical curriculum changelog only. The new multi-user edition supersedes its installation/storage instructions; see README.md and MULTI_USER_PLAN.md.
+> Historical curriculum changelog only. The new multi-user edition supersedes its installation/storage instructions; see README.md and MULTI_USER_PLAN.md. The course files listed below moved: see docs/COURSE_MIGRATION.md.
 
 This is an update of the recovered **December 15 Mission_9_Plus_Integrated_Study_Library.zip**, not a new site. The original dark dashboard, planner, DBMS and other subject seed data, DSA, lab trackers, resource connectors and backup/restore remain in place. No admin panel or new storage key.
 

@@ -19,7 +19,7 @@ function studyContext(){
 const studyNodes=selector=>Array.from(document.querySelectorAll('#main '+selector));
 let lastResource=null,lastTask=null;
 function trackTask(event){
- const card=event.target.closest('#main .subject-item,#main .path-step,#main .dsa-step,#main .cn-question-card,#main .library-card');
+ const card=event.target.closest('#main .subject-item,#main .path-step,#main .dsa-step,#main .course-question-card,#main .library-card');
  if(!card)return;
  const title=card.querySelector('strong,h3,b,p')?.textContent.trim();
  lastTask={route,title:title?.slice(0,110),anchor:card.querySelector('[data-item]')?.dataset.item};
@@ -51,7 +51,7 @@ document.addEventListener('click',event=>{
 function rememberStudy(){
  if(!account.ready)return;
  const context=studyContext();
- if(!context)return;
+ if(!context||draftOpen(context.id))return;
  const {id,path,focus}=context;
  const old=st.learning[id];
  const hub=path.startsWith('subjects/')&&(!focus||focus==='overview');
@@ -72,8 +72,8 @@ function rememberStudy(){
   resource:resource||(!task&&old?.path===path?old.resource:null),
   title:task?.title,anchor:task?.anchor
  };
- if(activeClip&&id==='CN')record.clip=activeClip.index;
- if(focus==='bank'&&id==='CN')record.filters={...cnFilters};
+ if(activeClip?.subject===id)Object.assign(record,{clip:activeClip.index,clipId:activeClip.clip});
+ if(focus==='bank'&&courseOf(id))record.filters={...courseFilter(id)};
  if(path==='bank')record.search=query;
  if(path.startsWith('library/'))record.library={...librarySearchState[route.split('/')[1]||'all']};
  if(path.startsWith('subjects/')&&focus){
@@ -96,21 +96,29 @@ function currentStudy(id=st.learning.last){
   (Object.hasOwn(S,id)&&(item.path.split('/')[1]===id&&/^bank\/[A-Z]+(?:\/[a-z0-9]+)?$/.test(item.path)||['bank','resources','library','library/'+id].includes(item.path)||
    (item.path.split('/')[1]===id&&/^subjects\/[A-Z]+(?:\/[\w-]+){0,2}$/.test(item.path))))||
   (id==='dsa'&&/^dsa\/[1-7]$/.test(item.path))||(id==='labs'&&item.path==='labs')
- ))return {...item,id};
+ ))return withClip({...item,id});
  // Preserve bookmarks created before cross-subject history was added.
- if(id&&id!=='CN')return null;
- const recent=latestClip(CN_COURSE.lessons);
- if(recent)return {id:'CN',path:cnPath(recent.lesson.id),clip:recent.index};
- return null;
+ if(id&&!courseOf(id))return null;
+ const recent=(id?[courseOf(id)]:publishedCourses()).map(k=>latestClip(k,k.lessons)).filter(Boolean).sort((a,b)=>b.updated-a.updated)[0];
+ return recent?clipBookmark(recent):null;
+}
+const clipBookmark=({k,lesson,index})=>({id:k.subject,path:coursePath(k.subject,lesson.id),clip:index});
+// Segments may be added or reordered after a place was saved, so the segment ID decides.
+function withClip(item){
+ const lesson=item.clipId&&courseOf(item.id)?.lessons.find(l=>l.id===item.path.split('/')[2]);
+ if(!lesson)return item;
+ const index=lesson.clips.findIndex(x=>x.id===item.clipId);
+ return {...item,clip:index<0?undefined:index};
 }
 
 function subjectBookmark(id){
  const item=currentStudy(id);
  const hub='subjects/'+id;
  if(item&&(item.resource||![hub,hub+'/overview'].includes(item.path)))return item;
- if(id==='CN'){
-  const recent=latestClip();
-  if(recent)return {id,path:cnPath(recent.lesson.id),clip:recent.index};
+ const k=courseOf(id);
+ if(k){
+  const recent=latestClip(k);
+  if(recent)return clipBookmark(recent);
  }else{
   const data=subjectData(id);
   if(Number.isFinite(data.resume)&&resumeUrl(data.primary.url,data.resume)){
@@ -128,7 +136,7 @@ function continueCard(){
   <button class="cta" data-go="subjects">Browse subjects →</button></div></section>`;
  const {id,clip}=item;
  const {title,detail,lesson,segment,direct,name,color}=studyDescription(item);
- const art=lesson?.clips.length?`<img src="${clipPoster(lesson.id,segment?clip:0)}" alt="">`:
+ const art=(segment||lesson?.clips[0])?.thumb?`<img src="${esc((segment||lesson.clips[0]).thumb)}" alt="">`:
   `<span class="reading-art study-art">${workspaceIcon(id==='labs'?'labs':THEORY.includes(id)||id==='dsa'?id:'labs')}${esc(id.toUpperCase())}</span>`;
  return `<section class="glass featured-course" style="--study-color:${color}">
   <button class="course-art" data-a="continueStudy" aria-label="Resume ${esc(name)}">${art}</button>
@@ -140,7 +148,7 @@ function studyDescription(item){
  const {id,path,clip}=item;
  const [page,code,focus,step]=path.split('/');
  const [name,,color]=S[id]||[id==='dsa'?'DSA · Java':'Practicals',0,'#ffb08a'];
- const lesson=id==='CN'?CN_COURSE.lessons.find(l=>l.id===focus):null;
+ const k=courseOf(id),lesson=k?.lessons.find(l=>l.id===focus);
  const segment=Number.isInteger(clip)&&lesson?.clips[clip];
  const section=subjectPages.find(([key])=>key===focus)?.[1];
  let title=section||name,detail='Subject overview';
@@ -152,10 +160,10 @@ function studyDescription(item){
  else if(lesson){
   title=lesson.title;
   detail='Chapter '+lesson.unit+' · '+({write:'Exam practice',recall:'Closed-book recall'}[step]||'Learn');
-  if(segment)detail='Segment '+(clip+1)+' · '+cnTime(Math.floor(clipPosition(lesson.id,clip,segment)-segment.start));
- }else if(id==='CN'){
-  title=CN_MOCKS.find(m=>m.id===focus)?.title||(/^test-[1-5]$/.test(focus)?CN_UNITS[+focus.slice(5)-1]+' mastery test':focus==='mocks'?'Mock exams':item.unit||section||name);
-  detail=item.filters?.q||'Computer Networks · '+(section||'Guided course');
+  if(segment)detail='Segment '+(clip+1)+' · '+clockTime(Math.floor(clipPosition(k,segment)-segment.start));
+ }else if(k){
+  title=k.mocks.find(m=>m.id===focus)?.title||k.tests.find(t=>t.id===focus)?.title||(focus==='mocks'?'Mock exams':item.unit||section||name);
+  detail=item.filters?.q||name+' · '+(section||'Guided course');
  }else if(THEORY.includes(id)){
   const data=subjectData(id),unit=pathUnits(id,data).find(u=>u.id===focus);
   const hub=!focus||focus==='overview';
@@ -164,7 +172,7 @@ function studyDescription(item){
   if(title===detail)detail='Return to your saved position';
  }
  if(item.title&&!segment){detail=section||title;title=item.title}
- const primary=page==='subjects'&&THEORY.includes(id)&&id!=='CN'&&(!focus||focus==='overview')?subjectData(id):null;
+ const primary=page==='subjects'&&THEORY.includes(id)&&!k&&(!focus||focus==='overview')?subjectData(id):null;
  const savedURL=Number.isFinite(primary?.resume)&&resumeUrl(primary.primary.url,primary.resume);
  const direct=item.resource||savedURL;
  if(savedURL&&!item.resource)detail='Saved lecture time · '+timeLabel(primary.resume);
@@ -176,9 +184,9 @@ function continueStudy(subject){
  if(!item)return go('subjects');
  const {id,path}=item;
  if(path==='bank'){filter=id;query=typeof item.search==='string'?item.search:''}
- if(path==='subjects/CN/bank'&&item.filters){
+ if(courseOf(id)&&path===coursePath(id,'bank')&&item.filters){
   const {q,type,unit}=item.filters;
-  if([q,type,unit].every(v=>typeof v==='string'))cnFilters={q,type,unit};
+  if([q,type,unit].every(v=>typeof v==='string'))courseFilters[id]={q,type,unit};
  }
  if(path==='library/'+id&&item.library)librarySearchState[id]={...item.library,subject:id};
  if(path==='library'&&item.library)librarySearchState.all={...item.library,subject:'all'};
@@ -199,13 +207,13 @@ function continueStudy(subject){
   if(el.type==='radio')el.checked=el.value===answer[1];
   if(el.type==='number')el.value=answer[1];
  }
- const button=studyNodes('.cn-clips button')[item.clip];
+ const button=studyNodes('.course-clips button')[item.clip];
  if(button&&Number.isInteger(item.clip)){
   button.click();
-  $('#cn-player').scrollIntoView({block:'center',behavior:'instant'});
+  $('#course-player').scrollIntoView({block:'center',behavior:'instant'});
   return;
  }
- const primary=THEORY.includes(id)&&id!=='CN'&&(path==='subjects/'+id||path==='subjects/'+id+'/overview')?subjectData(id):null;
+ const primary=THEORY.includes(id)&&!courseOf(id)&&(path==='subjects/'+id||path==='subjects/'+id+'/overview')?subjectData(id):null;
  const href=item.resource||(Number.isFinite(primary?.resume)&&resumeUrl(primary.primary.url,primary.resume));
  // Open only a link still present on the restored page, never a URL supplied by a backup.
  const link=href&&studyNodes('a[href]').find(a=>a.getAttribute('href')===href&&a.target==='_blank'&&!a.hasAttribute('download'));

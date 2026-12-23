@@ -20,7 +20,7 @@
 #main .task details{margin:6px 0 0}
 #main .task .row button{font-size:12px;padding:5px 8px}
 #main .task h3{margin-top:12px}
-#main .task summary,#main .library-group summary,.cn-learn-header summary,.cn-content summary{cursor:pointer;color:var(--m);font-size:13px}
+#main .task summary,#main .library-group summary,.course-learn-header summary,.course-content summary{cursor:pointer;color:var(--m);font-size:13px}
 #main .task .row label{gap:6px}
 #main .quick-access{margin-top:12px}
 #main .quick-access>.g,#main .quick-access .glass{margin:0}
@@ -48,7 +48,7 @@
 #main .subject-tile .big{margin-top:auto;padding-top:10px}
 #main .subject-tile .bar{margin:5px 0 9px}
 #main .subject-tile .mu{white-space:normal}
-#main .check-cards>.subject-item,#main .lesson-cards>.cn-lesson-row,#main .card-set>.cn-question-card,#main .study-steps .dsa-step,#main .path-steps>.path-step{border:1px solid var(--line);background:#ffffff03;border-radius:12px;padding:13px;margin:0}
+#main .check-cards>.subject-item,#main .lesson-cards>.course-lesson-row,#main .card-set>.course-question-card,#main .study-steps .dsa-step,#main .path-steps>.path-step{border:1px solid var(--line);background:#ffffff03;border-radius:12px;padding:13px;margin:0}
 #main .study-steps{margin:12px 0}
 #main .study-steps .dsa-step{grid-template-columns:20px minmax(0,1fr);gap:6px}
 .study-steps .dsa-step>.k{grid-column:2}
@@ -61,41 +61,41 @@
 #main .path-steps{margin:10px 0 0;border:0;padding:0}
 #main .path-step{display:grid;gap:6px}
 #main .path-steps>.lesson-cards{margin-bottom:10px}
-#main .lesson-cards>.cn-lesson-row{flex-direction:column;align-items:start;gap:8px}
-#main .lesson-cards>.cn-lesson-row>div{min-width:0}
+#main .lesson-cards>.course-lesson-row{flex-direction:column;align-items:start;gap:8px}
+#main .lesson-cards>.course-lesson-row>div{min-width:0}
 #main .library-group .library-panel-head{align-items:start}
 #main .library-group .library-panel-head>div{flex:1 1 145px}
 #main .library-group details{margin-top:10px}
 #main .library-card-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
 #main .library-card-book{grid-column:auto}
 #main .library-subject-panel,#main .learning-path,#main .subject-grid{margin:0}
-#main .cn-lesson-row .k,#main .cn-question-card .k{letter-spacing:.06em}
+#main .course-lesson-row .k,#main .course-question-card .k{letter-spacing:.06em}
 #main .mastery-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
 #main .mastery-cards .glass{display:flex;flex-direction:column;align-items:start}
 #main .mastery-cards button{margin-top:auto}
 #main .test-cards{margin:12px 0}
-#main .cn-learn-header h2{font-size:22px;margin:5px 0}
-#main .cn-learn-header details{margin:7px 0}
-#main .cn-learn-header .row{justify-content:flex-start}
-#main .cn-learn-header .btn{padding:6px 10px}
+#main .course-learn-header h2{font-size:22px;margin:5px 0}
+#main .course-learn-header details{margin:7px 0}
+#main .course-learn-header .row{justify-content:flex-start}
+#main .course-learn-header .btn{padding:6px 10px}
 #main .video-layout{grid-template-columns:minmax(0,2.3fr) minmax(208px,1fr);margin:12px 0;align-items:start}
-#main .video-layout .cn-player:not(:has(.cn-poster)){height:auto}
-#main .video-layout .cn-local:not(:fullscreen){height:auto}
-#main .video-layout .cn-local:not(:fullscreen) video{aspect-ratio:16/9}
-#main .cn-clip{display:grid;grid-template-columns:minmax(70px,38%) 1fr;margin:0 0 8px;padding:8px;gap:7px;background:#ffffff04;border-radius:12px;border:1px solid var(--line)}
-#main .cn-clip .cn-preview{width:100%}
-#main .cn-clip>div{min-width:0;font-size:12px}
-#main .cn-clip button{grid-column:1/-1;width:100%;padding:6px 10px;font-size:13px}
-#main .cn-clip progress{margin:4px 0}
-#main .cn-content section>details{margin:8px 0}
-#main .cn-clip .mu{font-size:11px}
+#main .video-layout .course-player:not(:has(.course-poster)){height:auto}
+#main .video-layout .course-local:not(:fullscreen){height:auto}
+#main .video-layout .course-local:not(:fullscreen) video{aspect-ratio:16/9}
+#main .course-clip{display:grid;grid-template-columns:minmax(70px,38%) 1fr;margin:0 0 8px;padding:8px;gap:7px;background:#ffffff04;border-radius:12px;border:1px solid var(--line)}
+#main .course-clip .course-preview{width:100%}
+#main .course-clip>div{min-width:0;font-size:12px}
+#main .course-clip button{grid-column:1/-1;width:100%;padding:6px 10px;font-size:13px}
+#main .course-clip progress{margin:4px 0}
+#main .course-content section>details{margin:8px 0}
+#main .course-clip .mu{font-size:11px}
 @media(max-width:1050px){
  #main .daily-layout{grid-template-columns:1fr}
  #main .hero .orb{display:none}
  #main .hero{grid-template-columns:auto 1fr}
  #main .video-layout{grid-template-columns:minmax(0,1fr)}
- #main .cn-clips{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr))}
- #main .cn-clip{margin:0}
+ #main .course-clips{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr))}
+ #main .course-clip{margin:0}
 }
 @media(max-width:880px){
  #main .study-steps .dsa-step:has(.dsa-problems){grid-column:1/-1}
@@ -109,11 +109,11 @@
  #main .subject-catalog,#main[data-page=resources] .g3,#main .mastery-cards,#main .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  #main .subject-catalog h3,#main[data-page=resources] .glass h3,#main .mastery-cards h3{font-size:15px;overflow-wrap:anywhere}
  #main .mastery-cards button,#main[data-page=resources] .glass .btn,#main[data-page=resources] .glass button{font-size:12px;padding:8px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
- #main .cn-clips{grid-template-columns:1fr}
- #main .cn-clip{grid-template-columns:35% minmax(0,1fr)}
- #main .cn-clip .cn-preview{grid-row:span 2}
- #main .cn-clip button{grid-column:2}
- #main .cn-learn-header h2{font-size:18px}
+ #main .course-clips{grid-template-columns:1fr}
+ #main .course-clip{grid-template-columns:35% minmax(0,1fr)}
+ #main .course-clip .course-preview{grid-row:span 2}
+ #main .course-clip button{grid-column:2}
+ #main .course-learn-header h2{font-size:18px}
  #main .card-set{gap:8px}
 }
 #main .compact-fold{margin:10px 0}
@@ -121,20 +121,20 @@
 #main .library-group:has(.library-empty) .library-panel-head p{display:none}
 #main .library-empty{padding:0;border:0;font-size:13px}
 #main .library-group:has(.library-empty) .library-empty{margin:8px 0 0}
-#main .cn-content #cn-mock-form{display:grid;gap:12px}
-#main .cn-content #cn-mock-form .test-cards{align-items:start}
-#main .video-layout .cn-cover .cta{min-height:0}
-#main .lesson-cards>.cn-lesson-row button{margin-top:auto}
-#main .cn-content .lesson-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+#main .course-content #course-mock-form{display:grid;gap:12px}
+#main .course-content #course-mock-form .test-cards{align-items:start}
+#main .video-layout .course-cover .cta{min-height:0}
+#main .lesson-cards>.course-lesson-row button{margin-top:auto}
+#main .course-content .lesson-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
 #main .daily-layout .schedule-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,242px),1fr))}
 #main .quick-access>.g>section:first-child>.bar{order:0}
 #main .quick-access>.g>section:first-child button{order:1}
 @media(min-width:1051px){
- #main .cn-learn-header{display:grid;grid-template-columns:1fr auto;column-gap:12px}
- #main .cn-learn-header>div:last-child:not([hidden]){grid-row:1/3;grid-column:2;align-self:center}
- #main .cn-learn-header>div:last-child .row{max-width:310px}
- #main .cn-learn-header>div:has(details[open]){max-width:420px}
- #main .cn-learn-header>h2{grid-column:1}
+ #main .course-learn-header{display:grid;grid-template-columns:1fr auto;column-gap:12px}
+ #main .course-learn-header>div:last-child:not([hidden]){grid-row:1/3;grid-column:2;align-self:center}
+ #main .course-learn-header>div:last-child .row{max-width:310px}
+ #main .course-learn-header>div:has(details[open]){max-width:420px}
+ #main .course-learn-header>h2{grid-column:1}
  #main .chapter-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:660px){
@@ -144,15 +144,15 @@
  #main .library-group:has(.library-empty) .library-empty{display:none}
  #main .library-group:has(.library-empty) .library-panel-head p{display:block;font-size:12px}
  #main .library-group:has(.library-empty) .library-panel-head{gap:4px}
- #main .lesson-cards:has(.cn-lesson-row) .cn-lesson-row{padding:10px}
- #main .cn-content .lesson-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
- #main .cn-content .lesson-cards h3{font-size:14px}
- #main .cn-content .lesson-cards button{font-size:12px;padding:7px}
- #main .cn-content .lesson-cards p{font-size:12px}
+ #main .lesson-cards:has(.course-lesson-row) .course-lesson-row{padding:10px}
+ #main .course-content .lesson-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #main .course-content .lesson-cards h3{font-size:14px}
+ #main .course-content .lesson-cards button{font-size:12px;padding:7px}
+ #main .course-content .lesson-cards p{font-size:12px}
  #main .daily-layout .schedule-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 8px}
  #main .daily-layout .schedule-cards>article{flex:0 0 85%;scroll-snap-align:start}
  #main .daily-layout>div{min-width:0}
- #main .cn-content .lesson-cards:has([data-cn-revision]){grid-template-columns:1fr}
+ #main .course-content .lesson-cards:has([data-course-revision]){grid-template-columns:1fr}
 }
 
 /* Course checkpoints and fullscreen chapter transitions */
@@ -171,3 +171,5 @@
 @keyframes checkpoint-out{to{opacity:0;transform:translateY(-6px)}}
 @media(max-width:600px){.now-playing{font-size:12px}.now-playing .k{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.study-checkpoint,.study-checkpoint svg *{animation:none}}
+/* A segment without a thumbnail uses the full width. */
+#main .course-clip:not(:has(.course-preview))>*{grid-column:1/-1}

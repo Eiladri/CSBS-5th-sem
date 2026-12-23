@@ -32,7 +32,7 @@
 .invite-form{display:flex;gap:8px;margin:14px 0}
 .invite-form input{flex:1;min-width:0}
 .preview-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;padding:10px 14px;border:1px solid #ffb08a66;border-radius:12px;background:#ffb08a14;font-size:13px}
-.cn-online{font-size:13px;margin:8px 0 0}
+.course-online{font-size:13px;margin:8px 0 0}
 @media(max-width:960px){.student-focus,.console-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:690px){
  .progress-table>.progress-head{display:none}
@@ -44,6 +44,6 @@
  .preview-bar{align-items:flex-start}
 }
 /* Online version of a lesson clip. The local player sets its own height. */
-#main .cn-player:has(iframe){height:auto;max-height:none;display:block}
-.cn-player:has(iframe) iframe{display:block;width:100%;height:auto;aspect-ratio:16/9}
-.cn-player .cn-online{padding:10px 14px;margin:0;background:#10151d}
+#main .course-player:has(iframe){height:auto;max-height:none;display:block}
+.course-player:has(iframe) iframe{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.course-player .course-online{padding:10px 14px;margin:0;background:#10151d}

@@ -12,7 +12,11 @@ function renderStudentHome(){
  const p=account.profile(),plan=todaySessions(),first=plan[0];
  const theory=THEORY.map(c=>({c,done:completion(c),skill:mastery(c)}));
  const done=theory.reduce((s,x)=>s+x.done.done,0),total=theory.reduce((s,x)=>s+x.done.total,0);
- const due=revisionQueue().filter(r=>r.late).length,pace=dailyPace(),test=CN_UNITS.findIndex((_,i)=>!(cnState().tests[i+1]?.score>=17));
+ const due=revisionQueue().filter(r=>r.late).length,pace=dailyPace();
+ // The next unpassed test, from the course whose exam needs attention first.
+ const tested=publishedCourses().filter(k=>k.tests.length),ranked=rankedSubjects();
+ const next=ranked.map(c=>tested.find(k=>k.subject===c)).filter(Boolean).map(k=>({k,t:k.tests.find(t=>!testPassed(k,t))})).find(x=>x.t);
+ const allPassed='All '+(tested.length===1?tested[0].subject+' ':'')+'tests passed';
  const start=`<section class="glass featured-course student-start"><div><div class="k">Start with this</div>
    <h3>${first?esc(first.title):'You are up to date'}</h3><p class="mu">${first?esc(S[first.c][0])+'. The site keeps your place, so you can stop at any time.':'Use the practice bank to stay sharp.'}</p>
    <button class="cta" data-go="${first?esc(first.go):'bank'}">${first?'Start studying →':'Open practice →'}</button></div></section>`;
@@ -28,7 +32,7 @@ function renderStudentHome(){
    ${statTile('Coverage',Math.round(done/total*100)+'%',done+' of '+total+' lessons and topics','progress')}
    ${statTile('Daily pace',nextExam()?pace:'—',nextExam()?(pace===1?'lesson or topic':'lessons or topics')+' a day before the exams':'Exams finished','subjects')}
    ${statTile('Revision due',due,due?'Do these first':'Nothing waiting','revision')}
-   ${statTile('Next test',examOver('CN')||test<0?'—':'CN '+(test+1),examOver('CN')||test<0?'All CN tests passed':esc(CN_UNITS[test]),examOver('CN')||test<0?'bank':cnPath('test-'+(test+1)))}
+   ${tested.length?statTile('Next test',next?next.k.subject+' '+next.t.unit:'—',next?esc(next.t.unitTitle):allPassed,next?coursePath(next.k.subject,next.t.id):'bank'):''}
    </div></div>
    <section class="glass plan-card"><h3>Today’s sessions</h3><p class="mu">Picked from your exam dates and what you have left.</p>${plan.map(planRow).join('')||'<p>Nothing is due today.</p>'}</section>
   </div>
@@ -53,15 +57,15 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-review]');
  if(!b||!account.ready)return;
  const [c,id]=b.dataset.review.split('|');
- if(c==='CN')cnSave({revision:{...cnState().revision,[id]:true}});
+ if(courseOf(c))courseSave(c,{revision:{...courseState(c).revision,[id]:true}});
  else updateSubject(c,{revision:{...subjectData(c).revision,[id]:true}});
  render();toast('Review recorded');
 });
 
 function renderProgress(){
- const p=cnState(),days=Object.keys(st.days).length,results=[];
- CN_UNITS.forEach((u,i)=>{const s=p.tests[i+1]?.score;if(Number.isFinite(s))results.push(['CN',u+' mastery test',s,20,cnPath('test-'+(i+1))])});
- CN_MOCKS.forEach(m=>{const s=p.mocks[m.id]?.final;if(Number.isFinite(s))results.push(['CN',m.title,s,70,cnPath(m.id)])});
+ const days=Object.keys(st.days).length,results=[];
+ for(const k of publishedCourses())for(const [x,s] of [...k.tests.map(t=>[t,testScore(k,t)]),...k.mocks.map(m=>[m,mockScore(k,m)])])
+  if(Number.isFinite(s))results.push([k.subject,x.title,s,x.total,coursePath(k.subject,x.id)]);
  for(const c of THEORY)for(const h of pyqState(c).history||[])results.push([c,h.title,h.score,h.total,'bank/'+c+'/test']);
  return head('My progress','Completion shows what you have covered. Mastery shows what you can do without help. They are counted separately.')+
  `<div class="glass progress-table" role="table" aria-label="Progress by subject"><div class="progress-head" role="row"><span role="columnheader">Subject</span><span role="columnheader">Completion</span><span role="columnheader">Mastery</span><span role="columnheader">Previous-year questions</span></div>

@@ -6,7 +6,9 @@ function renderConsole(){
   <form id="invite-form" class="invite-form"><input id="invite-email" type="email" required maxlength="254" autocomplete="off" aria-label="Classmate’s Google email" placeholder="classmate@gmail.com"><button class="cta">Approve</button></form>
   <div id="roster" aria-live="polite"><p class="mu">Loading the list…</p></div></section>
  <div><section class="glass student-section"><h3>Student preview</h3><p class="mu">Opens the student site as a new classmate would see it. Your own progress is not touched.</p><button class="cta" data-a="previewStudent">Preview as student</button></section>
- <section class="glass student-section"><h3>Course readiness</h3>${THEORY.map(c=>`<div class="ready-row">${tag(c)}<div><strong>${courseStatus(c)[0]}</strong><small class="mu">${plural(studyTasks(c).length,c==='CN'?'lesson':subjectData(c).chapters.length?'chapter':'topic')} · ${pyqRows(c).length?plural(pyqRows(c).length,'previous-year question'):'no previous-year questions'}</small></div></div>`).join('')}</section></div></div>`;
+ <section class="glass student-section"><h3>Course readiness</h3>${THEORY.map(c=>`<div class="ready-row">${tag(c)}<div><strong>${courseStatus(c)[0]}</strong><small class="mu">${plural(studyTasks(c).length,courseOf(c)?'lesson':subjectData(c).chapters.length?'chapter':'topic')} · ${pyqRows(c).length?plural(pyqRows(c).length,'previous-year question'):'no previous-year questions'}</small></div>${courseEntry(c).status==='draft'&&onLocalhost()?`<button data-a="openDraft" data-v="${c}">Open draft</button>`:''}</div>`).join('')}
+  ${COURSE_REGISTRY.some(x=>x.status==='draft')&&!onLocalhost()?`<p class="mu">Draft courses (${COURSE_REGISTRY.filter(x=>x.status==='draft').map(x=>x.subject).join(', ')}) are not on this site. Start Mission 9+ on your computer to open them.</p>`:''}</section>
+ ${mediaPanel()}</div></div>`;
 }
 async function mountConsole(){
  const box=$('#roster'),form=$('#invite-form'),live=()=>box.isConnected&&account.isOwner;

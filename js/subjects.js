@@ -7,7 +7,7 @@ const updateSubject=(c,patch)=>{
  if(!THEORY.includes(c))return;
  markStudyDay();
  st.subjects[c]={...mapObj(st.subjects[c]),...patch};
- if(c!=='CN'&&Object.hasOwn(patch,'resume')){
+ if(!courseOf(c)&&Object.hasOwn(patch,'resume')){
   st.learning[c]={path:'subjects/'+c,updated:Date.now()};
   st.learning.last=c;
   lastTask=null;
@@ -20,7 +20,7 @@ const resumeUrl=(url,seconds)=>{try{const u=new URL(url);if(Number.isFinite(seco
 const plannedTopics=c=>all().filter(s=>s.c===c);
 const chapterList=c=>{const d=subjectData(c);return d.chapters.length?d.chapters:plannedTopics(c).map(s=>({id:s.id,title:s.topic,topics:'Study topic · not a confirmed lecture chapter',seconds:null}));};
 const measured=(ids,values)=>{const known=ids.filter(i=>Object.prototype.hasOwnProperty.call(values,i)).length,done=ids.filter(i=>values[i]===true).length;return {p:known&&ids.length?Math.round(done/ids.length*100):null,done,total:ids.length,label:known?`${done}/${ids.length}`:'Unconfirmed'};};
-function lectureStat(c){if(c==="CN")return cnProgress();const d=subjectData(c),list=chapterList(c);const m=measured(list.map(x=>x.id),d.lecture);return {...m,label:m.p===null?'Unconfirmed':`${m.p}% · ${m.label}`};}
+function lectureStat(c){const k=courseOf(c);if(k)return courseProgress(k);const d=subjectData(c),list=chapterList(c);const m=measured(list.map(x=>x.id),d.lecture);return {...m,label:m.p===null?'Unconfirmed':`${m.p}% · ${m.label}`};}
 const subjectMetrics=c=>{const d=subjectData(c),chapters=chapterList(c),topics=plannedTopics(c),verified=d.questions.filter(q=>q.type==='pyq'&&safeUrl(q.source));return [['Lecture coverage',lectureStat(c),d.chapters.length?'Video chapters':'Topic checklist'],['Mastery',measured(topics.map(x=>x.id),d.mastery),'Topics independently demonstrated'],['PYQ readiness',pyqMetric(c,verified,d.solved),'Sourced questions only'],['Revision readiness',measured(chapters.flatMap(ch=>[1,3,7].map(n=>`${ch.id}-${n}`)),d.revision),'1 / 3 / 7-day checkpoints']];};
 const metricCard=([title,m,note],c)=>`<div class="glass subject-metric"><div class="k">${esc(title)}</div><div class="big">${m.p===null?'—':m.p+'%'}</div><div class="mu">${esc(m.label)} · ${esc(note)}</div>${m.p===null?'':bar(m.p,S[c][2])}</div>`;
 const subcheck=(c,field,id,label,checked)=>`<label class="ck subject-check"><input type="checkbox" data-subject-field="${field}" data-subject="${c}" data-item="${esc(id)}" ${checked?'checked':''}><span>${esc(label)}</span></label>`;
@@ -32,7 +32,7 @@ function updateSubjectField(t){
  // The revision queue counts 1, 3 and 7 days from this date.
  if(f==='lecture'){
   patch.completed={...mapObj(d.completed)};
-  if(t.checked)patch.completed[id]=cnDate();else delete patch.completed[id];
+  if(t.checked)patch.completed[id]=courseDate();else delete patch.completed[id];
  }
  updateSubject(c,patch);
  render();
@@ -56,8 +56,9 @@ function showCheckpoint(heading,title,note,parent=document.body){
 }
 const section=(title,desc,body)=>`<section class="glass subject-section"><h3>${esc(title)}</h3><p class="mu">${esc(desc)}</p>${body}</section>`;
 function renderSubjects(c,focus){
- if(c==="CN")return renderCNCourse(focus);
- if(!S[c])return head('Subjects','Seven theory subjects. One consistent preparation system.')+`<div class="g g3 subject-catalog">${THEORY.map(id=>{const m=lectureStat(id),d=subjectData(id);return `<button class="glass hv subject-tile" data-go="subjects/${id}"><div>${tag(id)} <span class="mu">${S[id][1]} credits</span></div><h3>${S[id][0]}</h3><div class="big">${m.p===null?'—':m.p+'%'}</div><p class="mu">${id==="CN"?"Syllabus progress":"Lecture coverage"} · ${m.label}</p>${m.p===null?'':bar(m.p,S[id][2])}${id==="CN"?`<p class="path-overview">Guided course · ${cnProgress().done}/${cnProgress().total} lessons</p>`:d.learningPath?.length?`<p class="path-overview">Learning path · ${pathStat(d,pathUnits(id,d)).done}/${pathStat(d,pathUnits(id,d)).total} tasks</p>`:''}</button>`}).join('')}</div><br><button data-go="labs">Open practical preparation →</button>`;
+ const course=courseView(c);
+ if(course)return renderCourse(course,focus);
+ if(!S[c])return head('Subjects','Seven theory subjects. One consistent preparation system.')+`<div class="g g3 subject-catalog">${THEORY.map(id=>{const m=lectureStat(id),d=subjectData(id),k=courseOf(id);return `<button class="glass hv subject-tile" data-go="subjects/${id}"><div>${tag(id)} <span class="mu">${S[id][1]} credits</span></div><h3>${S[id][0]}</h3><div class="big">${m.p===null?'—':m.p+'%'}</div><p class="mu">${k?progressName(k):"Lecture coverage"} · ${m.label}</p>${m.p===null?'':bar(m.p,S[id][2])}${k?`<p class="path-overview">Guided course · ${m.done}/${m.total} lessons</p>`:d.learningPath?.length?`<p class="path-overview">Learning path · ${pathStat(d,pathUnits(id,d)).done}/${pathStat(d,pathUnits(id,d)).total} tasks</p>`:''}</button>`}).join('')}</div><br><button data-go="labs">Open practical preparation →</button>`;
  if(!THEORY.includes(c)){
   return head(S[c][0],'Lab topics and exercises')+link(c)+`<div class="card-set lab-topics">${plannedTopics(c).map(s=>`<article class="glass"><h3>${esc(s.topic)}</h3><p class="mu">${esc(s.practice)}</p></article>`).join('')}</div><button data-go="labs">Practical checklist</button>`;
  }
@@ -117,12 +118,13 @@ function subjectNext(c,target,title,detail){
  <button class="cta" ${action}>Continue learning ${saved?.direct?'↗':'→'}</button></section>`;
 }
 function subjectShell(c,page,pages,action=''){
+ const k=courseView(c);
  const active=subjectPages.some(([id])=>id===page)?page:'overview';
  const tabs=subjectPages.map(([id,label])=>`<button data-go="subjects/${c}/${id}" ${active===id?'aria-current="page"':''}>${label}</button>`).join('');
- return `<div class="subject-shell ${c==='CN'?'cn-course':''}">
- <div class="subject-heading"><div><div class="k">MAKAUT · Semester 05 · ${c==='CN'?'PCC-CSBS501':esc(c)}</div>
- <h2>${esc(S[c][0])}</h2><div class="mu">${S[c][1]} credits${c==='CN'?' · Target 65+/70':''}</div></div>${action}</div>
+ return `<div class="subject-shell ${k?'course-page':''}">
+ <div class="subject-heading"><div><div class="k">MAKAUT · Semester 05 · ${esc(k?.code||c)}</div>
+ <h2>${esc(S[c][0])}</h2><div class="mu">${S[c][1]} credits${k?.target?' · Target '+esc(k.target):''}</div></div>${action}</div>
  ${subjectExam(c)}
  <div class="subject-tabs" role="navigation" aria-label="Subject sections">${tabs}</div>
- <div class="subject-content ${c==='CN'?'cn-content':''}">${pyqStrip(c,active)}${pages[active]()}</div></div>`;
+ <div class="subject-content ${k?'course-content':''}">${pyqStrip(c,active)}${pages[active]()}</div></div>`;
 }
