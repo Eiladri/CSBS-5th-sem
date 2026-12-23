@@ -27,8 +27,7 @@ Project > Settings > Environment Variables. A change takes effect at the next de
 
 ## Adding a video
 
-1. Use an MP4 with H.264 video and AAC audio, with its index at the front, or it starts slowly:
-   `ffmpeg -i input.mp4 -c copy -movflags +faststart output.mp4`
+1. Use an ordinary MP4 with H.264 video and AAC audio. A full lecture of any length can stay in one file: the server sends each lesson as a small part of it.
 2. Upload it to Drive. Do **not** share it by link.
 3. Share it with the service account's address (`client_email` in the key) as **Viewer**.
 4. The file ID is the part of the Drive link between `/d/` and `/view`. Put it in `MEDIA_REGISTRY_JSON` with status `draft`.
@@ -36,6 +35,12 @@ Project > Settings > Environment Variables. A change takes effect at the next de
 6. On the live site open Creator console > **Check videos**. It lists the videos of published courses. A video still marked `draft` is reported as owner only.
 
 Until then, preview the draft course with your own copy of the video in `assets/videos/`.
+
+The check also says **quick start ready** when the server can cut lessons out of the file. If it says **No quick start**, the file plays whole and a long one starts slowly. Rewriting it usually helps: `ffmpeg -i input.mp4 -c copy output.mp4`
+
+## Region
+
+`vercel.json` runs the video service in Tokyo (`hnd1`), next to the Supabase database it asks before every piece of video. If the database moves, change the region with it. The free plan allows one region.
 
 ## Messages
 

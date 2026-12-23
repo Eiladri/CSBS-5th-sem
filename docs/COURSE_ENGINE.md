@@ -61,7 +61,11 @@ Changing segment keeps the same video element. If the next segment is in the sam
 ## Speed
 
 - Access is confirmed when the pointer reaches Play, and reused for a minute.
-- In the last 20 seconds of a segment, the next file is asked for its size, which wakes the server. No video is downloaded ahead.
+- A browser must read an MP4's whole index before the first picture. For a ten-hour lecture that is about 40 MB, for every segment opened. So the player asks for `&part=<from>-<to>` in seconds, and `api/_lib/mp4.js` answers with a small index for those minutes, followed by the original bytes from Drive. Times stay those of the full lecture. Segments that follow on in a lesson share one part.
+- The server keeps the last two indexes and the last 24 parts in memory. The first viewer after a quiet period waits for one index to be read from Drive.
+- If a file cannot be cut, the server answers 422 and the player opens the whole file.
+- The player reports a stall only when nothing has arrived for 30 seconds.
+- In the last 20 seconds of a segment, and when the pointer reaches Play, the video needed next is asked for its size, which prepares it on the server. No video is downloaded ahead.
 - Both are skipped when the browser asks to save data.
 - The Creator console shows start times and stalls for this tab, and checks every video.
 
@@ -70,6 +74,7 @@ Changing segment keeps the same video element. If the next segment is in the sam
 ```bash
 node tools/courses/validate.cjs          # course data and site settings
 node tests/courses/validate.cjs          # validator, importer, templates, published IDs
+node tests/courses/mp4.cjs               # lessons cut from a long file, frame by frame
 node tests/courses/video-api.cjs         # the video endpoint, with stand-ins for Google and Supabase
 node tests/courses/course-browser.cjs    # real browser, real endpoint code, generated videos
 ```
