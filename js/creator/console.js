@@ -44,14 +44,14 @@ async function mountConsole(){
 
 function courseStudioPanel(){
  return `<section class="glass student-section" id="course-studio"><h3>Course Studio (Owner)</h3>
-  <p class="mu">Prepare and validate YouTube course manifests. Export JSON or CSV and run <code>node tools/courses/import.cjs</code> to generate repository-backed course files.</p>
+  <p class="mu">Select an existing chapter and lesson, paste a YouTube URL and segment timestamps, then validate and export JSON or CSV for <code>node tools/courses/import.cjs</code>.</p>
   <div style="display:grid;gap:10px;margin-top:10px;">
    <label>Subject <select id="cs-subject">${THEORY.map(c=>`<option value="${c}">${c} — ${esc(S[c]?.[0]||c)}</option>`).join('')}</select></label>
-   <label>Course title <input id="cs-title" type="text" placeholder="e.g. Database Management Systems"></label>
+   <label>Chapter <select id="cs-unit"></select></label>
+   <label>Lesson <select id="cs-lesson"></select></label>
    <label>YouTube URL <input id="cs-yt" type="url" placeholder="https://www.youtube.com/watch?v=..."></label>
-   <label>Chapter / Unit title <input id="cs-unit" type="text" value="Unit 1"></label>
-   <label>Segments (one per line: <code>start - end | Title</code>, e.g. <code>00:02:20 - 00:21:56 | Basics</code>)
-    <textarea id="cs-segments" rows="5" placeholder="00:02:20 - 00:21:56 | Basics&#10;00:21:56 - 01:02:10 | ER Model"></textarea>
+   <label>Segments (one per line: <code>start - end | Title</code>, e.g. <code>00:05:00 - 00:12:30 | Segment title</code>)
+    <textarea id="cs-segments" rows="5" placeholder="00:05:00 - 00:12:30 | Segment title&#10;00:12:30 - 00:24:10 | Next segment title"></textarea>
    </label>
    <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <button type="button" class="cta" id="cs-validate">Validate &amp; Preview</button>
@@ -66,65 +66,69 @@ function courseStudioPanel(){
 function mountCourseStudio(){
  const root=$('#course-studio');
  if(!root||!account.isOwner)return;
+ const subSel=$('#cs-subject'),unitSel=$('#cs-unit'),lesSel=$('#cs-lesson');
+ const out=$('#cs-output'),btnJson=$('#cs-export-json'),btnCsv=$('#cs-export-csv');
+ const getCourse=c=>courseView(c)||loadedCourses.get(c);
+ function fillUnits(){
+  const k=getCourse(subSel.value);
+  unitSel.innerHTML=k?k.units.map(u=>`<option value="${u.number}">Ch ${u.number} — ${esc(u.title)}</option>`).join(''):'<option value="1">Ch 1 — Unit 1</option>';
+  fillLessons();
+ }
+ function fillLessons(){
+  const k=getCourse(subSel.value),u=k?.units.find(x=>String(x.number)===unitSel.value);
+  lesSel.innerHTML=u?u.lessons.map(l=>`<option value="${esc(l.id)}">${esc(l.title)}</option>`).join(''):'<option value="">Lesson 1</option>';
+ }
+ subSel.onchange=fillUnits;
+ unitSel.onchange=fillLessons;
+ fillUnits();
+
  const parseTime=v=>{
   const s=String(v||'').trim();
   if(/^\d+(\.\d+)?$/.test(s))return Number(s);
   const m=s.match(/^(?:(\d+):)?([0-5]?\d):([0-5]?\d(?:\.\d+)?)$/);
   return m?Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]):NaN;
  };
- let lastCourse=null;
- const out=$('#cs-output'),btnJson=$('#cs-export-json'),btnCsv=$('#cs-export-csv');
+ let lastPayload=null;
  $('#cs-validate').onclick=()=>{
-  const subject=$('#cs-subject').value,title=$('#cs-title').value.trim()||S[subject]?.[0]||subject;
+  const subject=subSel.value,chapter=Number(unitSel.value),lessonId=lesSel.value;
   const ytUrl=$('#cs-yt').value.trim(),ytId=extractYouTubeId(ytUrl);
-  const unitTitle=$('#cs-unit').value.trim()||'Unit 1';
   const lines=$('#cs-segments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const errors=[];
   if(!ytId)errors.push('Invalid YouTube URL or video ID.');
   if(!lines.length)errors.push('Add at least one segment line.');
-  const lessons=[];
-  const cid=subject.toLowerCase();
+  const segments=[];
   lines.forEach((line,i)=>{
    const parts=line.split('|');
    const range=(parts[0]||'').split(/\s*[-–]\s*/);
-   const segTitle=(parts[1]||`Lesson ${i+1}`).trim();
+   const title=(parts[1]||`Segment ${i+1}`).trim();
    const start=parseTime(range[0]),end=parseTime(range[1]);
    if(Number.isNaN(start)||start<0)errors.push(`Line ${i+1}: invalid start time.`);
    if(Number.isNaN(end)||end<=start)errors.push(`Line ${i+1}: end time must be greater than start time.`);
-   const lid=`${cid}-l${String(i+1).padStart(2,'0')}`;
-   lessons.push({id:lid,title:segTitle,clips:[{id:`${lid}-0`,title:segTitle,start,end}]});
+   segments.push({title,start:range[0].trim(),end:range[1]?.trim()||'',startSec:start,endSec:end});
   });
   if(errors.length){
-   lastCourse=null;btnJson.disabled=true;btnCsv.disabled=true;
+   lastPayload=null;btnJson.disabled=true;btnCsv.disabled=true;
    out.innerHTML=`<p class="mu" style="color:var(--bad,#e5534b);">${errors.map(esc).join('<br>')}</p>`;
    return;
   }
-  const assetId=`${cid}-lecture`,srcId=`${cid}-yt`;
-  lastCourse={
-   schema:1,id:cid,subject,version:'0.1.0',title,source:'YouTube · guided course',
-   sources:[{id:srcId,kind:'youtube',ref:ytId,title}],
-   media:{[assetId]:{title,source:srcId,provider:'youtube'}},
-   video:assetId,
-   units:[{id:`${cid}-u1`,title:unitTitle,lessons}]
-  };
+  lastPayload={subject,chapter,lesson:lessonId,videoUrl:`https://www.youtube.com/watch?v=${ytId}`,videoId:ytId,segments:segments.map(({title,start,end})=>({title,start,end}))};
   btnJson.disabled=false;btnCsv.disabled=false;
-  out.innerHTML=`<p class="mu">✓ Validated ${lessons.length} segments for ${esc(subject)} (${esc(ytId)}). Ready to export.</p>`;
+  out.innerHTML=`<p class="mu">✓ Validated ${segments.length} segments for ${esc(subject)} Ch ${chapter} (${esc(lessonId)}). Ready to export.</p>`;
  };
- const download=(name,content,type)=>{
+ const saveFile=(name,content,type)=>{
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([content],{type}));
   a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
- btnJson.onclick=()=>{if(lastCourse)download(`${lastCourse.subject}.json`,JSON.stringify(lastCourse,null,2),'application/json')};
+ btnJson.onclick=()=>{if(lastPayload)saveFile(`${lastPayload.subject}-${lastPayload.lesson}.json`,JSON.stringify(lastPayload,null,2),'application/json')};
  btnCsv.onclick=()=>{
-  if(!lastCourse)return;
+  if(!lastPayload)return;
+  const k=getCourse(lastPayload.subject),u=k?.units.find(x=>x.number===lastPayload.chapter),l=u?.lessons.find(x=>x.id===lastPayload.lesson);
   const rows=[['course_id','subject','course_title','unit_number','unit_title','lesson_id','lesson_title','segment_number','segment_title','asset_id','source_type','source_ref','source_title','playback_start','playback_end'].join(',')];
-  const src=lastCourse.sources[0];
-  lastCourse.units[0].lessons.forEach((l,i)=>{
-   const c=l.clips[0];
-   rows.push([lastCourse.id,lastCourse.subject,`"${lastCourse.title}"`,1,`"${lastCourse.units[0].title}"`,l.id,`"${l.title}"`,1,`"${c.title}"`,lastCourse.video,'youtube',src.ref,`"${src.title}"`,c.start,c.end].join(','));
+  lastPayload.segments.forEach((seg,i)=>{
+   rows.push([k?.id||lastPayload.subject.toLowerCase(),lastPayload.subject,`"${k?.title||lastPayload.subject}"`,lastPayload.chapter,`"${u?.title||'Unit '+lastPayload.chapter}"`,lastPayload.lesson,`"${l?.title||lastPayload.lesson}"`,i+1,`"${seg.title}"`,`${lastPayload.subject.toLowerCase()}-yt-${lastPayload.videoId}`,'youtube',lastPayload.videoId,`"${l?.title||seg.title}"`,seg.start,seg.end].join(','));
   });
-  download(`${lastCourse.subject}.csv`,rows.join('\n'),'text/csv');
+  saveFile(`${lastPayload.subject}-${lastPayload.lesson}.csv`,rows.join('\n'),'text/csv');
  };
 }

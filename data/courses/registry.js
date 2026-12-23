@@ -5,11 +5,11 @@
            coming-soon no course yet. The subject keeps its topic list or video chapters.
    Steps for adding a course: docs/COURSE_AUTHORING.md */
 const COURSE_REGISTRY=[
- {subject:'DB',status:'draft',file:'drafts/courses/DB.js'},
+ {subject:'DB',status:'published',file:'data/courses/DB.js'},
  {subject:'CN',status:'published',file:'data/courses/CN.js'},
- {subject:'SE',status:'draft',file:'drafts/courses/SE.js'},
- {subject:'ML',status:'draft',file:'drafts/courses/ML.js'},
- {subject:'BS',status:'draft',file:'drafts/courses/BS.js'},
- {subject:'ERP',status:'draft',file:'drafts/courses/ERP.js'},
- {subject:'CO',status:'draft',file:'drafts/courses/CO.js'}
+ {subject:'SE',status:'published',file:'data/courses/SE.js'},
+ {subject:'ML',status:'published',file:'data/courses/ML.js'},
+ {subject:'BS',status:'published',file:'data/courses/BS.js'},
+ {subject:'ERP',status:'published',file:'data/courses/ERP.js'},
+ {subject:'CO',status:'published',file:'data/courses/CO.js'}
 ];
