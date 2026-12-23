@@ -55,11 +55,13 @@ function resetMedia(){mediaAccess=null;warmedAssets.clear();uncut.clear();mediaL
 /* Timings of recent playback, kept in this tab only. The owner sees them in the Creator console. */
 const mediaLog=[];
 function traceMedia(source,clip){
- const t0=performance.now(),row={asset:source.id,clip,mode:source.mode,at:Date.now(),stalls:0,stalled:0};
+ const t0=performance.now(),row={asset:source.id,clip,mode:source.mode,at:Date.now(),stalls:0,stalled:0,progressEvents:0,retries:0};
  let stall=0;
  mediaLog.unshift(row);mediaLog.length=Math.min(mediaLog.length,20);
  return {
   mark(name){row[name]??=Math.round(performance.now()-t0)},
+  progress(){row.progressEvents++},
+  retry(){row.retries++},
   stall(){if(row.playing!==undefined&&!stall){stall=performance.now();row.stalls++}},
   resume(){if(stall){row.stalled+=Math.round(performance.now()-stall);stall=0}},
   fail(reason){row.error=reason}
@@ -90,7 +92,7 @@ function mediaPanel(){
  return `<section class="glass student-section"><h3>Video check</h3><p class="mu">Confirms that every course video can be opened, and how fast.</p>
   <div id="media-rows">${rows.map(({k,id})=>`<div class="ready-row">${tag(k.subject)}<div><strong>${esc(k.media[id].title||id)}</strong><small class="mu" data-media="${esc(k.subject+'/'+id)}">Not checked</small></div></div>`).join('')||'<p class="mu">No course videos yet.</p>'}</div>
   ${rows.length?'<button class="cta" id="media-check">Check videos</button>':''}
-  ${mediaLog.length?`<details><summary>Recent playback in this tab</summary>${mediaLog.map(x=>`<p class="mu">${esc(x.clip)} · ${esc(x.mode)} · ${x.error?esc(x.error):x.playing===undefined?'did not start':'first picture '+x.playing+' ms'}${x.stalls?' · '+plural(x.stalls,'stall')+', '+x.stalled+' ms':''}</p>`).join('')}</details>`:''}</section>`;
+  ${mediaLog.length?`<details><summary>Recent playback in this tab</summary>${mediaLog.map(x=>`<p class="mu">${esc(x.clip)} · ${esc(x.mode)} · ${x.error?esc(x.error):x.playing===undefined?'did not start':'first picture '+x.playing+' ms'}${x.stalls?' · '+plural(x.stalls,'stall')+', '+x.stalled+' ms':''}${x.retries?' · '+plural(x.retries,'retry','retries'):''}</p>`).join('')}</details>`:''}</section>`;
 }
 function mountMediaPanel(){
  const button=$('#media-check');

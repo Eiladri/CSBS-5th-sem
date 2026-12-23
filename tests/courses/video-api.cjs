@@ -14,7 +14,7 @@ global.fetch=async(url,options)=>{
  }
  return drive(url,options);
 };
-const size=10_000_000;
+const size=20_000_000;
 const file=(url,{headers})=>{
  const [,a,b]=headers.Range.match(/bytes=(\d+)-(\d+)/).map(Number);
  if(a>=size)return new Response('',{status:416,headers:{'Content-Range':'bytes */'+size}});
@@ -31,7 +31,8 @@ async function request(handler,method,url,headers={}){
 }
 const cookie='__Secure-m9video=abc.def',get=(asset,extra={},method='GET')=>request(video,method,'/api/video?asset='+asset,{cookie,range:'bytes=0-',...extra});
 const driveCalls=()=>calls.filter(c=>c.url.includes('googleapis'));
-let n=0;const ok=async(name,fn)=>{drive=file;role='student';await fn();n++;console.log('  ok  '+name)};
+const memberCalls=()=>calls.filter(c=>c.url.includes('supabase.co/'));
+let n=0;const ok=async(name,fn)=>{require('../../api/_lib/video.js').clearMemberCache();drive=file;role='student';await fn();n++;console.log('  ok  '+name)};
 (async()=>{
  Object.assign(process.env,{GOOGLE_SERVICE_ACCOUNT_JSON:'{}',SUPABASE_PUBLISHABLE_KEY:'key',CN_DRIVE_FILE_ID:'cn-file',
   MEDIA_REGISTRY_JSON:JSON.stringify({'db-lecture':{file:'db-file',status:'published'},'db-draft':{file:'draft-file',status:'draft'},'no-status':{file:'x'},'bad-file':{file:'../secret',status:'published'}})});
@@ -57,7 +58,7 @@ let n=0;const ok=async(name,fn)=>{drive=file;role='student';await fn();n++;conso
   const draft=await get('db-draft'),missing=await get('nothing-here');
   assert.deepEqual([draft.code,draft.message],[404,missing.message]);assert.equal(missing.code,404);assert.equal(driveCalls().length,0);
   assert.equal((await get('no-status')).code,404);
-  role='owner';const r=await get('db-draft');
+  role='owner';const r=await get('db-draft',{cookie:'__Secure-m9video=owner.tok'});
   assert.equal(r.code,206);assert.equal(r.headers['X-Media-Status'],'draft');
  });
  await ok('Drive IDs, addresses and paths from the browser are never used',async()=>{
@@ -66,18 +67,44 @@ let n=0;const ok=async(name,fn)=>{drive=file;role='student';await fn();n++;conso
   assert.equal((await get('constructor')).code,404);assert.equal((await get('bad-file')).code,404);
   assert.equal((await get('cn-lecture&file=other')).code,206);assert.ok(driveCalls()[0].url.includes('/files/cn-file?'));
  });
- await ok('ranges are streamed in pieces of at most 3 MiB',async()=>{
+ await ok('ranges stream in 12 MiB chunks, honor bytes=0-0, and respect VIDEO_CHUNK_BYTES',async()=>{
+  const chunk=12*1024*1024;
   let r=await get('db-lecture');
-  assert.equal(r.headers['Content-Range'],'bytes 0-3145727/'+size);assert.equal(r.headers['Content-Length'],3145728);assert.equal(r.bytes,3145728);
-  r=await get('db-lecture',{range:'bytes=9999990-'});assert.equal(r.bytes,10);assert.equal(r.headers['Content-Range'],`bytes 9999990-9999999/${size}`);
+  assert.equal(r.headers['Content-Range'],`bytes 0-${chunk-1}/${size}`);assert.equal(r.headers['Content-Length'],chunk);assert.equal(r.bytes,chunk);
+  assert.equal(r.headers['Vary'],'Cookie, Origin');
+  assert.equal(r.headers['Cache-Control'],'private, no-store');
+  // Regression check: explicit end byte 0 must return 1 byte, NOT a full chunk!
+  r=await get('db-lecture',{range:'bytes=0-0'});
+  assert.equal(r.bytes,1);assert.equal(r.headers['Content-Range'],`bytes 0-0/${size}`);
+  r=await get('db-lecture',{range:`bytes=${size-10}-`});assert.equal(r.bytes,10);assert.equal(r.headers['Content-Range'],`bytes ${size-10}-${size-1}/${size}`);
   assert.equal((await get('db-lecture',{range:'bytes=0-1'})).bytes,2);
   for(const range of ['bytes=5-2','bytes=0-1,4-5','items=0-1','bytes=99999999999999999999-'])assert.equal((await get('db-lecture',{range})).code,416,range);
   r=await get('db-lecture',{range:'bytes='+size+'-'});assert.equal(r.code,416);assert.equal(r.headers['Content-Range'],'bytes */'+size);
+  process.env.VIDEO_CHUNK_BYTES=String(4*1024*1024);
+  r=await get('db-lecture');assert.equal(r.bytes,4*1024*1024);
+  delete process.env.VIDEO_CHUNK_BYTES;
+ });
+ await ok('membership cache avoids redundant Supabase checks while POST/DELETE enforce revocation',async()=>{
+  let r=await get('db-lecture');
+  assert.equal(memberCalls().length,1);assert.match(r.headers['Server-Timing'],/desc=live/);
+  r=await get('db-lecture',{range:'bytes=100-199'});
+  assert.equal(memberCalls().length,0);assert.match(r.headers['Server-Timing'],/desc=cache/);
+  // Distinct tokens stay strictly isolated (owner vs student).
+  role='owner';r=await get('db-draft',{cookie:'__Secure-m9video=other.tok'});
+  assert.equal(r.code,206);assert.equal(memberCalls().length,1);
+  // Revoked student fails immediately on POST renewal and cache is evicted.
+  role=null;
+  assert.equal((await request(video,'POST','/api/video',{authorization:'Bearer abc.def'})).code,403);
+  assert.equal((await get('db-lecture')).code,403);
+  // DELETE sign-out evicts immediately.
+  role='student';await get('db-lecture');
+  await request(video,'DELETE','/api/video',{cookie});
+  role=null;assert.equal((await get('db-lecture')).code,403);
  });
  await ok('HEAD reports the full size without downloading',async()=>{
   const r=await get('db-lecture',{range:undefined},'HEAD');
   assert.equal(r.code,200);assert.equal(r.headers['Content-Length'],String(size));assert.equal(r.bytes,undefined);
-  assert.equal(driveCalls()[0].options.headers.Range,'bytes=0-0');assert.match(r.headers['Server-Timing'],/^member;dur=\d+, drive;dur=\d+$/);
+  assert.equal(driveCalls()[0].options.headers.Range,'bytes=0-0');assert.match(r.headers['Server-Timing'],/^member;dur=\d+;desc=(?:live|cache), drive;dur=\d+$/);
  });
  await ok('failures are plain and reveal nothing',async()=>{
   for(const [status,expected] of [[404,404],[403,403],[429,429],[500,502],[200,502]]){
@@ -91,7 +118,7 @@ let n=0;const ok=async(name,fn)=>{drive=file;role='student';await fn();n++;conso
  });
  await ok('leaving the page cancels the Drive download',async()=>{
   let cancelled=false,signal;
-  drive=(url,options)=>{signal=options.signal;return new Response(new ReadableStream({pull(c){c.enqueue(new Uint8Array(1024))},cancel(){cancelled=true}}),{status:206,headers:{'Content-Range':'bytes 0-3145727/'+size}})};
+  drive=(url,options)=>{signal=options.signal;return new Response(new ReadableStream({pull(c){c.enqueue(new Uint8Array(1024))},cancel(){cancelled=true}}),{status:206,headers:{'Content-Range':`bytes 0-${12*1024*1024-1}/${size}`}})};
   const res=Object.assign(new Writable({write(chunk,e,done){this.destroy();done()}}),{headers:{},setHeader(){},status(c){this.code=c;return this},writeHead(){this.headersSent=true}});
   await video({method:'GET',url:'/api/video?asset=db-lecture',headers:{cookie,range:'bytes=0-'}},res);
   await new Promise(r=>setTimeout(r,20));
@@ -109,12 +136,14 @@ let n=0;const ok=async(name,fn)=>{drive=file;role='student';await fn();n++;conso
   const pieces=[];
   for(let at=0;at<size;at+=1777){const r=await get('db-lecture&part=33-41',{range:`bytes=${at}-${at+1776}`});assert.equal(r.code,206);assert.ok(driveCalls().length<2,'the index is read once');pieces.push(r.data)}
   assert.ok(Buffer.concat(pieces).equals(all.data));
+  assert.equal((await get('db-lecture&part=33-41',{range:'bytes=0-0'})).bytes,1,'bytes=0-0 on part returns 1 byte');
   assert.equal((await get('db-lecture&part=33-41',{range:'bytes='+size+'-'})).code,416);
  });
  await ok('parts pass the same checks as whole files',async()=>{
   drive=movie();
   for(const part of ['','5','9-3','-1-5','1.5-3','0-9999999','a-b'])assert.equal((await get('db-lecture&part='+part)).code,400,part);
-  assert.equal((await get('db-draft&part=0-9')).code,404);role=null;assert.equal((await get('db-lecture&part=33-41')).code,403);assert.equal(driveCalls().length,0);
+  assert.equal((await get('db-draft&part=0-9')).code,404);
+  role=null;assert.equal((await get('db-lecture&part=33-41',{cookie:'__Secure-m9video=revoked.tok'})).code,403);assert.equal(driveCalls().length,0);
  });
  await ok('a file without a usable index says so, and a replaced file is read again',async()=>{
   process.env.MEDIA_REGISTRY_JSON=process.env.MEDIA_REGISTRY_JSON.replace('db-file','new-file');

@@ -40,7 +40,7 @@ The check also says **quick start ready** when the server can cut lessons out of
 
 ## Region
 
-`vercel.json` runs the video service in Tokyo (`hnd1`), next to the Supabase database it asks before every piece of video. If the database moves, change the region with it. The free plan allows one region.
+`vercel.json` runs the video service in Tokyo (`hnd1`), next to the Supabase database it checks when opening or renewing a session and on cache misses. If the database moves, change the region with it. The free plan allows one region.
 
 ## Messages
 
@@ -54,3 +54,34 @@ The check also says **quick start ready** when the server can cut lessons out of
 ## What the server checks
 
 Signed in → approved member → video exists → published, or the viewer is the owner. Drive IDs, addresses and paths sent by the browser are never used. An approved classmate can still record what they are allowed to watch; no website can prevent that.
+
+## Streaming performance tuning & diagnostics
+
+- **Chunk size (`VIDEO_CHUNK_BYTES`):** `/api/video` streams HTTP `206` ranges immediately in **12 MiB** chunks by default (clamped between `1 MiB` and `32 MiB`), reducing sequential serverless/Supabase/Drive round-trips by 4× compared to 3 MiB. Set `VIDEO_CHUNK_BYTES` in Vercel Environment Variables only if you need to tune for slower or faster connections.
+- **Short-lived membership cache:** Approved membership lookups are cached in memory per warm instance for **20 seconds** (keyed by SHA-256 of the JWT, capped below token `exp`) so consecutive range requests skip repeated Supabase calls. `POST /api/video` (open/renew) always checks Supabase live, and `DELETE /api/video` evicts immediately.
+- **Inspecting Chrome DevTools:** Check the `Server-Timing` header on `/api/video` responses (`member;dur=…;desc=cache|live, drive;dur=…`).
+
+### Inspecting a large single MP4 (e.g. 2.3 GB / 10.5 h CN lecture)
+
+Run locally where `cn.mp4` is stored:
+
+```bash
+# Check bitrate, duration, codecs, and moov atom position
+ffprobe -v trace -i assets/videos/cn.mp4 2>&1 | grep -E "type:'(ftyp|moov|mdat)'|Duration:|Video:|Audio:" | head -n 30
+
+# Measure GOP / keyframe spacing (seconds)
+ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 assets/videos/cn.mp4 | head -n 20
+```
+
+`/api/video` includes an on-the-fly MP4 index slicer (`api/_lib/mp4.js`) that serves each lesson (`?part=start-end`) with a compact header so the browser does not download a 10+ hour `moov` atom. If **Check videos** reports `No quick start`, if `moov` appears **after** `mdat`, or if streaming still stalls on the live file, rewrite with fast-start or extract per-lesson clips:
+
+```bash
+# Remux whole file with moov at the front (no quality loss)
+ffmpeg -i assets/videos/cn.mp4 -c copy -movflags +faststart assets/videos/cn-faststart.mp4
+
+# Extract an individual fast-start segment clip (no re-encode; set start: 0, end: duration, sourceStart, sourceEnd in course data)
+ffmpeg -ss 121 -to 569 -i assets/videos/cn.mp4 -c copy -movflags +faststart assets/videos/cn-l01-0.mp4
+```
+
+> Extracted clips reduce the `moov` header from ~12–20 MB to ~50–500 KB, eliminating initial seek overhead and enabling near-instant startup on Google Drive.
+
