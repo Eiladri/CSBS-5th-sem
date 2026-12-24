@@ -161,14 +161,17 @@ function courseLesson(k,l){
  if(useFourTabs){
   const mcqs=lessonMcqs(k,l),pyqs=lessonPyqs(k,l);
   const segList=l.clips.map((clip,i)=>{
-   const offset=clipPosition(k,clip)-clip.start,length=clip.end-clip.start,from=clip.sourceStart??clip.start,range=clockTime(from)+' – '+clockTime(clip.sourceEnd??from+length);
+   const hasEnd=Number.isFinite(clip.end);
+   const offset=hasEnd?Math.max(0,clipPosition(k,clip)-clip.start):0,length=hasEnd?clip.end-clip.start:0,from=clip.sourceStart??clip.start;
+   const range=hasEnd?clockTime(from)+' – '+clockTime(clip.sourceEnd??from+length):'Full video';
+   const durTxt=hasEnd?Math.ceil(length/60)+' min':'natural length';
    const doneSeg=courseState(c).playback[clip.id]?.watched;
-   return `<div class="course-clip"><div><div class="k">Segment ${i+1}${doneSeg?' · Completed':''}</div><strong>${esc(clip.title||range)}</strong><small class="mu"> · ${range} · ${Math.ceil(length/60)} min</small><progress aria-label="Segment ${i+1} playback" max="${length}" value="${offset}"></progress></div><button data-course-clip="${i}">${clipButton(offset)}</button></div>`;
+   return `<div class="course-clip"><div><div class="k">Segment ${i+1}${doneSeg?' · Completed':''}</div><strong>${esc(clip.title||range)}</strong><small class="mu"> · ${range} · ${durTxt}</small>${hasEnd?`<progress aria-label="Segment ${i+1} playback" max="${length}" value="${offset}"></progress>`:`<progress aria-label="Segment ${i+1} playback" max="1" value="${doneSeg?1:0}"></progress>`}</div><button data-course-clip="${i}">${clipButton(offset)}</button></div>`;
   }).join('');
   const objHtml=l.topics.length?'<ul>'+l.topics.map(t=>'<li><strong>'+esc(t.title)+'</strong>'+(t.objective?' — '+esc(t.objective):'')+'</li>').join('')+'</ul>':'';
   const playerBlock=l.clips.length
-   ?(()=>{const recent=latestClip(k,[l]),sel=recent?.index??0,clip=l.clips[sel],len=clip.end-clip.start,from=clip.sourceStart??clip.start,rng=clockTime(from)+' – '+clockTime(clip.sourceEnd??from+len),lbl=recent?'Resume learning · '+recent.time:'Start learning';
-     return `<div class="course-deck"><div class="k">CSBS · LESSON PLAYER</div><div id="course-player" class="course-player"><div class="course-cover"><button class="cta" data-course-clip="${sel}" aria-label="${esc(lbl)}">▶</button><div class="course-cover-meta"><span class="k">Segment ${sel+1} of ${l.clips.length}</span><strong>${esc(lbl)}</strong><span class="mu">${clockTime(len)} (${rng})</span></div></div></div></div>`;})()
+   ?(()=>{const recent=latestClip(k,[l]),sel=recent?.index??0,clip=l.clips[sel],hasEnd=Number.isFinite(clip.end),len=hasEnd?clip.end-clip.start:0,from=clip.sourceStart??clip.start,meta=hasEnd?`${clockTime(len)} (${clockTime(from)} – ${clockTime(clip.sourceEnd??from+len)})`:'Full video',lbl=recent?'Resume learning · '+recent.time:'Start learning';
+     return `<div class="course-deck"><div class="k">CSBS · LESSON PLAYER</div><div id="course-player" class="course-player"><div class="course-cover"><button class="cta" data-course-clip="${sel}" aria-label="${esc(lbl)}">▶</button><div class="course-cover-meta"><span class="k">Segment ${sel+1} of ${l.clips.length}</span><strong>${esc(lbl)}</strong><span class="mu">${meta}</span></div></div></div></div>`;})()
    :`<div class="course-deck"><div class="k">CSBS · LESSON PLAYER</div><div id="course-player" class="course-player"><div class="course-cover"><h3>${esc(l.title)}</h3><p class="mu">Video resource pending. This lesson will be available once its lecture has been added.</p></div></div></div>`;
   return `<section class="glass course-learn-header"><div class="k">CHAPTER ${l.unit} · ${esc(l.id)} · ${index+1}/${k.lessons.length}</div><h2>${esc(l.title)}</h2></section>`+
   `<section class="glass course-video-section">${playerBlock}`+

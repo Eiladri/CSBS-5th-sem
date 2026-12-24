@@ -101,7 +101,8 @@ function validateCourse(def,{exists=()=>true,pyqIds}={}){
     if(!asset)error(cw+'.asset','is missing, and the course has no default video');
     else if(!Object.hasOwn(media,asset))error(cw+'.asset','"'+asset+'" is not in media');
     if(!(Number.isFinite(start)&&start>=0))error(cw+'.start','must be a number of seconds, 0 or more');
-    if(!(Number.isFinite(end)&&end>start))error(cw+'.end','must be later than start ('+start+')');
+    if(c.fullVideo===true&&(end===null||end===undefined)){/* natural end via player metadata */}
+    else if(!(Number.isFinite(end)&&end>start))error(cw+'.end','must be later than start ('+start+')');
     else if(m?.duration&&end>m.duration)error(cw+'.end',end+' s is after the end of "'+asset+'" ('+m.duration+' s)');
     if(c.sourceStart!==undefined||c.sourceEnd!==undefined){
      if(!(Number.isFinite(c.sourceStart)&&c.sourceStart>=0))error(cw+'.sourceStart','must be a number of seconds, 0 or more');
