@@ -71,10 +71,10 @@ function renderConsoleStudio(){
     <div><div class="k" id="cs-crumb">Select a lesson</div><h3 id="cs-lesson-title" style="margin:2px 0 0;">Course Studio</h3></div>
     <span id="cs-dirty" class="mu"></span>
    </div>
-   <p class="mu" style="margin-bottom:12px;">Workflow: Configure → Validate → Preview → Export JSON/CSV → <code>node tools/courses/import.cjs &lt;file&gt; --dry-run</code> → Commit &amp; deploy. Browser exports do not modify deployed files.</p>
+   <details style="margin-bottom:12px;"><summary class="mu">Publishing workflow</summary><p class="mu" style="margin-top:6px;">Configure → Validate → Preview → Export JSON/CSV → <code>node tools/courses/import.cjs &lt;file&gt; --dry-run</code> → Commit &amp; deploy. Browser exports do not modify deployed files.</p></details>
    <div id="cs-cn-guard" class="mu" style="display:none;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;">CN uses private-stream HTML5 playback. YouTube edits are disabled for CN to protect existing student progress.</div>
    <div id="cs-form-area" style="display:grid;gap:12px;">
-    <label>YouTube Video URL <input id="cs-yt" type="url" placeholder="https://www.youtube.com/watch?v=..."></label>
+    <label>YouTube Video URL <input id="cs-yt" type="url" style="width:100%;" placeholder="https://www.youtube.com/watch?v=..."></label>
     <div>
      <div class="row" style="margin-bottom:6px;"><strong>Segments</strong><button type="button" class="btn" id="cs-add-seg">+ Add segment</button></div>
      <div id="cs-seg-list" style="display:grid;gap:8px;"></div>

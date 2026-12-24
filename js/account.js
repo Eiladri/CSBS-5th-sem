@@ -33,16 +33,9 @@ const account = (() => {
       college:textValue(p.college,100),target:textValue(p.target,12)||'9+',
       photo:photoUrl(p.photo)||photoUrl(meta.avatar_url||meta.picture)};
   }
-  const AVATAR_EMOJIS=['🦊','🐼','🐸','🐧','🐱','🐙','🦉','🐨','🐯','🐻','🐰','🦝','🐢','🦋','🐬','🦦'];
-  function emojiFor(seed){
-    const s=String(seed||'csbs');
-    let h=2166136261;
-    for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
-    return AVATAR_EMOJIS[(h>>>0)%AVATAR_EMOJIS.length];
-  }
   function avatar() {
-    const seed=user?.id||profile().email||profile().name||'csbs';
-    return '<span class="emoji-avatar" aria-hidden="true">'+emojiFor(seed)+'</span>';
+    const p=profile(),initials=p.name.split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase();
+    return p.photo?'<img alt="" referrerpolicy="no-referrer" src="'+esc(p.photo)+'">':esc(initials||'S');
   }
   function bindAvatars() {
     $id('brand-avatar').innerHTML=avatar();
@@ -66,7 +59,7 @@ const account = (() => {
     document.querySelector('.study-checkpoint')?.remove();$id('tools').replaceChildren();$id('preview-bar').hidden=true;
     for(const k of Object.keys(courseFilters))delete courseFilters[k];draftStates.clear();resetMedia();query='';filter='ALL';
     clearInterval(courseTimer);$id('app-sidebar').hidden=$id('app-workspace').hidden=true;
-    $id('main').replaceChildren(); $id('nav').replaceChildren(); $id('brand-avatar').innerHTML='<span class="emoji-avatar" aria-hidden="true">🦊</span>';
+    $id('main').replaceChildren(); $id('nav').replaceChildren(); $id('brand-avatar').innerHTML='';
     const dialog=$id('dlg');if(dialog.open)dialog.close();dialog.replaceChildren();
   }
   async function load(session, force=false) {
