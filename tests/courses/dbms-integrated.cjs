@@ -9,12 +9,14 @@ const db=readCourse(fs.readFileSync(path.join(ROOT,'data/courses/DB.js'),'utf8')
 const jsonExport=JSON.parse(fs.readFileSync(path.join(ROOT,'docs/academic/DBMS-COURSE.json'),'utf8'));
 assert.deepStrictEqual(db,jsonExport,'DBMS-COURSE.json must match data/courses/DB.js exactly');
 
-// 1. Structure: 6 chapters, 28 lessons, 32 verified segments, valid media assets & durations
+// 1. Structure: 6 chapters, 28 lessons, 38 non-overlapping segments, valid media assets & durations
+assert.strictEqual(db.version,'1.5.0','Expected DBMS course version 1.5.0');
 assert.strictEqual(db.units.length,6);
 const lessons=db.units.flatMap(u=>u.lessons);
 assert.strictEqual(lessons.length,28);
 const allClips=lessons.flatMap(l=>l.clips);
-assert.strictEqual(allClips.length,32,'Expected 32 verified segments');
+assert.strictEqual(allClips.length,38,'Expected 38 verified segments (22 rk1 + 16 supplements)');
+const intervalsByAsset={};
 for(const l of lessons){
  assert.ok(l.clips.length>=1,`Lesson ${l.id} has no clips`);
  for(const c of l.clips){
@@ -23,17 +25,29 @@ for(const l of lessons){
   assert.strictEqual(m.provider,'youtube',`Expected youtube provider on ${c.asset}`);
   assert.ok(Number.isInteger(m.duration)&&m.duration>0,`Missing real duration on ${c.asset}`);
   assert.ok(c.start>=0&&c.end>c.start&&c.end<=m.duration,`Out-of-bounds clip ${c.id}: ${c.start}-${c.end} vs ${m.duration}`);
+  (intervalsByAsset[c.asset]??=[]).push([c.start,c.end,c.id]);
+ }
+}
+for(const [asset,ivs] of Object.entries(intervalsByAsset)){
+ ivs.sort((a,b)=>a[0]-b[0]);
+ for(let i=1;i<ivs.length;i++){
+  assert.ok(ivs[i][0]>=ivs[i-1][1],`Overlapping clip on ${asset}: ${ivs[i-1][2]} vs ${ivs[i][2]}`);
  }
 }
 
-// 2. Closed academic gaps: db-l01, db-l08, db-l20 are now core; only db-l26 & db-l28 remain partial
+// 2. Primary lecture remapping (v1.5.0): 15 core lessons mapped to Riti Kumari (rk1)
 const byLid=Object.fromEntries(lessons.map(l=>[l.id,l]));
+const rkExpected=['db-l01','db-l02','db-l03','db-l04','db-l07','db-l09','db-l10','db-l11','db-l14','db-l15','db-l17','db-l18','db-l19','db-l21','db-l27'];
+for(const id of rkExpected){
+ assert.ok(byLid[id].clips.every(c=>c.asset==='rk1'),`${id} must be mapped to primary lecture rk1`);
+}
 for(const id of ['db-l01','db-l08','db-l20']){
  assert.strictEqual(byLid[id].topics[0].coverage,'core',`${id} must be core covered`);
 }
-assert.strictEqual(byLid['db-l01'].clips.length,2);
+assert.strictEqual(byLid['db-l01'].clips.length,3);
 assert.strictEqual(byLid['db-l20'].clips.length,2);
 assert.strictEqual(byLid['db-l28'].clips.length,3);
+assert.strictEqual(Object.keys(db.media).length,13,'Expected 13 active media assets (8 redundant sources removed)');
 
 // 3. Topic-based MCQ audit: 82 institutional (71 validated, 11 excluded) + 16 practice = 98 total
 assert.strictEqual(db.questions.length,98,'Expected 98 total MCQs (82 institutional + 16 practice)');
@@ -95,4 +109,4 @@ for(const f of ['DBMS-COVERAGE.md','DBMS-VIDEO-MAP.csv','DBMS-STUDIO-IMPORT.md',
  assert.ok(fs.existsSync(path.join(ROOT,'docs/academic',f)),`Missing docs/academic/${f}`);
 }
 
-console.log('PASS: DBMS v1.4.0 closed gaps, 98 MCQs (71+16 validated, 11 excluded), chapter quizzes, 70-mark mocks, Study Library & audit docs');
+console.log('PASS: DBMS v1.5.0 Riti Kumari remapping (15 lessons, 38 non-overlapping clips), 98 MCQs (71+16 validated, 11 excluded), chapter quizzes, 70-mark mocks, Study Library & audit docs');

@@ -4,10 +4,10 @@ defineCourse({
  "schema": 1,
  "id": "db",
  "subject": "DB",
- "version": "1.4.0",
+ "version": "1.5.0",
  "title": "Database Management Systems",
  "code": "PCC-CSBS502",
- "source": "Riti Kumari & verified academic lectures \u00b7 guided course",
+ "source": "Riti Kumari (primary lecture) & verified gap-filling supplements \u00b7 guided course",
  "educators": [
   {
    "id": "rk",
@@ -16,10 +16,6 @@ defineCourse({
   {
    "id": "kg",
    "name": "KnowledgeGATE by Sanchit Sir"
-  },
-  {
-   "id": "ns",
-   "name": "NS lectures"
   },
   {
    "id": "nishanth",
@@ -46,20 +42,12 @@ defineCourse({
    "name": "Learn With Technical Boy"
   },
   {
-   "id": "telusko",
-   "name": "Telusko"
-  },
-  {
    "id": "sds",
    "name": "Simple Digital School"
   },
   {
    "id": "dsw",
    "name": "Data Science World"
-  },
-  {
-   "id": "cl",
-   "name": "CodeLucky"
   },
   {
    "id": "te",
@@ -75,32 +63,11 @@ defineCourse({
    "title": "Complete DBMS in one shot | Course for Beginners"
   },
   {
-   "id": "rk2",
-   "kind": "youtube",
-   "ref": "EAlgSLk5yx4",
-   "educator": "rk",
-   "title": "Day 1: Introduction to DBMS | Learn DBMS in 8 Days"
-  },
-  {
    "id": "kg1",
    "kind": "youtube",
    "ref": "YRnjGeQbsHQ",
    "educator": "kg",
    "title": "Complete DBMS Data Base Management System in one shot | Semester Exam"
-  },
-  {
-   "id": "kg2",
-   "kind": "youtube",
-   "ref": "FchQ6wZVqsA",
-   "educator": "kg",
-   "title": "Data Base Management System | DBMS in one shot | Complete GATE Course"
-  },
-  {
-   "id": "ns1",
-   "kind": "youtube",
-   "ref": "49Urokq3k7A",
-   "educator": "ns",
-   "title": "DBMS complete unit 1 for btech students"
   },
   {
    "id": "ns2",
@@ -110,32 +77,11 @@ defineCourse({
    "title": "DBMS Full Course: SQL, ER, Normalization, B+ Trees, Transactions"
   },
   {
-   "id": "gs-ic",
-   "kind": "youtube",
-   "ref": "YTJdBA9wZro",
-   "educator": "gs",
-   "title": "Lec-8: Integrity Constraints in Database with Examples"
-  },
-  {
-   "id": "telusko-rdbms",
-   "kind": "youtube",
-   "ref": "HmwBPO8pxZs",
-   "educator": "telusko",
-   "title": "RDBMS Types | Different Tools"
-  },
-  {
    "id": "iitm-hash",
    "kind": "youtube",
    "ref": "yXK6yYwNJFw",
    "educator": "iitm",
    "title": "L49: Indexing & hashing/4 | static hashing, dynamic hashing"
-  },
-  {
-   "id": "gs-hash",
-   "kind": "youtube",
-   "ref": "W5q0xgxmRd8",
-   "educator": "gs",
-   "title": "L-6.1: What is hashing with example"
   },
   {
    "id": "jens-mvcc",
@@ -173,25 +119,11 @@ defineCourse({
    "title": "D46 Web Database and Distributed database"
   },
   {
-   "id": "ddb-vid",
-   "kind": "youtube",
-   "ref": "iyc_o509bXU",
-   "educator": "cl",
-   "title": "Distributed Databases Explained: Architecture, Characteristics & Concepts"
-  },
-  {
    "id": "gs-dw",
    "kind": "youtube",
    "ref": "NphMcnU8ymU",
    "educator": "gs",
    "title": "Lec - 2: Introduction to Data Warehouse with Examples"
-  },
-  {
-   "id": "gs-sqlcmd",
-   "kind": "youtube",
-   "ref": "vUj-kUEC_oA",
-   "educator": "gs",
-   "title": "Lec-60: All Types of SQL Commands with Example | DDL, DML, DCL, TCL and Constraints"
   },
   {
    "id": "te-rdbms",
@@ -222,29 +154,11 @@ defineCourse({
    "provider": "youtube",
    "duration": 72634
   },
-  "rk2": {
-   "title": "Day 1: Introduction to DBMS | Learn DBMS in 8 Days",
-   "source": "rk2",
-   "provider": "youtube",
-   "duration": 4846
-  },
   "kg1": {
    "title": "Complete DBMS Data Base Management System in one shot | Semester Exam",
    "source": "kg1",
    "provider": "youtube",
    "duration": 20010
-  },
-  "kg2": {
-   "title": "Data Base Management System | DBMS in one shot | Complete GATE Course",
-   "source": "kg2",
-   "provider": "youtube",
-   "duration": 41863
-  },
-  "ns1": {
-   "title": "DBMS complete unit 1 for btech students",
-   "source": "ns1",
-   "provider": "youtube",
-   "duration": 9545
   },
   "ns2": {
    "title": "DBMS Full Course: SQL, ER, Normalization, B+ Trees, Transactions",
@@ -252,29 +166,11 @@ defineCourse({
    "provider": "youtube",
    "duration": 15449
   },
-  "gs-ic": {
-   "title": "Lec-8: Integrity Constraints in Database with Examples",
-   "source": "gs-ic",
-   "provider": "youtube",
-   "duration": 433
-  },
-  "telusko-rdbms": {
-   "title": "RDBMS Types | Different Tools",
-   "source": "telusko-rdbms",
-   "provider": "youtube",
-   "duration": 394
-  },
   "iitm-hash": {
    "title": "L49: Indexing & hashing/4 | static hashing, dynamic hashing",
    "source": "iitm-hash",
    "provider": "youtube",
    "duration": 2248
-  },
-  "gs-hash": {
-   "title": "L-6.1: What is hashing with example",
-   "source": "gs-hash",
-   "provider": "youtube",
-   "duration": 353
   },
   "jens-mvcc": {
    "title": "Multi-Version Concurrency Control (MVCC)",
@@ -306,23 +202,11 @@ defineCourse({
    "provider": "youtube",
    "duration": 792
   },
-  "ddb-vid": {
-   "title": "Distributed Databases Explained: Architecture, Characteristics & Concepts",
-   "source": "ddb-vid",
-   "provider": "youtube",
-   "duration": 428
-  },
   "gs-dw": {
    "title": "Lec - 2: Introduction to Data Warehouse with Examples",
    "source": "gs-dw",
    "provider": "youtube",
    "duration": 342
-  },
-  "gs-sqlcmd": {
-   "title": "SQL Commands: DDL, DML, DCL, TCL & Constraints",
-   "source": "gs-sqlcmd",
-   "provider": "youtube",
-   "duration": 632
   },
   "te-rdbms": {
    "title": "Every Relational Database Explained (MySQL, Oracle, SQL Server, DB2)",
@@ -3630,7 +3514,8 @@ defineCourse({
        "notes": "rk1 covers fundamentals, abstraction, schema & 3-tier architecture; Gate Smashers (vUj-kUEC_oA, 632s) closes DDL/DML/DCL/TCL.",
        "clips": [
         "db-l01-0",
-        "db-l01-1"
+        "db-l01-1",
+        "db-l01-2"
        ]
       }
      ],
@@ -3638,16 +3523,23 @@ defineCourse({
       {
        "id": "db-l01-0",
        "asset": "rk1",
-       "title": "DBMS fundamentals, abstraction, schema and 3-tier architecture (Riti Kumari Ch. 1)",
-       "start": 111,
-       "end": 4827
+       "start": 2130,
+       "end": 4827,
+       "title": "Data abstraction (3 levels), schema, instance & 1/2/3-tier DBMS architectures"
       },
       {
        "id": "db-l01-1",
-       "asset": "gs-sqlcmd",
-       "title": "Database languages: DDL, DML, DCL, TCL and constraints (Gate Smashers)",
-       "start": 0,
-       "end": 632
+       "asset": "rk1",
+       "start": 5660,
+       "end": 6260,
+       "title": "Physical and logical data independence"
+      },
+      {
+       "id": "db-l01-2",
+       "asset": "rk1",
+       "start": 34870,
+       "end": 35184,
+       "title": "SQL command categories: DDL, DML, DQL, DCL & TCL"
       }
      ],
      "resources": [
@@ -3675,10 +3567,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l02-0",
-       "asset": "kg1",
-       "title": "ER diagrams, entities, attributes, relationships, weak entities & generalization",
-       "start": 1316,
-       "end": 3008
+       "asset": "rk1",
+       "start": 13485,
+       "end": 20512,
+       "title": "ER modelling, entities, attributes, cardinalities, participation & EER (generalization, specialization, aggregation)"
       }
      ],
      "resources": [
@@ -3699,17 +3591,25 @@ defineCourse({
        "coverage": "core",
        "notes": "Creator-published section (38:11\u201301:03:45) of NS1.",
        "clips": [
-        "db-l03-0"
+        "db-l03-0",
+        "db-l03-1"
        ]
       }
      ],
      "clips": [
       {
        "id": "db-l03-0",
-       "asset": "ns1",
-       "title": "Hierarchical, network, ER, relational, object-oriented & semi-structured data models",
-       "start": 2291,
-       "end": 3825
+       "asset": "rk1",
+       "start": 4828,
+       "end": 5659,
+       "title": "Data models: hierarchical, network, relational, ER, object-oriented & NoSQL"
+      },
+      {
+       "id": "db-l03-1",
+       "asset": "rk1",
+       "start": 21999,
+       "end": 22376,
+       "title": "Relational model fundamentals"
       }
      ],
      "resources": [
@@ -3737,10 +3637,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l04-0",
-       "asset": "gs-ic",
-       "title": "Integrity constraints: domain, entity, referential & key constraints",
-       "start": 0,
-       "end": 433
+       "asset": "rk1",
+       "start": 8928,
+       "end": 12704,
+       "title": "Foreign keys, referential integrity, cascading actions & 8 integrity constraints"
       }
      ],
      "resources": [
@@ -4051,17 +3951,25 @@ defineCourse({
        "coverage": "core",
        "notes": "Creator-published Chapter 7 of KG1.",
        "clips": [
-        "db-l07-0"
+        "db-l07-0",
+        "db-l07-1"
        ]
       }
      ],
      "clips": [
       {
        "id": "db-l07-0",
-       "asset": "kg1",
-       "title": "SQL commands, DDL/DML, joins, aggregation, group by, having & triggers",
-       "start": 11640,
-       "end": 14874
+       "asset": "rk1",
+       "start": 35185,
+       "end": 37284,
+       "title": "SQL DDL/DML basics: databases, CREATE TABLE, INSERT & SELECT"
+      },
+      {
+       "id": "db-l07-1",
+       "asset": "rk1",
+       "start": 39935,
+       "end": 52052,
+       "title": "SQL operations: UPDATE, DELETE, ALTER, clauses, aggregates, GROUP BY/HAVING, joins, subqueries, procedures & views"
       }
      ],
      "resources": [
@@ -4120,10 +4028,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l09-0",
-       "asset": "kg2",
-       "title": "Functional dependencies, attribute closure & Armstrong's axioms",
-       "start": 16938,
-       "end": 18865
+       "asset": "rk1",
+       "start": 25066,
+       "end": 28717,
+       "title": "Functional dependencies, Armstrong's axioms, attribute closure & candidate keys"
       }
      ],
      "resources": [
@@ -4144,17 +4052,33 @@ defineCourse({
        "coverage": "core",
        "notes": "Creator-published Chapters 4.1\u20134.2 of KG2.",
        "clips": [
-        "db-l10-0"
+        "db-l10-0",
+        "db-l10-1",
+        "db-l10-2"
        ]
       }
      ],
      "clips": [
       {
        "id": "db-l10-0",
-       "asset": "kg2",
-       "title": "1NF, 2NF, 3NF, BCNF & practice problems",
-       "start": 23698,
-       "end": 25892
+       "asset": "rk1",
+       "start": 23612,
+       "end": 25065,
+       "title": "Normalization overview, redundancy, anomalies & denormalization"
+      },
+      {
+       "id": "db-l10-1",
+       "asset": "rk1",
+       "start": 28718,
+       "end": 30866,
+       "title": "1NF, 2NF, 3NF, BCNF & worked problems"
+      },
+      {
+       "id": "db-l10-2",
+       "asset": "rk1",
+       "start": 31821,
+       "end": 32146,
+       "title": "4NF (multivalued dependencies) & 5NF (join dependencies)"
       }
      ],
      "resources": [
@@ -4175,17 +4099,25 @@ defineCourse({
        "coverage": "core",
        "notes": "Creator-published Chapters 4.3\u20134.4 of KG2.",
        "clips": [
-        "db-l11-0"
+        "db-l11-0",
+        "db-l11-1"
        ]
       }
      ],
      "clips": [
       {
        "id": "db-l11-0",
-       "asset": "kg2",
-       "title": "4NF, lossless-join & dependency-preserving decomposition",
-       "start": 25892,
-       "end": 28582
+       "asset": "rk1",
+       "start": 30867,
+       "end": 31820,
+       "title": "Lossless-join vs lossy & dependency-preserving decomposition"
+      },
+      {
+       "id": "db-l11-1",
+       "asset": "rk1",
+       "start": 33150,
+       "end": 34097,
+       "title": "Equivalence of functional dependency sets & minimal cover"
       }
      ],
      "resources": [
@@ -4578,10 +4510,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l14-0",
-       "asset": "kg2",
-       "title": "File organization, primary, clustered & secondary indexing",
-       "start": 28582,
-       "end": 31395
+       "asset": "rk1",
+       "start": 65597,
+       "end": 68244,
+       "title": "Physical storage, file organization, sparse/dense/primary/clustering/multi-level/secondary indexing"
       }
      ],
      "resources": [
@@ -4609,10 +4541,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l15-0",
-       "asset": "kg2",
-       "title": "B-trees and B+ trees: insertion, structure & practice problems",
-       "start": 31395,
-       "end": 34293
+       "asset": "rk1",
+       "start": 68245,
+       "end": 70438,
+       "title": "B-trees (order, insertion, deletion, numericals) & B+ trees"
       }
      ],
      "resources": [
@@ -4824,10 +4756,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l17-0",
-       "asset": "kg2",
-       "title": "Transactions, ACID properties, states & concurrency anomalies",
-       "start": 1364,
-       "end": 3730
+       "asset": "rk1",
+       "start": 56802,
+       "end": 60742,
+       "title": "Transactions, states, ACID properties, isolation levels, anomalies & schedule types"
       }
      ],
      "resources": [
@@ -4855,10 +4787,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l18-0",
-       "asset": "kg2",
-       "title": "Conflict serializability, view serializability & recoverability",
-       "start": 3730,
-       "end": 8046
+       "asset": "rk1",
+       "start": 60743,
+       "end": 62757,
+       "title": "Conflict & view serializability with worked problems"
       }
      ],
      "resources": [
@@ -4886,10 +4818,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l19-0",
-       "asset": "kg2",
-       "title": "Timestamp ordering and lock-based protocols (2PL)",
-       "start": 8046,
-       "end": 11454
+       "asset": "rk1",
+       "start": 62758,
+       "end": 65073,
+       "title": "Concurrency control, lock-based protocols, 2PL variants, deadlocks & timestamp ordering"
       }
      ],
      "resources": [
@@ -4956,10 +4888,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l21-0",
-       "asset": "ns2",
-       "title": "Database recovery, logs, checkpoints, undo & redo",
-       "start": 11923,
-       "end": 12580
+       "asset": "rk1",
+       "start": 65074,
+       "end": 65302,
+       "title": "Database recovery: failures, analysis/redo/undo, backups, WAL & shadow paging"
       }
      ],
      "resources": [
@@ -5706,10 +5638,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l27-0",
-       "asset": "ddb-vid",
-       "title": "Distributed databases: architecture, transparency, fragmentation, replication & transactions",
-       "start": 0,
-       "end": 428
+       "asset": "rk1",
+       "start": 70439,
+       "end": 71634,
+       "title": "Distributed databases & scaling: replication, sharding/fragmentation, partitioning & caching"
       }
      ],
      "resources": [
