@@ -127,10 +127,65 @@ function topicReferences(k,l){
  if(!rows.length)return '';
  return '<details><summary>Topic references and notes</summary><div class="course-topic-refs">'+rows.map(t=>'<div><strong>'+esc(t.title)+'</strong><p class="mu">'+[t.video?'Video: '+esc(t.video):'',t.notes?'Original notes: '+esc(t.notes):'',t.coverage?COVERAGE[t.coverage]:''].filter(Boolean).join(' · ')+'</p>'+(t.resources||[]).map(r=>resourceLink(k,r)).join(' ')+'</div>').join('')+'</div></details>';
 }
+function lessonMcqs(k,l){
+ return (k.questions||[]).filter(q=>q.lessonId===l.id&&Array.isArray(q.options));
+}
+function lessonPyqs(k,l){
+ if(typeof pyqRows!=='function')return [];
+ return pyqRows(k.subject).filter(q=>q.unit===l.unit&&(q.lesson===l.pyq||!q.lesson));
+}
+function renderLessonPractice(mcqs,savedAnswers={}){
+ if(!mcqs.length)return '<p class="mu">No institutional MCQs are mapped to this lesson yet.</p>';
+ return mcqs.map((q,qi)=>{
+  const picked=savedAnswers[q.id];
+  const scored=q.verified===true&&Number.isInteger(q.ans);
+  const badge=scored?'':'<span class="badge-review">Awaiting review · not scored</span>';
+  const opts=q.options.map((o,oi)=>{
+   const sel=picked===oi;
+   const cls=sel&&scored?(oi===q.ans?'mcq-opt is-correct':'mcq-opt is-wrong'):'mcq-opt';
+   return `<label class="${cls}"><input type="radio" name="lp-${esc(q.id)}" data-lp-mcq="${esc(q.id)}" value="${oi}" ${sel?'checked':''}><span>${esc(o)}</span></label>`;
+  }).join('');
+  const fb=picked!==undefined&&scored?`<p class="course-feedback ${picked===q.ans?'good':'bad'}">${picked===q.ans?'Correct.':'Incorrect — review this concept.'}</p>`:picked!==undefined&&!scored?'<p class="mu">Recorded for practice only (key awaiting academic review).</p>':'';
+  return `<article class="mcq-card"><div class="k">Q${qi+1}${q.co?.length?' · '+esc(q.co.join(', ')):''}${q.btl?.length?' · '+esc(q.btl.join(', ')):''}${badge}</div><p>${esc(q.q)}</p>${opts}${fb}</article>`;
+ }).join('');
+}
+function renderLessonPyqs(pyqs){
+ if(!pyqs.length)return '<p class="mu">No previous-year questions mapped to this lesson.</p>';
+ return pyqs.map(q=>`<article class="pyq-compact"><div class="k">${esc(q.years||'Year N/A')} · ${esc(q.marks||'Marks N/A')} · ${esc(q.status||'Related MAKAUT PYQ')}${q.refs?.length?' · Refs: '+esc(q.refs.join(', ')):''}</div><p>${esc(q.text)}</p></article>`).join('');
+}
 function courseLesson(k,l){
  const c=k.subject,r=courseState(c).lessons[l.id]||{},index=k.lessons.indexOf(l),steps=lessonSteps(l),last=steps.at(-1)[0];
  const step=steps.find(([key])=>key===route.split('/')[3])?.[0]||'learn',visible=key=>key===step?'':' hidden';
  const number=key=>steps.findIndex(([x])=>x===key)+1;
+ const useFourTabs=(k.questions||[]).some(q=>q.lessonId);
+ if(useFourTabs){
+  const mcqs=lessonMcqs(k,l),pyqs=lessonPyqs(k,l);
+  const segList=l.clips.map((clip,i)=>{
+   const offset=clipPosition(k,clip)-clip.start,length=clip.end-clip.start,from=clip.sourceStart??clip.start,range=clockTime(from)+' – '+clockTime(clip.sourceEnd??from+length);
+   const doneSeg=courseState(c).playback[clip.id]?.watched;
+   return `<div class="course-clip"><div><div class="k">Segment ${i+1}${doneSeg?' · Completed':''}</div><strong>${esc(clip.title||range)}</strong><small class="mu"> · ${range} · ${Math.ceil(length/60)} min</small><progress aria-label="Segment ${i+1} playback" max="${length}" value="${offset}"></progress></div><button data-course-clip="${i}">${clipButton(offset)}</button></div>`;
+  }).join('');
+  const objHtml=l.topics.length?'<ul>'+l.topics.map(t=>'<li><strong>'+esc(t.title)+'</strong>'+(t.objective?' — '+esc(t.objective):'')+'</li>').join('')+'</ul>':'';
+  const notesHtml=(l.resources.length?'<div class="row" style="margin-bottom:10px;">'+l.resources.map(x=>resourceLink(k,x)).join(' ')+'</div>':'')+l.topics.filter(t=>t.notes||t.coverage).map(t=>`<div class="course-question-card"><strong>${esc(t.title)}</strong>${t.coverage?` <span class="badge-review">${esc(COVERAGE[t.coverage]||t.coverage)}</span>`:''}${t.notes?`<p class="mu">${esc(t.notes)}</p>`:''}</div>`).join('')||'<p class="mu">No supplementary notes linked to this lesson.</p>';
+  const playerBlock=l.clips.length
+   ?(()=>{const recent=latestClip(k,[l]),sel=recent?.index??0,clip=l.clips[sel],len=clip.end-clip.start,from=clip.sourceStart??clip.start,rng=clockTime(from)+' – '+clockTime(clip.sourceEnd??from+len),lbl=recent?'Resume learning · '+recent.time:'Start learning';
+     return `<div class="course-deck"><div class="k">CSBS · LESSON PLAYER</div><div id="course-player" class="course-player"><div class="course-cover"><button class="cta" data-course-clip="${sel}" aria-label="${esc(lbl)}">▶</button><div class="course-cover-meta"><span class="k">Segment ${sel+1} of ${l.clips.length}</span><strong>${esc(lbl)}</strong><span class="mu">${clockTime(len)} (${rng})</span></div></div></div></div>`;})()
+   :`<div class="course-deck"><div class="k">CSBS · LESSON PLAYER</div><div id="course-player" class="course-player"><div class="course-cover"><h3>${esc(l.title)}</h3><p class="mu">Video resource pending. This lesson will be available once its lecture has been added.</p></div></div></div>`;
+  return `<section class="glass course-learn-header"><div class="k">CHAPTER ${l.unit} · ${esc(l.id)} · ${index+1}/${k.lessons.length}</div><h2>${esc(l.title)}</h2></section>`+
+  `<section class="glass course-video-section">${playerBlock}`+
+  `<div class="lesson-tabs" role="tablist" aria-label="Lesson content">`+
+   `<button type="button" role="tab" data-ltab="overview" aria-selected="true">Overview</button>`+
+   `<button type="button" role="tab" data-ltab="notes" aria-selected="false">Notes</button>`+
+   `<button type="button" role="tab" data-ltab="practice" aria-selected="false">Practice (${mcqs.length})</button>`+
+   `<button type="button" role="tab" data-ltab="pyqs" aria-selected="false">PYQs (${pyqs.length})</button>`+
+  `</div>`+
+  `<div class="lesson-tab-panel" role="tabpanel" data-ltab-panel="overview">${objHtml}<div class="course-clips">${segList}</div></div>`+
+  `<div class="lesson-tab-panel" role="tabpanel" data-ltab-panel="notes" hidden>${notesHtml}</div>`+
+  `<div class="lesson-tab-panel" role="tabpanel" data-ltab-panel="practice" hidden>${renderLessonPractice(mcqs,r.mcqAnswers||{})}</div>`+
+  `<div class="lesson-tab-panel" role="tabpanel" data-ltab-panel="pyqs" hidden>${renderLessonPyqs(pyqs)}</div>`+
+  `</section>`+
+  `<section class="glass"><div class="row"><div><h3>${r.completed?'Lesson completed':'Finish the lesson'}</h3><p class="mu">${r.completed?'Revision scheduled from '+esc(r.completedDate||'today'):'Mark once studied. Records coverage, not mastery.'}</p></div><button class="cta" data-course-finish ${r.completed?'disabled':''}>${r.completed?'Completed':'Mark complete'}</button></div><div class="row">${courseLink(c,k.lessons[index-1]?.id||'overview','Previous')}${courseLink(c,'chapters','Curriculum')}${courseLink(c,k.lessons[index+1]?.id||'assessments',index+1<k.lessons.length?'Next lesson':'Assessments')}</div></section>`;
+ }
  const controls=steps.map(([key,label],i)=>`<button data-go="${coursePath(c,l.id+'/'+key)}" data-course-step="${key}" ${step===key?'aria-current="step"':''}>${i+1} · ${label}</button>`).join('');
  const after=steps[1]&&courseLink(c,l.id+'/'+steps[1][0],steps[1][0]==='write'?'Continue to practice →':'Continue to recall →','cta');
  const todo=[l.practice?'complete written practice':'',l.quiz.length?'pass all recall items':''].filter(Boolean).join(' and ');
@@ -172,20 +227,44 @@ function courseTests(k){
 }
 function courseTest(k,t){
  const r=courseState(k.subject).tests[t.key]||{};
+ if(t.kind==='quiz'){
+  const qs=t.questions,total=qs.length,ans=r.answers||{};
+  if(!r.started){
+   const prev=Number.isFinite(r.score)?`<p class="mu">Last score: <strong>${r.score}/${total}</strong> (${Math.round(r.score/total*100)}%)</p>`:'<p class="mu">Not attempted yet.</p>';
+   return `<section class="glass"><div class="k">CHAPTER ${t.unit} · ${total} VALIDATED MCQs</div><h3>${esc(t.title)}</h3>${t.note?`<p class="mu">${esc(t.note)}</p>`:''}${prev}<button type="button" class="cta" data-quiz-start>${Number.isFinite(r.score)?'Retake assessment':'Start assessment'}</button></section>`;
+  }
+  if(r.submitted){
+   const correct=qs.filter(q=>ans[q.id]===q.correct).length;
+   const unanswered=qs.filter(q=>ans[q.id]===undefined).length;
+   const wrong=total-correct-unanswered;
+   const pct=total?Math.round(correct/total*100):0;
+   const rows=qs.map((q,i)=>{
+    const p=ans[q.id],ok=p===q.correct,lbl=p===undefined?'Unanswered':ok?'Correct':'Incorrect';
+    const revLink=q.lessonId?courseLink(k.subject,q.lessonId,'Revise lesson'):'';
+    return `<article class="mcq-card"><div class="row"><span class="k">Q${i+1} · ${lbl}</span>${revLink}</div><p>${esc(q.q)}</p></article>`;
+   }).join('');
+   return `<section class="glass"><div class="k">CHAPTER ${t.unit} · RESULTS</div><h3>${esc(t.title)}</h3><div class="quiz-stats"><div class="quiz-stat"><span class="k">Score</span><b>${correct}/${total}</b></div><div class="quiz-stat"><span class="k">Accuracy</span><b>${pct}%</b></div><div class="quiz-stat"><span class="k">Correct</span><b>${correct}</b></div><div class="quiz-stat"><span class="k">Incorrect</span><b>${wrong}</b></div><div class="quiz-stat"><span class="k">Unanswered</span><b>${unanswered}</b></div></div><button type="button" class="cta" data-quiz-start>Retake assessment</button></section><section class="glass">${rows}</section>`;
+  }
+  const idx=Math.max(0,Math.min(total-1,r.index||0)),q=qs[idx],picked=ans[q.id];
+  const nav=qs.map((item,i)=>`<button type="button" data-quiz-jump="${i}" data-answered="${ans[item.id]!==undefined}" ${i===idx?'aria-current="true"':''}>${i+1}</button>`).join('');
+  const opts=q.options.map((o,oi)=>`<label class="mcq-opt"><input type="radio" name="qz-${esc(q.id)}" data-quiz-pick="${esc(q.id)}" value="${oi}" ${picked===oi?'checked':''}><span>${esc(o)}</span></label>`).join('');
+  return `<section class="glass quiz-shell"><div class="row"><div class="k">QUESTION ${idx+1} OF ${total}</div><span class="mu">${Object.keys(ans).length}/${total} answered</span></div>${bar((idx+1)/total*100,S[k.subject]?.[2]||'#FFAE88')}<h3>${esc(q.q)}</h3><div>${opts}</div><div class="row"><button type="button" data-quiz-jump="${idx-1}" ${idx===0?'disabled':''}>Previous</button><button type="button" data-quiz-jump="${idx+1}" ${idx===total-1?'disabled':''}>Next</button><button type="button" class="cta" data-quiz-submit>Submit assessment</button></div><div class="quiz-nav" aria-label="Question navigator">${nav}</div></section>`;
+ }
  return '<section class="glass"><h3>Chapter '+t.unit+' mastery test</h3><p class="mu">'+t.total+' marks · closed-book'+(t.minutes?', '+t.minutes+' minutes':'')+'. Write answers before opening the marking guide; score honestly.</p><form id="course-test-form">'+t.questions.map((x,i)=>'<article class="course-question-card"><strong>'+esc(x.q)+' ['+x.marks+']</strong><textarea data-course-test-draft="'+i+'" rows="3" placeholder="Your answer or paper reference">'+esc(r.drafts?.[i]||'')+'</textarea><details><summary>Marking guide</summary><p>'+esc(x.a)+'</p></details><label>Marks awarded (0–'+x.marks+')<input type="number" min="0" max="'+x.marks+'" step="1" name="score'+i+'" required value="'+esc(r.marks?.[i]??'')+'"></label></article>').join('')+'<button type="submit" class="cta">Save mastery result</button> '+(Number.isFinite(r.score)?'<strong>'+r.score+'/'+t.total+' · '+(r.score>=t.pass?'Passed':'Revise and retry')+'</strong>':'')+'</form></section>';
 }
 const noTests='<section class="glass"><h3>No assessments yet</h3><p class="mu">Tests appear here once they have been written and checked for this course.</p></section>';
 function courseMocks(k){
  if(!k.mocks.length)return '';
  const mocks=courseState(k.subject).mocks,n=k.mocks.length;
- return '<section class="glass"><h3>'+(NUMBER_WORDS[n]||n)+' full length mock'+(n===1?'':'s')+'</h3><p class="mu">'+esc(k.mocksNote||'Scores are self-marked using answer guides.')+'</p>'+k.mocks.map(m=>'<div class="course-lesson-row"><div><h3>'+esc(m.title)+'</h3><p class="mu">'+(Number.isFinite(mocks[m.id]?.final)?mocks[m.id].final+'/'+m.total+' · self-marked':mocks[m.id]?.started?'Attempt in progress':'Not started')+'</p></div>'+courseLink(k.subject,m.id,'Open mock','cta')+'</div>').join('')+'</section>';
+ return '<section class="glass"><h3>'+(NUMBER_WORDS[n]||n)+' full length mock'+(n===1?'':'s')+'</h3><p class="mu">'+esc(k.mocksNote||'Scores are self-marked using answer guides.')+'</p>'+k.mocks.map(m=>'<div class="course-lesson-row"><div><h3>'+esc(m.title)+'</h3><p class="mu">'+(Number.isFinite(mocks[m.id]?.final)?mocks[m.id].final+'/'+(m.groups.some(g=>g.ungraded)?m.groups.filter(g=>!g.ungraded).reduce((s,g)=>s+g.choose*g.marks,0)+' objective':m.total+' · self-marked'):mocks[m.id]?.started?'Attempt in progress':'Not started')+'</p></div>'+courseLink(k.subject,m.id,'Open mock','cta')+'</div>').join('')+'</section>';
 }
 const shortClock=minutes=>Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0')+':00';
 const mockLength=minutes=>minutes%60?minutes+' minutes':minutes/60+(minutes===60?' hour':' hours');
 function courseMock(k,m){
  const r=courseState(k.subject).mocks[m.id]||{},submitted=!!r.submitted;
- return '<section class="glass"><div class="row"><div><div class="k">ORIGINAL PRACTICE PAPER · '+m.total+' MARKS</div><h3>'+esc(m.title)+'</h3><p class="mu">'+mockLength(m.minutes)+' · '+m.groups.map(g=>g.choose+'×'+g.marks).join(' + ')+'. Choose required questions.</p></div><div id="course-timer" class="big">'+(r.started&&!submitted?'':shortClock(m.minutes))+'</div></div>'+(!r.started?'<button class="cta" data-course-start>Start timed attempt</button>':submitted?'<p class="course-notice">Attempt submitted. Mark the selected answers independently with the solutions.</p>':'<p class="mu">Timer persists if you leave this page; submit when time is up.</p>')+'</section>'+
- (r.started?'<form id="course-mock-form">'+m.groups.map((g,i)=>'<section class="glass"><h3>'+esc(g.title)+' · choose '+g.choose+' · '+g.marks+' marks each</h3>'+g.questions.map(q=>'<article class="course-question-card"><label class="ck"><input type="checkbox" data-course-mock-choice="'+esc(q.id)+'" data-group="'+i+'" '+(r.selected?.[q.id]?'checked':'')+' '+(submitted?'disabled':'')+'><span>'+esc(q.q)+'</span></label>'+(r.selected?.[q.id]?'<textarea data-course-mock-draft="'+esc(q.id)+'" rows="3" placeholder="Answer or paper reference" '+(submitted?'readonly':'')+'>'+esc(r.drafts?.[q.id]||'')+'</textarea>':'')+(submitted&&r.selected?.[q.id]?'<details><summary>Model answer / marking guide</summary><p>'+esc(q.a)+'</p></details><label>Self-awarded marks (0–'+g.marks+')<input type="number" required min="0" max="'+g.marks+'" step="1" name="m'+esc(q.id)+'" value="'+esc(r.marks?.[q.id]??'')+'"></label>':'')+'</article>').join('')+'</section>').join('')+'<section class="glass"><button type="submit" class="cta">'+(submitted?'Save self-marked score':'Submit answers & reveal marking guides')+'</button> '+(Number.isFinite(r.final)?'<strong>'+r.final+'/'+m.total+'</strong>':'')+(submitted?' <button type="button" data-course-retry>Retake (replaces this attempt)</button>':'')+'</section></form>':'');
+ const hasUngraded=m.groups.some(g=>g.ungraded);
+ return '<section class="glass"><div class="row"><div><div class="k">'+(m.provisional?'PROVISIONAL QUESTION-ONLY PAPER':'ORIGINAL PRACTICE PAPER')+' · '+m.total+' MARKS</div><h3>'+esc(m.title)+'</h3><p class="mu">'+mockLength(m.minutes)+' · '+m.groups.map(g=>g.choose+'×'+g.marks).join(' + ')+'. Choose required questions.'+(hasUngraded?' Descriptive groups are ungraded (no model answers).':'')+'</p></div><div id="course-timer" class="big">'+(r.started&&!submitted?'':shortClock(m.minutes))+'</div></div>'+(!r.started?'<button class="cta" data-course-start>Start timed attempt</button>':submitted?'<p class="course-notice">'+(hasUngraded?'Attempt submitted. Objective items are scored separately; descriptive items remain ungraded.':'Attempt submitted. Mark the selected answers independently with the solutions.')+'</p>':'<p class="mu">Timer persists if you leave this page; submit when time is up.</p>')+'</section>'+
+ (r.started?'<form id="course-mock-form">'+m.groups.map((g,i)=>'<section class="glass"><h3>'+esc(g.title)+' · choose '+g.choose+' · '+g.marks+' marks each</h3>'+g.questions.map(q=>'<article class="course-question-card"><label class="ck"><input type="checkbox" data-course-mock-choice="'+esc(q.id)+'" data-group="'+i+'" '+(r.selected?.[q.id]?'checked':'')+' '+(submitted?'disabled':'')+'><span>'+esc(q.q)+'</span></label>'+(r.selected?.[q.id]?'<textarea data-course-mock-draft="'+esc(q.id)+'" rows="3" placeholder="Answer or paper reference" '+(submitted?'readonly':'')+'>'+esc(r.drafts?.[q.id]||'')+'</textarea>':'')+(submitted&&r.selected?.[q.id]&&!g.ungraded&&q.a?'<details><summary>Model answer / marking guide</summary><p>'+esc(q.a)+'</p></details><label>Self-awarded marks (0–'+g.marks+')<input type="number" required min="0" max="'+g.marks+'" step="1" name="m'+esc(q.id)+'" value="'+esc(r.marks?.[q.id]??'')+'"></label>':submitted&&r.selected?.[q.id]&&g.ungraded?'<p class="mu">Ungraded descriptive question (no model answer provided).</p>':'')+'</article>').join('')+'</section>').join('')+'<section class="glass"><button type="submit" class="cta">'+(submitted?(hasUngraded?'Save objective score':'Save self-marked score'):(hasUngraded?'Submit attempt':'Submit answers & reveal marking guides'))+'</button> '+(Number.isFinite(r.final)?'<strong>'+r.final+'/'+(hasUngraded?m.groups.filter(g=>!g.ungraded).reduce((s,g)=>s+g.choose*g.marks,0)+' objective':m.total)+'</strong>':'')+(submitted?' <button type="button" data-course-retry>Retake (replaces this attempt)</button>':'')+'</section></form>':'');
 }
 
 function courseRevision(k){
@@ -276,7 +355,7 @@ function mountCourse(k,focus='overview'){
   const warm=e=>{const b=e.target.closest?.('[data-course-clip]');if(b)warmMedia(k,l.clips[b.dataset.courseClip])};
   root.onpointerover=warm;root.onfocusin=warm;
  }
- if(test)$('#course-test-form').onsubmit=e=>{
+ if(test&&$('#course-test-form'))$('#course-test-form').onsubmit=e=>{
   e.preventDefault();
   const f=new FormData(e.target),marks=test.questions.map((_,i)=>+f.get('score'+i)),score=marks.reduce((a,b)=>a+b,0);
   testPatch({marks,score,date:courseDate()});render();toast('Mastery result saved');
@@ -295,7 +374,8 @@ function mountCourse(k,focus='overview'){
     if(m.groups.some(g=>chosen(g).length!==g.choose)){toast('Choose exactly the required number in each group.');return}
     mockPatch({submitted:true,submittedAt:Date.now()});
    }else{
-    const f=new FormData(form),marks=Object.fromEntries(m.groups.flatMap(chosen).map(q=>[q.id,+f.get('m'+q.id)]));
+    const f=new FormData(form),scoredGroups=m.groups.filter(g=>!g.ungraded);
+    const marks=Object.fromEntries(scoredGroups.flatMap(chosen).map(q=>[q.id,+(f.get('m'+q.id)||0)]));
     mockPatch({marks,final:Object.values(marks).reduce((a,b)=>a+b,0)});
    }
    render();toast(r.submitted?'Mock score saved':'Answers submitted');
@@ -305,6 +385,27 @@ function mountCourse(k,focus='overview'){
  root.onclick=e=>{
   const b=e.target.closest('button');
   if(!b)return;
+  if(b.hasAttribute('data-ltab')){
+   const tab=b.dataset.ltab;
+   root.querySelectorAll('[data-ltab]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.ltab===tab)));
+   root.querySelectorAll('[data-ltab-panel]').forEach(p=>{p.hidden=p.dataset.ltabPanel!==tab});
+   return;
+  }
+  if(b.hasAttribute('data-quiz-start')&&test){
+   testPatch({started:true,submitted:false,index:0,answers:{},score:null});render();return;
+  }
+  if(b.hasAttribute('data-quiz-jump')&&test){
+   testPatch({index:Number(b.dataset.quizJump)});render();return;
+  }
+  if(b.hasAttribute('data-quiz-submit')&&test){
+   const r=courseState(c).tests[test.key]||{},ans=r.answers||{};
+   const score=test.questions.filter(q=>ans[q.id]===q.correct).length;
+   const doSubmit=()=>{testPatch({submitted:true,score,date:courseDate()});render();toast('Assessment submitted: '+score+'/'+test.questions.length)};
+   const un=test.questions.filter(q=>ans[q.id]===undefined).length;
+   if(un>0)ask(`<h3>Submit assessment?</h3><p class="mu">${un} question(s) are unanswered. Submit anyway?</p>`,'Submit',doSubmit);
+   else doSubmit();
+   return;
+  }
   if(b.hasAttribute('data-course-clip')){
    const index=Number(b.dataset.courseClip);
    playCourseClip(k,l,index,b.dataset.restart==='true');
@@ -327,6 +428,19 @@ function mountCourse(k,focus='overview'){
  };
  root.onchange=e=>{
   const t=e.target,d=t.dataset;
+  if(d.lpMcq&&l){
+   const cur=courseState(c).lessons[l.id]?.mcqAnswers||{};
+   const next={...cur,[d.lpMcq]:Number(t.value)};
+   lessonPatch({mcqAnswers:next});
+   const panel=root.querySelector('[data-ltab-panel="practice"]');
+   if(panel)panel.innerHTML=renderLessonPractice(lessonMcqs(k,l),next);
+   return;
+  }
+  if(d.quizPick&&test){
+   const cur=courseState(c).tests[test.key]?.answers||{};
+   testPatch({answers:{...cur,[d.quizPick]:Number(t.value)}});
+   render();return;
+  }
   if(d.courseBank){
    courseSave(c,{bank:{...courseState(c).bank,[d.courseBank]:t.checked}});
    const list=$('#course-bank-list');

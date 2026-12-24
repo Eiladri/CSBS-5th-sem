@@ -161,7 +161,7 @@ function validateCourse(def,{exists=()=>true,pyqIds}={}){
    const gw=w+'.groups['+gi+']',qs=list(g.questions,gw+'.questions');
    text(g,'title',gw);if(!(g.marks>0))error(gw+'.marks','must be above 0');
    if(!Number.isInteger(g.choose)||g.choose<1||g.choose>qs.length)error(gw+'.choose','must be between 1 and the number of questions ('+qs.length+')');
-   qs.forEach((q,qi)=>{const qw=gw+'.questions['+qi+']';text(q,'id',qw);text(q,'q',qw);text(q,'a',qw);if(ids.has(q.id))error(qw+'.id','"'+q.id+'" is used twice in this mock');ids.add(q.id)});
+   qs.forEach((q,qi)=>{const qw=gw+'.questions['+qi+']';text(q,'id',qw);text(q,'q',qw);if(!g.ungraded&&!q.questionOnly)text(q,'a',qw);if(ids.has(q.id))error(qw+'.id','"'+q.id+'" is used twice in this mock');ids.add(q.id)});
   });
   if(!(m.pass>0&&m.pass<=total))error(w+'.pass','must be between 1 and the total marks ('+total+')');
  });
