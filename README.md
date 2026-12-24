@@ -1,206 +1,211 @@
 <div align="center">
+  <a href="https://csbs-5th-sem.vercel.app/">
+    <img src="assets/brand/wordmark-horizontal.svg" alt="CSBS – 5th Sem" width="420" />
+  </a>
 
-# CSBS - 5th Sem
+  <h3>A unified academic learning platform</h3>
+  <p>Syllabus-aligned learning, assessment and progress tracking for<br>Computer Science &amp; Business Systems · Semester V</p>
 
-### Academic Preparation Workspace
+  [![Live application](https://img.shields.io/badge/Live-Application-E55A38?style=for-the-badge&logo=vercel&logoColor=white)](https://csbs-5th-sem.vercel.app/)
+  ![Curriculum](https://img.shields.io/badge/Curriculum-MAKAUT-273341?style=for-the-badge)
+  ![Status](https://img.shields.io/badge/Status-Active%20Development-273341?style=for-the-badge)
 
-A structured, personalized learning environment for
-**Computer Science and Business Systems · Semester V**
+  ![HTML5](https://img.shields.io/badge/HTML5-242B35?style=flat-square&logo=html5&logoColor=E34F26)
+  ![CSS3](https://img.shields.io/badge/CSS3-242B35?style=flat-square&logo=css&logoColor=1572B6)
+  ![JavaScript](https://img.shields.io/badge/JavaScript-242B35?style=flat-square&logo=javascript&logoColor=F7DF1E)
+  ![Supabase](https://img.shields.io/badge/Supabase-242B35?style=flat-square&logo=supabase&logoColor=3FCF8E)
+  ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-242B35?style=flat-square&logo=postgresql&logoColor=white)
+  ![Vercel](https://img.shields.io/badge/Vercel-242B35?style=flat-square&logo=vercel&logoColor=white)
 
-Techno Main Salt Lake · MAKAUT
-
-![Status](https://img.shields.io/badge/Status-In%20Development-F59E0B?style=for-the-badge)
-![Version](https://img.shields.io/badge/Version-0.2.0-10B981?style=for-the-badge)
-![Semester](https://img.shields.io/badge/Semester-05-6366F1?style=for-the-badge)
-![University](https://img.shields.io/badge/University-MAKAUT-2563EB?style=for-the-badge)
-
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)
-
+  [Live application](https://csbs-5th-sem.vercel.app/) · [Architecture](#architecture) · [Local development](#local-development) · [Documentation](#documentation)
 </div>
 
 ---
 
 ## Overview
 
-CSBS - 5th Sem is an academic preparation platform designed to
-centralize semester learning, examination preparation and
-individual progress tracking.
+**CSBS – 5th Sem** is a multi-user academic platform designed for fifth-semester Computer Science and Business Systems students at Techno Main Salt Lake, following the MAKAUT curriculum.
 
-Originally developed as a personal academic workspace,
-the project is evolving into a multi-user learning platform
-for CSBS Semester V students.
+The platform consolidates structured courses, timestamped video lectures, study materials, assessments, revision and examination preparation into a single workspace. A reusable, data-driven course engine provides a consistent learning experience across subjects, while account-specific progress and role-based access support independent learning and centralized course administration.
 
-## Objectives
+## Core capabilities
 
-- Provide structured, syllabus-aligned learning paths.
-- Centralize academic resources and examination materials.
-- Reduce the time spent organizing study sessions.
-- Track syllabus coverage and conceptual mastery.
-- Support systematic revision and examination readiness.
+| Capability | Description |
+| :--- | :--- |
+| Academic dashboard | Personalized learning recommendations, examination schedules and progress summaries. |
+| Guided learning | Chapter-wise curricula, sequential lessons, timestamped video segments and playback resume. |
+| Study materials | Subject-linked notes, reference documents and curated supplementary resources. |
+| Practice and assessment | Topic-based practice, previous-year questions, chapter assessments and mock examinations where configured. |
+| Revision and progress | Scheduled revision checkpoints, weak-area identification, syllabus coverage and assessment history. |
+| Practical preparation | Laboratory-specific preparation and completion tracking. |
+| Creator Console | Student access management, course readiness, Course Studio, notes publishing and diagnostics. |
 
-## Features
+## Academic coverage
 
-### Academic Workspace
+| Theory subjects | Practical subjects |
+| :--- | :--- |
+| Computer Networks | Computer Networks Laboratory |
+| Database Management Systems | DBMS Laboratory |
+| Software Engineering | Software Engineering Laboratory |
+| Artificial Intelligence and Machine Learning | |
+| Business Strategy | |
+| E-Commerce and ERP | |
+| Constitution of India | |
 
-- Personalized examination dashboard
-- Examination countdown
-- Daily study planning
-- Subject-wise progress tracking
-- Practical examination preparation
+All seven theory subjects are registered in the shared course engine. Lecture, resource and assessment coverage varies by subject as academic content is curated and integrated.
 
-### Guided Learning
+## Architecture
 
-- Chapter-wise learning paths
-- Timestamped video lectures
-- Curated study materials
-- Syllabus mapping
-- Sequential lesson progression
+```mermaid
+flowchart TD
+    U[Student / Creator] --> UI[Web application]
+    UI --> CE[Universal course engine]
+    UI --> AUTH[Supabase Auth]
+    UI --> DB[(PostgreSQL)]
+    UI --> ST[Supabase Storage]
+    CE --> CD[Subject and course definitions]
+    CE --> YT[YouTube embedded player]
+    CE --> API[Vercel serverless media API]
+    API --> GD[Google Drive media]
+    AUTH --> DB
+```
 
-### Practice and Assessment
+### Technology stack
 
-- Previous-year questions
-- Topic-wise practice
-- Mastery assessments
-- Mock examinations
-- Revision checkpoints
+| Layer | Implementation |
+| :--- | :--- |
+| Frontend | HTML5, CSS3 and vanilla JavaScript |
+| Application architecture | Modular client-side application with a shared course engine |
+| Authentication | Supabase Auth with Google OAuth |
+| Database | PostgreSQL through Supabase |
+| Authorization | Role-based access and PostgreSQL Row Level Security (RLS) |
+| Document storage | Supabase Storage |
+| Video delivery | YouTube IFrame integration and serverless Google Drive media delivery |
+| Backend services | Node.js serverless functions |
+| Deployment | Vercel |
+| Testing | Node.js, Playwright and PGlite |
 
-Feature coverage varies across subjects while development
-continues.
+### Course engine
 
-## Guided Courses
+The course engine separates academic content from presentation and playback logic. Subject-specific data defines units, lessons, video segments, resources and assessments, allowing new content to be integrated without building separate learning interfaces for each subject.
 
-Every guided course uses the same pages, player and video service. A course is one data file.
+The engine supports multiple media sources, segment-level playback boundaries, stable lesson identifiers and persistent learning progress. Course authoring, validation and import utilities support structured content maintenance.
 
-| Subject | Status |
-|---------|--------|
-| Computer Networks | Published |
-| Database Management Systems | Draft, visible only to the owner. One lecture; not the full syllabus |
-| Other theory subjects | No course yet. Topic lists and practice questions as before |
+### Access model
 
-| Guide | For |
-|-------|-----|
-| [Adding a course](docs/COURSE_AUTHORING.md) | Ten steps, from a spreadsheet |
-| [Setting up videos](docs/MEDIA_SETUP.md) | Google Drive and Vercel settings |
-| [Course file format](docs/COURSE_SCHEMA.md) | Every field |
-| [How the engine works](docs/COURSE_ENGINE.md) | Design, progress rules, tests |
-| [Release and rollback](docs/COURSE_MIGRATION.md) | Moving from the CN-only version |
-| [Audit](docs/COURSE_ENGINE_AUDIT.md) | What was found before the change |
+| Role | Access |
+| :--- | :--- |
+| Student | Approved academic content, personal learning progress, assessments and revision. |
+| Creator | Academic workspace, personal modules, student access management, course authoring and notes administration. |
 
-## Academic Coverage
+Authentication and membership checks govern workspace access. Database policies isolate individual progress records; creator privileges do not grant unrestricted access to student progress data.
 
-| Subject | Category |
-|---------|----------|
-| Computer Networks | Theory |
-| Database Management Systems | Theory |
-| Software Engineering | Theory |
-| Artificial Intelligence and Machine Learning | Theory |
-| Business Strategy | Theory |
-| E-Commerce and ERP | Theory |
-| Constitution of India | Theory |
-| Computer Networks Laboratory | Practical |
-| DBMS Laboratory | Practical |
-| Software Engineering Laboratory | Practical |
+## Repository structure
 
-## Learning Workflow
+```text
+CSBS-5th-sem/
+├── api/                  # Serverless media endpoints
+├── assets/               # Branding and academic assets
+├── css/                  # Shared styles and feature layouts
+├── data/
+│   ├── courses/          # Course definitions and registry
+│   ├── subjects/         # Subject metadata
+│   └── study-library/    # Resource registry
+├── js/
+│   ├── courses/          # Course rendering, media and playback
+│   ├── creator/          # Creator Console
+│   └── student/          # Student workspace and recommendations
+├── supabase/             # Database migrations and setup guides
+├── templates/            # Course authoring templates
+├── tests/                # Functional and regression tests
+├── tools/courses/        # Course validation and import utilities
+├── docs/                 # Technical documentation
+├── index.html            # Application entry point
+└── vercel.json           # Deployment configuration
+```
 
-1. Select a subject.
-2. Follow the guided learning path.
-3. Study the recommended resources.
-4. Practise topic-wise questions.
-5. Complete assessments.
-6. Review weak concepts.
-7. Track examination readiness.
+## Local development
 
-## Technology Stack
+### Prerequisites
 
-| Layer | Technology | Status |
-|-------|------------|--------|
-| Frontend | HTML5 | Existing |
-| Styling | CSS3 | Existing |
-| Application Logic | JavaScript | Existing |
-| Authentication | Supabase Auth with Google | Built, Google keys needed |
-| Database | PostgreSQL | Existing |
-| Authorization | Row Level Security | Existing |
-| Hosting | Vercel | Planned |
+- Git
+- Node.js and npm
+- Python 3 (for the optional static development server)
 
-
-## Local Development
-
-Clone the repository and navigate to the project root.
+### Setup
 
 ```bash
 git clone https://github.com/Eiladri/CSBS-5th-sem.git
 cd CSBS-5th-sem
+npm install
 ```
 
-Start a local HTTP server using Python.
-
-```bash
-python -m http.server 5500
-```
-
-Open http://localhost:5500 in your browser.
-
-Alternatively, use the Live Server extension in VS Code.
-
-### Review without signing in
+### Preview without authentication
 
 ```bash
 node tests/preview.cjs
 ```
 
-Open http://localhost:8080 and choose a sample account. It never contacts the real database.
+Open `http://localhost:8080` and select a sample account. The preview uses mock account data rather than the production database.
 
-### Tests
+### Static development server
 
 ```bash
-node tests/account-unit.cjs
-npm install --no-save @electric-sql/pglite playwright && npx playwright install chromium
-node tests/permissions/rls.cjs
-node tests/account-smoke.cjs
-node tools/courses/validate.cjs
-node tests/courses/validate.cjs
-node tests/courses/mp4.cjs
-node tests/courses/video-api.cjs
-node tests/courses/course-browser.cjs
+python -m http.server 5500
 ```
 
-Sign-in and database setup is in [supabase/README.md](supabase/README.md).
+Open `http://localhost:5500`. Live authentication and serverless media endpoints require their corresponding service configuration; a static server alone does not reproduce the production environment.
 
-## Branching Strategy
+For full integration setup, refer to the [Supabase setup guide](supabase/README.md), [notes setup guide](supabase/NOTES_SETUP.md) and [media configuration guide](docs/MEDIA_SETUP.md). Keep service credentials outside version control and use `.env.example` as a configuration reference.
 
-| Branch | Purpose |
-|--------|---------|
-| main | Stable application |
-| develop | Active development |
-| feature/* | New functionality |
-| fix/* | Bug fixes |
-| hotfix/* | Urgent production fixes |
+## Testing
+
+Representative validation and regression commands:
+
+```bash
+node tools/courses/validate.cjs
+node tests/account-unit.cjs
+node tests/courses/validate.cjs
+node tests/courses/curriculum.cjs
+node tests/courses/youtube-provider.cjs
+node tests/courses/creator-console.cjs
+```
+
+For browser and database policy tests, install the additional test dependencies:
+
+```bash
+npm install --no-save playwright @electric-sql/pglite
+npx playwright install chromium
+node tests/account-smoke.cjs
+node tests/courses/course-browser.cjs
+node tests/permissions/rls.cjs
+```
+
+## Documentation
+
+| Guide | Description |
+| :--- | :--- |
+| [Course engine](docs/COURSE_ENGINE.md) | Architecture, learning state and engine behavior |
+| [Course authoring](docs/COURSE_AUTHORING.md) | Creating and integrating guided courses |
+| [Course schema](docs/COURSE_SCHEMA.md) | Course data structure and field definitions |
+| [Curriculum mapping](docs/CURRICULUM_MAPPING.md) | Academic structure and syllabus alignment |
+| [Media setup](docs/MEDIA_SETUP.md) | Video delivery and service configuration |
+| [Database and authentication](supabase/README.md) | Supabase setup and access policies |
+| [Notes setup](supabase/NOTES_SETUP.md) | Document storage and publishing configuration |
 
 ## Maintainer
 
-**Eiladri**
-
-B.Tech — Computer Science and Business Systems  
+**[Eiladri Kumar Das](https://github.com/Eiladri)**  
+B.Tech · Computer Science and Business Systems  
 Techno Main Salt Lake
 
-## License
+## Rights and attribution
 
-Private repository. All rights reserved for original project code.
-
-Third-party educational resources remain the property
-of their respective owners.
+All rights reserved for original project code. Third-party lectures, academic documents and educational resources remain the property of their respective rights holders. Access to the repository does not grant redistribution rights over third-party materials.
 
 ---
 
 <div align="center">
-
-**CSBS - 5th Sem**
-
-Personalized learning. Structured preparation. Measurable progress.
-
+  <img src="assets/brand/brand-compact.svg" alt="CSBS" width="48" />
+  <p><strong>CSBS – 5th Sem</strong><br>Structured learning. Focused preparation. Measurable progress.</p>
 </div>
