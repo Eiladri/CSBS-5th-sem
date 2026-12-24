@@ -106,3 +106,6 @@
 @media(max-width:720px){
  .settings-pair{grid-template-columns:minmax(0,1fr)}
 }
+.studio-action-row{gap:8px;flex-wrap:wrap;justify-content:flex-start}
+.studio-export-fold{margin-top:8px}
+.studio-export-fold summary{cursor:pointer;font-size:12.5px;margin-bottom:6px}

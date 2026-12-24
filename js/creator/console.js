@@ -106,13 +106,17 @@ function renderConsoleStudio(){
      <textarea id="cs-bulk" rows="4" placeholder="00:05:00 - 00:12:30 | Segment title&#10;00:12:30 - 00:24:10 | Next segment title" style="margin-top:8px;"></textarea>
      <button type="button" class="btn" id="cs-apply-bulk" style="margin-top:6px;">Parse &amp; load segments</button>
     </details>
-    <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-start;">
+    <div class="row studio-action-row">
      <button type="button" class="cta" id="cs-validate">Validate</button>
      <button type="button" class="btn" id="cs-preview-btn" disabled>Preview in player</button>
      <button type="button" class="btn" id="cs-export-json" disabled>Export JSON</button>
-     <button type="button" class="btn" id="cs-export-csv" disabled>Export CSV</button>
-     <button type="button" class="btn" id="cs-export-batch" disabled>Export batch JSON</button>
     </div>
+    <details class="studio-export-fold"><summary class="mu">Export options (CSV / Batch)</summary>
+     <div class="row studio-action-row">
+      <button type="button" class="btn" id="cs-export-csv" disabled>Export CSV</button>
+      <button type="button" class="btn" id="cs-export-batch" disabled>Export batch JSON</button>
+     </div>
+    </details>
     <div id="cs-output" aria-live="polite"></div>
     <div id="cs-preview-wrap" style="display:none;">
      <div class="k" style="margin-bottom:6px;">EMBEDDED PREVIEW (DOES NOT SAVE STUDENT PROGRESS)</div>

@@ -55,6 +55,12 @@ assert.strictEqual(toolsBox.innerHTML,'','Students must not see owner connector 
 connCtx.account.isOwner=true;
 connCtx.renderTools();
 assert.ok(toolsBox.innerHTML.includes('connector-dock')&&toolsBox.innerHTML.includes('backup-btn'));
+for(const label of ['Drive','ChatGPT','Claude','Sigma 12','YouTube','GitHub','Vercel']){
+ assert.ok(toolsBox.innerHTML.includes(`>${label}</span>`),`Missing connector ${label}`);
+}
+assert.ok(toolsBox.innerHTML.includes('https://github.com/Eiladri/CSBS-5th-sem'));
+assert.ok(toolsBox.innerHTML.includes('https://vercel.com/design-your-life1/csbs-5th-sem/deployments'));
+assert.ok(ovHtml.indexOf('Subject readiness')<ovHtml.indexOf('console-meta-strip'),'Subject readiness must precede KPI meta strip');
 
 ctx.account.isOwner=false;
 const studentHtml=ctx.renderConsole('overview');
