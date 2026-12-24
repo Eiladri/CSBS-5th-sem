@@ -173,7 +173,7 @@
         }
         {
             const KEY='csbs_sidebar_collapsed',btn=$('#sidebar-toggle'),mob=$('#mobile-nav-toggle'),cls=$('#mobile-nav-close'),backdrop=$('#sidebar-backdrop');
-            const apply=c=>{document.body.classList.toggle('sidebar-collapsed',c);if(btn){btn.setAttribute('aria-expanded',String(!c));btn.title=c?'Expand sidebar':'Collapse sidebar';}};
+            const apply=c=>{if(c)document.body.classList.add('sidebar-collapsed');else document.body.classList.remove('sidebar-collapsed');if(btn){btn.setAttribute('aria-expanded',String(!c));btn.title=c?'Expand sidebar':'Collapse sidebar';}};
             try{apply(localStorage.getItem(KEY)!=='0');}catch{apply(true);}
             if(btn)btn.onclick=()=>{const next=!document.body.classList.contains('sidebar-collapsed');apply(next);try{localStorage.setItem(KEY,next?'1':'0');}catch{}};
             if(mob)mob.onclick=()=>{const isOpen=document.body.classList.toggle('sidebar-mobile-open');mob.setAttribute('aria-expanded',String(isOpen));if(isOpen)cls?.focus({preventScroll:true});};

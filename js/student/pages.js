@@ -8,8 +8,33 @@ function greeting(){
 const planRow=x=>`<button class="plan-row" style="--c:${S[x.c][2]}" data-go="${esc(x.go)}"><span><small>${esc(x.kind)}</small><strong>${esc(x.title)}</strong>${x.note?`<small class="mu">${esc(x.note)}</small>`:''}</span><span aria-hidden="true">→</span></button>`;
 const statTile=(label,value,note,go)=>`<button class="glass stat-tile" data-go="${go}"><span class="k">${label}</span><b>${value}</b><span class="mu">${note}</span></button>`;
 
+const recCard=x=>`<button class="rec-card" style="--c:${S[x.c][2]}" data-go="${esc(x.go)}">
+ <span class="rec-card-head">${tag(x.c)}<span class="rec-reason">${esc(x.kind)}</span></span>
+ <strong class="rec-title">${esc(x.title)}</strong>
+ ${x.note?`<small class="mu rec-note">${esc(x.note)}</small>`:''}
+ <span class="rec-arrow" aria-hidden="true">→</span>
+</button>`;
+
+function studentRecommendations(excludePath){
+ const raw=todaySessions(8)||[];
+ const seen=new Set();
+ if(excludePath)seen.add(excludePath);
+ const out=[];
+ for(const x of raw){
+  if(!x?.go||seen.has(x.go))continue;
+  seen.add(x.go);
+  out.push(x);
+  if(out.length>=3)break;
+ }
+ return out;
+}
+
 function renderStudentHome(){
- const p=account.profile(),plan=todaySessions(),first=plan[0];
+ const p=account.profile();
+ const active=currentStudy();
+ const excludePath=active?.path||(active?null:todaySessions(1)[0]?.go)||null;
+ const recs=studentRecommendations(excludePath);
+ const first=todaySessions(1)[0];
  const theory=THEORY.map(c=>({c,done:completion(c),skill:mastery(c)}));
  const done=theory.reduce((s,x)=>s+x.done.done,0),total=theory.reduce((s,x)=>s+x.done.total,0);
  const pct=total?Math.round(done/total*100):0;
@@ -18,14 +43,18 @@ function renderStudentHome(){
  const next=ranked.map(c=>tested.find(k=>k.subject===c)).filter(Boolean).map(k=>({k,t:k.tests.find(t=>!testPassed(k,t))})).find(x=>x.t);
  const labsCount=typeof LABS!=='undefined'?LABS.length:3;
  const start=`<section class="glass featured-course student-start"><div><div class="k">Start with this</div>
-   <h3>${first?esc(first.title):'You are up to date'}</h3><p class="mu">${first?esc(S[first.c][0])+'. Progress saves automatically so you can stop any time.':'Use the practice bank to stay sharp.'}</p>
+   <h3>${first?esc(first.title):'You are up to date'}</h3><p class="mu">${first?esc(S[first.c][0])+'. Progress saves automatically so you can stop any time.':'Use Practice &amp; tests to stay sharp.'}</p>
    <button class="cta" data-go="${first?esc(first.go):'bank'}">${first?'Start studying →':'Open practice →'}</button></div></section>`;
  const metaItems=[
   `<button class="meta-link" data-go="progress">Coverage: <b>${pct}%</b> (${done}/${total})</button>`,
-  `<button class="meta-link" data-go="subjects">Pace: <b>${nextExam()?pace+' / day':'Done'}</b></button>`,
+  `<button class="meta-link" data-go="subjects">Required daily pace: <b>${nextExam()?pace+' / day':'Done'}</b></button>`,
   `<button class="meta-link" data-go="revision">Revision due: <b>${due}</b></button>`
  ];
- if(tested.length)metaItems.push(`<button class="meta-link" data-go="${next?coursePath(next.k.subject,next.t.id):'bank'}">Next test: <b>${next?esc(next.k.subject+' '+next.t.unit):'All passed'}</b></button>`);
+ if(tested.length)metaItems.push(`<button class="meta-link" data-go="${next?coursePath(next.k.subject,next.t.id):'bank'}">Next assessment: <b>${next?esc(next.k.subject+' '+next.t.unit):'All passed'}</b></button>`);
+ const recsBlock=recs.length?`<section class="rec-section" aria-label="Recommended next">
+  <div class="rec-section-head"><h3>Recommended next</h3><span class="mu">Based on study priority</span></div>
+  <div class="rec-grid">${recs.map(recCard).join('')}</div>
+ </section>`:'';
  return `<div class="home-shell">
   <div class="home-top-line">
    <div class="home-greeting">
@@ -34,10 +63,8 @@ function renderStudentHome(){
    </div>
    <div class="home-exam-slot">${examChip()}</div>
   </div>
-  <div class="student-focus">
-   <div class="home-primary">${currentStudy()?continueCard():start}</div>
-   <section class="glass plan-card"><h3>Today’s sessions</h3>${plan.map(planRow).join('')||'<p class="mu">Nothing is due today.</p>'}</section>
-  </div>
+  <div class="home-primary">${active?continueCard():start}</div>
+  ${recsBlock}
   <div class="home-meta-strip" aria-label="Study summary">${metaItems.join('<span class="meta-sep" aria-hidden="true">·</span>')}</div>
   <section class="glass home-subjects-list">
    <div class="home-list-head"><h2>My subjects</h2><button class="text-link" data-go="subjects">All subjects →</button></div>

@@ -56,4 +56,20 @@ assert.ok(!connSrc.includes('fallback:'), 'Dead identical-path connector fallbac
 const consoleSrc = read('js/creator/console.js');
 assert.ok(consoleSrc.includes('console/studio/${c}'), 'Readiness Edit buttons must deep-link to subject in Studio');
 
-console.log('PASS: Frontend UX consolidation checks (FE-01..FE-26 regression guard)');
+// 9. PR #24 invariants: default collapsed sidebar, no Study Library in primary nav, Practice & Tests hub, capability-based pyqExam, Recommended next, curriculum sidebar, balanced Progress panels
+assert.ok(appSrc.includes("localStorage.getItem(KEY)!=='0'"), 'Desktop sidebar must default to collapsed');
+assert.ok(!appSrc.match(/OWNER_PAGES\s*=.*'library'/), 'Standalone Study library must be removed from OWNER_PAGES');
+assert.ok(!appSrc.match(/STUDENT_PAGES\s*=.*'library'/), 'Standalone Study library must be removed from STUDENT_PAGES');
+assert.ok(appSrc.includes("OWNER_LINKED = ['library']") && appSrc.includes("'library']"), 'Library route compatibility must be preserved');
+assert.ok(appSrc.includes('practiceHub()'), '#bank must route to consolidated practiceHub()');
+const pyqSrc = read('js/pyq.js');
+assert.ok(pyqSrc.includes('hasAssess||hasIntegrated'), 'pyqExam must use capability-based eligibility (no misleading BS PYQ CTA)');
+assert.ok(!pyqSrc.includes('General Practice'), 'Standalone General Practice button must be removed from practiceTabs');
+const pagesSrc = read('js/student/pages.js');
+assert.ok(pagesSrc.includes('Recommended next') && pagesSrc.includes('studentRecommendations'), 'Student Overview must render Recommended next');
+assert.ok(pagesSrc.includes('if(out.length>=3)break'), 'Recommended next must cap at 3');
+assert.ok(!read('js/overview.js').includes('Recommended next'), 'Creator Overview must NOT introduce Recommended next');
+assert.ok(renderSrc.includes('renderLessonCurriculum') && renderSrc.includes('lesson-ws-grid'), 'Lesson workspace must include persistent curriculum sidebar');
+assert.ok(read('css/student.css').includes('align-items:stretch'), 'Progress foot Study Days & Results panels must share equal height');
+
+console.log('PASS: Frontend UX consolidation & PR #24 checks (FE-01..FE-26 + PR #24 invariants)');
