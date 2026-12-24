@@ -129,3 +129,24 @@
  .course-panel .course-time{font-size:11px}
 }
 .course-draft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:18px}
+.lesson-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.lesson-tabs button{padding:7px 14px;border-radius:999px;font-size:.88rem;background:rgba(255,255,255,.03);border:1px solid var(--line);color:inherit;cursor:pointer}
+.lesson-tabs button[aria-selected="true"]{background:var(--ac,#f2a679);color:#12161c;border-color:transparent;font-weight:600}
+.lesson-tab-panel[hidden]{display:none}
+.mcq-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.02)}
+.mcq-opt{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-radius:8px;border:1px solid transparent;cursor:pointer;margin:4px 0}
+.mcq-opt:hover{background:rgba(255,255,255,.04)}
+.mcq-opt input{margin-top:3px}
+.mcq-opt.is-correct{border-color:#34d399;background:rgba(52,211,153,.1)}
+.mcq-opt.is-wrong{border-color:#e5534b;background:rgba(229,83,75,.1)}
+.badge-review{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;border:1px solid rgba(255,174,136,.4);color:#FFAE88;margin-left:6px}
+.quiz-shell{display:grid;gap:14px}
+.quiz-nav{display:flex;gap:6px;flex-wrap:wrap}
+.quiz-nav button{min-width:34px;height:34px;padding:0 8px;border-radius:8px;font-size:.85rem}
+.quiz-nav button[data-answered="true"]{border-color:#34d399;background:rgba(52,211,153,.12)}
+.quiz-nav button[aria-current="true"]{background:var(--ac,#f2a679);color:#12161c;border-color:transparent;font-weight:700}
+.quiz-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0}
+.quiz-stat{padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-align:center}
+.quiz-stat b{display:block;font-size:1.3rem}
+.pyq-compact{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:rgba(255,255,255,.02)}
+.pyq-compact p{margin:4px 0 0}

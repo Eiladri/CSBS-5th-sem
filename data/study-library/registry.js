@@ -17,7 +17,7 @@ window.MISSION9_STUDY_LIBRARY = {
             28
           ],
           "path": "assets/study-materials/cn/integrated-textbook.pdf",
-          "edition": "22 December 2026 · primary corrected edition",
+          "edition": "22 December 2026 \u00b7 primary corrected edition",
           "source": "Based on official syllabus, 5 Minutes Engineering notes and transcript, resource audit",
           "questionStatus": "Verified related MAKAUT papers and original practice; no exact CSBS PYQ authenticated",
           "topics": [
@@ -115,7 +115,7 @@ window.MISSION9_STUDY_LIBRARY = {
               "title": "Hamming distance",
               "page": 7,
               "bookPage": 7,
-              "keywords": "Add minimum distance, detection up to d_min−1 and correction floor((d_min−1)/2); Hamming code"
+              "keywords": "Add minimum distance, detection up to d_min\u22121 and correction floor((d_min\u22121)/2); Hamming code"
             },
             {
               "title": "CRC",
@@ -133,13 +133,13 @@ window.MISSION9_STUDY_LIBRARY = {
               "title": "Sliding window and Go-Back-N ARQ",
               "page": 8,
               "bookPage": 8,
-              "keywords": "N≤2^m−1; cumulative ACK, window and throughput"
+              "keywords": "N\u22642^m\u22121; cumulative ACK, window and throughput"
             },
             {
               "title": "Selective Repeat ARQ",
               "page": 8,
               "bookPage": 8,
-              "keywords": "N≤2^(m−1), buffering, selective ACK/retransmission"
+              "keywords": "N\u22642^(m\u22121), buffering, selective ACK/retransmission"
             },
             {
               "title": "Piggybacking",
@@ -334,7 +334,7 @@ window.MISSION9_STUDY_LIBRARY = {
             5
           ],
           "path": "assets/study-materials/cn/integrated-chapter-01.pdf",
-          "edition": "22 December 2026 · integrated textbook extract",
+          "edition": "22 December 2026 \u00b7 integrated textbook extract",
           "topics": [
             {
               "title": "Data communications components",
@@ -421,7 +421,7 @@ window.MISSION9_STUDY_LIBRARY = {
             10
           ],
           "path": "assets/study-materials/cn/integrated-chapter-02.pdf",
-          "edition": "22 December 2026 · integrated textbook extract",
+          "edition": "22 December 2026 \u00b7 integrated textbook extract",
           "topics": [
             {
               "title": "Data link and MAC fundamentals",
@@ -445,7 +445,7 @@ window.MISSION9_STUDY_LIBRARY = {
               "title": "Hamming distance",
               "page": 2,
               "bookPage": 7,
-              "keywords": "Add minimum distance, detection up to d_min−1 and correction floor((d_min−1)/2); Hamming code"
+              "keywords": "Add minimum distance, detection up to d_min\u22121 and correction floor((d_min\u22121)/2); Hamming code"
             },
             {
               "title": "CRC",
@@ -463,13 +463,13 @@ window.MISSION9_STUDY_LIBRARY = {
               "title": "Sliding window and Go-Back-N ARQ",
               "page": 3,
               "bookPage": 8,
-              "keywords": "N≤2^m−1; cumulative ACK, window and throughput"
+              "keywords": "N\u22642^m\u22121; cumulative ACK, window and throughput"
             },
             {
               "title": "Selective Repeat ARQ",
               "page": 3,
               "bookPage": 8,
-              "keywords": "N≤2^(m−1), buffering, selective ACK/retransmission"
+              "keywords": "N\u22642^(m\u22121), buffering, selective ACK/retransmission"
             },
             {
               "title": "Piggybacking",
@@ -508,7 +508,7 @@ window.MISSION9_STUDY_LIBRARY = {
             16
           ],
           "path": "assets/study-materials/cn/integrated-chapter-03.pdf",
-          "edition": "22 December 2026 · integrated textbook extract",
+          "edition": "22 December 2026 \u00b7 integrated textbook extract",
           "topics": [
             {
               "title": "Switching",
@@ -577,7 +577,7 @@ window.MISSION9_STUDY_LIBRARY = {
             20
           ],
           "path": "assets/study-materials/cn/integrated-chapter-04.pdf",
-          "edition": "22 December 2026 · integrated textbook extract",
+          "edition": "22 December 2026 \u00b7 integrated textbook extract",
           "topics": [
             {
               "title": "Process-to-process communication",
@@ -634,7 +634,7 @@ window.MISSION9_STUDY_LIBRARY = {
             24
           ],
           "path": "assets/study-materials/cn/integrated-chapter-05.pdf",
-          "edition": "22 December 2026 · integrated textbook extract",
+          "edition": "22 December 2026 \u00b7 integrated textbook extract",
           "topics": [
             {
               "title": "DNS / domain name space",
@@ -701,7 +701,7 @@ window.MISSION9_STUDY_LIBRARY = {
         {
           "id": "cn-5me-notes",
           "type": "supplement",
-          "title": "5 Minutes Engineering · original handwritten notes",
+          "title": "5 Minutes Engineering \u00b7 original handwritten notes",
           "chapter": null,
           "pages": 84,
           "bookPages": [
@@ -770,7 +770,7 @@ window.MISSION9_STUDY_LIBRARY = {
             {
               "title": "Hamming distance",
               "page": 32,
-              "keywords": "Add minimum distance, detection up to d_min−1 and correction floor((d_min−1)/2); Hamming code"
+              "keywords": "Add minimum distance, detection up to d_min\u22121 and correction floor((d_min\u22121)/2); Hamming code"
             },
             {
               "title": "CRC",
@@ -785,12 +785,12 @@ window.MISSION9_STUDY_LIBRARY = {
             {
               "title": "Sliding window and Go-Back-N ARQ",
               "page": 28,
-              "keywords": "N≤2^m−1; cumulative ACK, window and throughput"
+              "keywords": "N\u22642^m\u22121; cumulative ACK, window and throughput"
             },
             {
               "title": "Selective Repeat ARQ",
               "page": 30,
-              "keywords": "N≤2^(m−1), buffering, selective ACK/retransmission"
+              "keywords": "N\u22642^(m\u22121), buffering, selective ACK/retransmission"
             },
             {
               "title": "Piggybacking",
@@ -907,7 +907,7 @@ window.MISSION9_STUDY_LIBRARY = {
         {
           "id": "cn-official-syllabus",
           "type": "supplement",
-          "title": "Official MAKAUT syllabus – CN extract",
+          "title": "Official MAKAUT syllabus \u2013 CN extract",
           "chapter": null,
           "pages": 3,
           "bookPages": [
@@ -915,13 +915,13 @@ window.MISSION9_STUDY_LIBRARY = {
             3
           ],
           "path": "assets/study-materials/cn/official-syllabus.pdf",
-          "edition": "Applicable from 2020–21",
-          "source": "Saved official Semester V syllabus.pdf, original pp.1–3",
+          "edition": "Applicable from 2020\u201321",
+          "source": "Saved official Semester V syllabus.pdf, original pp.1\u20133",
           "topics": [
             {
               "title": "PCC-CSBS501 official syllabus",
               "page": 2,
-              "keywords": "units 1–5, 70 marks, 4 credits"
+              "keywords": "units 1\u20135, 70 marks, 4 credits"
             }
           ]
         }
@@ -954,7 +954,58 @@ window.MISSION9_STUDY_LIBRARY = {
     {
       "id": "DB",
       "name": "Database Management Systems",
-      "materials": [],
+      "materials": [
+        {
+          "id": "db-syllabus",
+          "type": "syllabus",
+          "title": "MAKAUT PCC-CSBS502 Official Syllabus (pp. 6\u20137)",
+          "chapter": null,
+          "pages": 2,
+          "url": "https://makautexam.net/aicte_details/Syllabus/CSBS/sem520.pdf#page=6",
+          "edition": "Academic Session 2020\u201321 onward",
+          "source": "MAKAUT official curriculum PDF"
+        },
+        {
+          "id": "db-primary-lecture",
+          "type": "lecture",
+          "title": "Riti Kumari \u2014 Complete DBMS in one shot (Primary Lecture)",
+          "chapter": null,
+          "pages": 0,
+          "url": "https://youtu.be/scxc0FXp2rg",
+          "edition": "YouTube \u00b7 20h 10m",
+          "source": "Riti Kumari (embeddable YouTube resource)"
+        },
+        {
+          "id": "db-pyq-compilation",
+          "type": "pyq",
+          "title": "MAKAUT 15-Year DBMS PYQ Compilation",
+          "chapter": null,
+          "pages": 148,
+          "url": "https://drive.google.com/file/d/1UuxZfpGKGawOPb4sk1JGu33ARQLccse4/view?usp=sharing",
+          "edition": "Related MAKAUT papers (PCC-CS601, IT-601, EE-604B, EC-705C, IT-604)",
+          "source": "Authorized Google Drive link",
+          "questionStatus": "Related MAKAUT PYQs only; no exact PCC-CSBS502 paper in compilation"
+        },
+        {
+          "id": "db-mcq-sets",
+          "type": "practice",
+          "title": "Institutional DBMS MCQ Sets (82 unique objective questions)",
+          "chapter": null,
+          "pages": 27,
+          "edition": "MCQ SET 1 & 2 (deduplicated from Module 1\u20134 & 3\u20135 copies)",
+          "source": "Supplied institutional PDFs (referenced in-app, not publicly redistributed)",
+          "questionStatus": "72 independently validated keys \u00b7 10 flagged/missing keys excluded from scoring"
+        },
+        {
+          "id": "db-adv-notes",
+          "type": "supplement",
+          "title": "Different Types of DB & Data Warehousing, Data Mining",
+          "chapter": 6,
+          "pages": 27,
+          "edition": "Supplementary descriptive material",
+          "source": "Supplied institutional PDF (referenced, not publicly redistributed)"
+        }
+      ],
       "collectionStatus": "not-added",
       "taskLinks": {},
       "chapterLinks": {}

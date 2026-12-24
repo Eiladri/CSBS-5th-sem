@@ -2,18 +2,26 @@
   "schema": 1,
   "id": "db",
   "subject": "DB",
-  "version": "1.1.0",
+  "version": "1.3.0",
   "title": "Database Management Systems",
   "code": "PCC-CSBS502",
-  "source": "KnowledgeGATE & curated academic lectures · guided course",
+  "source": "Riti Kumari & verified academic lectures \u00b7 guided course",
   "educators": [
+    {
+      "id": "rk",
+      "name": "Riti Kumari"
+    },
     {
       "id": "kg",
       "name": "KnowledgeGATE by Sanchit Sir"
     },
     {
       "id": "ns",
-      "name": "NS Lectures / Nishanth"
+      "name": "NS lectures"
+    },
+    {
+      "id": "nishanth",
+      "name": "Nishanth"
     },
     {
       "id": "gs",
@@ -25,7 +33,7 @@
     },
     {
       "id": "jens",
-      "name": "Prof. Dr. Jens Dittrich"
+      "name": "Prof. Dr. Jens Dittrich, Big Data Analytics"
     },
     {
       "id": "lc",
@@ -37,66 +45,91 @@
     },
     {
       "id": "telusko",
-      "name": "Telusko (Navin Reddy)"
+      "name": "Telusko"
     },
     {
-      "id": "oodb",
-      "name": "DBMS Lecture Series"
+      "id": "sds",
+      "name": "Simple Digital School"
     },
     {
-      "id": "ddb",
-      "name": "Distributed Systems Lectures"
+      "id": "dsw",
+      "name": "Data Science World"
+    },
+    {
+      "id": "cl",
+      "name": "CodeLucky"
     }
   ],
   "sources": [
+    {
+      "id": "rk1",
+      "kind": "youtube",
+      "ref": "scxc0FXp2rg",
+      "educator": "rk",
+      "title": "Complete DBMS in one shot | Course for Beginners"
+    },
+    {
+      "id": "rk2",
+      "kind": "youtube",
+      "ref": "EAlgSLk5yx4",
+      "educator": "rk",
+      "title": "Day 1: Introduction to DBMS | Learn DBMS in 8 Days"
+    },
     {
       "id": "kg1",
       "kind": "youtube",
       "ref": "YRnjGeQbsHQ",
       "educator": "kg",
-      "title": "Complete DBMS in One Shot (Semester)"
+      "title": "Complete DBMS Data Base Management System in one shot | Semester Exam"
     },
     {
       "id": "kg2",
       "kind": "youtube",
       "ref": "FchQ6wZVqsA",
       "educator": "kg",
-      "title": "Complete DBMS in One Shot (GATE)"
+      "title": "Data Base Management System | DBMS in one shot | Complete GATE Course"
     },
     {
       "id": "ns1",
       "kind": "youtube",
       "ref": "49Urokq3k7A",
       "educator": "ns",
-      "title": "DBMS Complete Unit 1"
+      "title": "DBMS complete unit 1 for btech students"
     },
     {
       "id": "ns2",
       "kind": "youtube",
       "ref": "HUi06Zx9E2Q",
-      "educator": "ns",
-      "title": "DBMS Full Course: Query Processing & Recovery"
+      "educator": "nishanth",
+      "title": "DBMS Full Course: SQL, ER, Normalization, B+ Trees, Transactions"
     },
     {
       "id": "gs-ic",
       "kind": "youtube",
       "ref": "YTJdBA9wZro",
       "educator": "gs",
-      "title": "Integrity Constraints in Database"
+      "title": "Lec-8: Integrity Constraints in Database with Examples"
     },
     {
       "id": "telusko-rdbms",
       "kind": "youtube",
       "ref": "HmwBPO8pxZs",
       "educator": "telusko",
-      "title": "RDBMS Types: MySQL, Oracle, DB2, SQL Server"
+      "title": "RDBMS Types | Different Tools"
     },
     {
       "id": "iitm-hash",
       "kind": "youtube",
       "ref": "yXK6yYwNJFw",
       "educator": "iitm",
-      "title": "Static & Dynamic Hashing"
+      "title": "L49: Indexing & hashing/4 | static hashing, dynamic hashing"
+    },
+    {
+      "id": "gs-hash",
+      "kind": "youtube",
+      "ref": "W5q0xgxmRd8",
+      "educator": "gs",
+      "title": "L-6.1: What is hashing with example"
     },
     {
       "id": "jens-mvcc",
@@ -117,110 +150,2837 @@
       "kind": "youtube",
       "ref": "mkH03RBoHqs",
       "educator": "ltb",
-      "title": "Database Security: DAC, MAC, RBAC & SQL Injection"
+      "title": "Database Security ONE SHOT | Authorization, DAC, MAC & RBAC, SQL Injection"
     },
     {
       "id": "oodb-vid",
       "kind": "youtube",
       "ref": "M9AvE9MEilc",
-      "educator": "oodb",
-      "title": "Object-Oriented & Object-Relational DBMS"
+      "educator": "sds",
+      "title": "Object Relational Database Model"
     },
     {
       "id": "webdb-vid",
       "kind": "youtube",
       "ref": "CGDll6DHha0",
-      "educator": "oodb",
-      "title": "Web & Deductive Databases"
+      "educator": "dsw",
+      "title": "D46 Web Database and Distributed database"
     },
     {
       "id": "ddb-vid",
       "kind": "youtube",
       "ref": "iyc_o509bXU",
-      "educator": "ddb",
-      "title": "Distributed Databases: Architecture, Fragmentation & Replication"
+      "educator": "cl",
+      "title": "Distributed Databases Explained: Architecture, Characteristics & Concepts"
     },
     {
       "id": "gs-dw",
       "kind": "youtube",
       "ref": "NphMcnU8ymU",
       "educator": "gs",
-      "title": "Data Warehousing, ETL, OLAP & Data Mining"
+      "title": "Lec - 2: Introduction to Data Warehouse with Examples"
     }
   ],
   "media": {
+    "rk1": {
+      "title": "Complete DBMS in one shot | Course for Beginners",
+      "source": "rk1",
+      "provider": "youtube",
+      "duration": 72634
+    },
+    "rk2": {
+      "title": "Day 1: Introduction to DBMS | Learn DBMS in 8 Days",
+      "source": "rk2",
+      "provider": "youtube",
+      "duration": 4846
+    },
     "kg1": {
-      "title": "Complete DBMS in One Shot (Semester)",
+      "title": "Complete DBMS Data Base Management System in one shot | Semester Exam",
       "source": "kg1",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 20010
     },
     "kg2": {
-      "title": "Complete DBMS in One Shot (GATE)",
+      "title": "Data Base Management System | DBMS in one shot | Complete GATE Course",
       "source": "kg2",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 41863
     },
     "ns1": {
-      "title": "DBMS Complete Unit 1",
+      "title": "DBMS complete unit 1 for btech students",
       "source": "ns1",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 9545
     },
     "ns2": {
-      "title": "DBMS Full Course: Query Processing & Recovery",
+      "title": "DBMS Full Course: SQL, ER, Normalization, B+ Trees, Transactions",
       "source": "ns2",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 15449
     },
     "gs-ic": {
-      "title": "Integrity Constraints in Database",
+      "title": "Lec-8: Integrity Constraints in Database with Examples",
       "source": "gs-ic",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 433
     },
     "telusko-rdbms": {
-      "title": "RDBMS Types: MySQL, Oracle, DB2, SQL Server",
+      "title": "RDBMS Types | Different Tools",
       "source": "telusko-rdbms",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 394
     },
     "iitm-hash": {
-      "title": "Static & Dynamic Hashing",
+      "title": "L49: Indexing & hashing/4 | static hashing, dynamic hashing",
       "source": "iitm-hash",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 2248
+    },
+    "gs-hash": {
+      "title": "L-6.1: What is hashing with example",
+      "source": "gs-hash",
+      "provider": "youtube",
+      "duration": 353
     },
     "jens-mvcc": {
       "title": "Multi-Version Concurrency Control (MVCC)",
       "source": "jens-mvcc",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 2306
     },
     "lc-auth": {
       "title": "DBMS Data Security (Authentication & Authorization)",
       "source": "lc-auth",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 533
     },
     "ltb-sec": {
-      "title": "Database Security: DAC, MAC, RBAC & SQL Injection",
+      "title": "Database Security ONE SHOT | Authorization, DAC, MAC & RBAC, SQL Injection",
       "source": "ltb-sec",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 4124
     },
     "oodb-vid": {
-      "title": "Object-Oriented & Object-Relational DBMS",
+      "title": "Object Relational Database Model",
       "source": "oodb-vid",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 564
     },
     "webdb-vid": {
-      "title": "Web & Deductive Databases",
+      "title": "D46 Web Database and Distributed database",
       "source": "webdb-vid",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 792
     },
     "ddb-vid": {
-      "title": "Distributed Databases: Architecture, Fragmentation & Replication",
+      "title": "Distributed Databases Explained: Architecture, Characteristics & Concepts",
       "source": "ddb-vid",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 428
     },
     "gs-dw": {
-      "title": "Data Warehousing, ETL, OLAP & Data Mining",
+      "title": "Lec - 2: Introduction to Data Warehouse with Examples",
       "source": "gs-dw",
-      "provider": "youtube"
+      "provider": "youtube",
+      "duration": 342
     }
   },
-  "video": "kg1",
+  "video": "rk1",
+  "resources": {
+    "syllabus": {
+      "title": "Official MAKAUT PCC-CSBS502 Syllabus",
+      "label": "Official syllabus (pp. 6\u20137)",
+      "url": "https://makautexam.net/aicte_details/Syllabus/CSBS/sem520.pdf"
+    },
+    "riti-oneshot": {
+      "title": "Riti Kumari \u2014 Complete DBMS in one shot",
+      "label": "Primary lecture (YouTube)",
+      "url": "https://youtu.be/scxc0FXp2rg"
+    },
+    "pyq-compilation": {
+      "title": "MAKAUT 15-Year DBMS PYQ Compilation (Google Drive)",
+      "label": "MAKAUT PYQ compilation",
+      "url": "https://drive.google.com/file/d/1UuxZfpGKGawOPb4sk1JGu33ARQLccse4/view?usp=sharing"
+    }
+  },
+  "library": {
+    "note": "Authorized external links to official syllabus, primary YouTube lecture, and MAKAUT PYQ compilation. Third-party institutional PDFs are referenced without public redistribution.",
+    "links": [
+      {
+        "to": "syllabus"
+      },
+      {
+        "to": "riti-oneshot"
+      },
+      {
+        "to": "pyq-compilation"
+      }
+    ]
+  },
+  "syllabus": {
+    "aligned": true,
+    "source": "MAKAUT PCC-CSBS 502 (sem520.pdf, pp. 6\u20137)",
+    "url": "https://makautexam.net/aicte_details/Syllabus/CSBS/sem520.pdf",
+    "note": "Mapped against official PCC-CSBS502 syllabus. Partial-coverage items explicitly flagged where supplementary transcripts or lectures are pending.",
+    "items": [
+      {
+        "unit": 1,
+        "title": "Data abstraction and data independence",
+        "lessons": [
+          "db-l01"
+        ]
+      },
+      {
+        "unit": 1,
+        "title": "DDL and DML",
+        "lessons": [
+          "db-l01",
+          "db-l07"
+        ]
+      },
+      {
+        "unit": 1,
+        "title": "Entity-relationship model",
+        "lessons": [
+          "db-l02"
+        ]
+      },
+      {
+        "unit": 1,
+        "title": "Network, relational and object-oriented data models",
+        "lessons": [
+          "db-l03"
+        ]
+      },
+      {
+        "unit": 1,
+        "title": "Integrity constraints and data manipulation operations",
+        "lessons": [
+          "db-l04"
+        ]
+      },
+      {
+        "unit": 2,
+        "title": "Relational algebra",
+        "lessons": [
+          "db-l05"
+        ]
+      },
+      {
+        "unit": 2,
+        "title": "Tuple and domain relational calculus",
+        "lessons": [
+          "db-l06"
+        ]
+      },
+      {
+        "unit": 2,
+        "title": "SQL3, DDL and DML constructs",
+        "lessons": [
+          "db-l07"
+        ]
+      },
+      {
+        "unit": 2,
+        "title": "Open source and commercial DBMS: MySQL, Oracle, DB2, SQL Server",
+        "lessons": [
+          "db-l08"
+        ]
+      },
+      {
+        "unit": 2,
+        "title": "Domain and data dependency, Armstrong's axioms",
+        "lessons": [
+          "db-l09"
+        ]
+      },
+      {
+        "unit": 2,
+        "title": "Normal forms (1NF, 2NF, 3NF, BCNF, 4NF)",
+        "lessons": [
+          "db-l10"
+        ]
+      },
+      {
+        "unit": 2,
+        "title": "Dependency preservation and lossless design",
+        "lessons": [
+          "db-l11"
+        ]
+      },
+      {
+        "unit": 2,
+        "title": "Evaluation of relational algebra expressions and query equivalence",
+        "lessons": [
+          "db-l12"
+        ]
+      },
+      {
+        "unit": 2,
+        "title": "Join strategies and query optimization algorithms",
+        "lessons": [
+          "db-l13"
+        ]
+      },
+      {
+        "unit": 3,
+        "title": "Indices (primary, clustered, secondary, multilevel)",
+        "lessons": [
+          "db-l14"
+        ]
+      },
+      {
+        "unit": 3,
+        "title": "B-trees and B+ trees",
+        "lessons": [
+          "db-l15"
+        ]
+      },
+      {
+        "unit": 3,
+        "title": "Hashing (static and dynamic)",
+        "lessons": [
+          "db-l16"
+        ]
+      },
+      {
+        "unit": 4,
+        "title": "ACID property and concurrency control",
+        "lessons": [
+          "db-l17"
+        ]
+      },
+      {
+        "unit": 4,
+        "title": "Serializability of scheduling",
+        "lessons": [
+          "db-l18"
+        ]
+      },
+      {
+        "unit": 4,
+        "title": "Locking and timestamp based schedulers",
+        "lessons": [
+          "db-l19"
+        ]
+      },
+      {
+        "unit": 4,
+        "title": "Multiversion and optimistic concurrency control",
+        "lessons": [
+          "db-l20"
+        ]
+      },
+      {
+        "unit": 4,
+        "title": "Database recovery",
+        "lessons": [
+          "db-l21"
+        ]
+      },
+      {
+        "unit": 5,
+        "title": "Authentication, authorization and access control",
+        "lessons": [
+          "db-l22"
+        ]
+      },
+      {
+        "unit": 5,
+        "title": "DAC, MAC and RBAC models",
+        "lessons": [
+          "db-l23"
+        ]
+      },
+      {
+        "unit": 5,
+        "title": "Intrusion detection and SQL injection",
+        "lessons": [
+          "db-l24"
+        ]
+      },
+      {
+        "unit": 6,
+        "title": "Object-oriented and object-relational databases",
+        "lessons": [
+          "db-l25"
+        ]
+      },
+      {
+        "unit": 6,
+        "title": "Logical databases and web databases",
+        "lessons": [
+          "db-l26"
+        ]
+      },
+      {
+        "unit": 6,
+        "title": "Distributed databases",
+        "lessons": [
+          "db-l27"
+        ]
+      },
+      {
+        "unit": 6,
+        "title": "Data warehousing and data mining",
+        "lessons": [
+          "db-l28"
+        ]
+      }
+    ]
+  },
+  "bankNote": "82 unique institutional MCQs (44+ duplicates removed from 166 raw rows). 72 independently validated keys; 10 flagged/missing keys excluded from automated scoring. No descriptive model answers generated.",
+  "mocksNote": "Three provisional 70-mark question-only mock papers (Group A: 10\u00d71 objective MCQs; Groups B & C: ungraded related MAKAUT PYQs, no generated model answers).",
+  "questions": [
+    {
+      "id": "db-mcq-001",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l17",
+      "q": "Isolation means ______________",
+      "options": [
+        "Transaction must not interfere with each other",
+        "Transaction must interfere with each other",
+        "Transaction must be in a consistent state",
+        "Transaction must be executed immediately"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1"
+      ],
+      "pdfModule": 5,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.1 (#1)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-002",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "Which of the following given statements possibly contains the error?",
+      "options": [
+        "select * from EMP where empid = 1003;",
+        "select empid from EMP where empid = 1003;",
+        "select empid from EMP;",
+        "select empid where empid = 1009 and Lastname = \u2018Geller\u2019;"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.1 (#2)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-003",
+      "kind": "institutional-mcq",
+      "unit": 6,
+      "lessonId": "db-l25",
+      "q": "Object-oriented database is an alternative implementation of _______________ model.",
+      "options": [
+        "Logical",
+        "Cross",
+        "Relational",
+        "linera"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.1 (#3)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-004",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "Which query is used for sorting data that retrieves all the fields from the EMPINFO table and lists them in an ascending order?",
+      "options": [
+        "SELECT * FROM EMPINFO ORDER BY age;",
+        "SELECT * FROM EMPINFO ORDER age;",
+        "SELECT * FROM EMPINFO ORDER BY COLUMN age;",
+        "SELECT * FROM EMPINFO SORT BY age;"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.1 (#4)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-005",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l01",
+      "q": "Which of the following is not the responsibility of DBA?",
+      "options": [
+        "Network maintenance",
+        "Routine maintenance",
+        "Schema definition",
+        "Authorization for data access"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.1 (#5)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-006",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l04",
+      "q": "A relation can have only one _______________ key.",
+      "options": [
+        "Candidate",
+        "Primary",
+        "Unique",
+        "Foreign"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.1 (#7)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-007",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l02",
+      "q": "Which of the following shapes represent an entity in an entity set?",
+      "options": [
+        "Circle",
+        "Rectangle",
+        "Ellipse",
+        "diamond"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": null,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.2 (#None)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-008",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l01",
+      "q": "The overall structure of a database is called _____________",
+      "options": [
+        "Schema",
+        "Instance",
+        "Data Dictionary",
+        "Data Abstraction"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.2 (#8)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-009",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "Which of the following is the full form of DDL?",
+      "options": [
+        "Data Definition Language",
+        "Data Derivation Language",
+        "Detailed Data Language",
+        "Dynamic Data Language"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL1"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.2 (#9)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-010",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l04",
+      "q": "Which of the following is used to represent the relationship between tables?",
+      "options": [
+        "Primary key",
+        "Foreign key",
+        "Super key",
+        "Candidate key"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.2 (#10)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-011",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l01",
+      "q": "Which one of the following refers to the data about data?",
+      "options": [
+        "Directory",
+        "Sub-data",
+        "Meta-data",
+        "Data - warehouse"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.2 (#11)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-012",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l10",
+      "q": "A relation is in 1NF if all of its attributes are ___________.",
+      "options": [
+        "Multi-valued",
+        "Atomic",
+        "Non-atomic",
+        "Null"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO3"
+      ],
+      "btl": [
+        "BTL1"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.2 (#12)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-013",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l09",
+      "q": "The functional dependencies A->B and DB->C implies ____",
+      "options": [
+        "DB->A",
+        "A->C",
+        "DA->C",
+        "B->A"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1",
+        "CO3"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.2 (#14)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-014",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l04",
+      "q": "Which of the following refers to the number of tuples in a relation?",
+      "options": [
+        "Entity",
+        "Column",
+        "Cardinality",
+        "NOTA"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": null,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.3 (#None)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-015",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l03",
+      "q": "Tree structures are used to store data in:",
+      "options": [
+        "Network model",
+        "Hierarchical model",
+        "Relational model",
+        "Object-oriented model"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.3 (#15)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-016",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l05",
+      "q": "Spurious tuples are generated in ___________",
+      "options": [
+        "Equi-join",
+        "Theta-join",
+        "Cartesian product",
+        "Natural join"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": false,
+      "verificationStatus": "suspect-key",
+      "verificationNote": "Source marks Cartesian product; standard DBMS lossy natural join produces spurious tuples (cross product generates all pairs).",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.3 (#16)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-017",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l10",
+      "q": "A normal form in which every non-prime attribute is fully-functionally dependent on the prime attribute is known as ___________________",
+      "options": [
+        "1NF",
+        "2NF",
+        "3NF",
+        "BCNF"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO3"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.3 (#17)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-018",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l05",
+      "q": "Relational Algebra is a:",
+      "options": [
+        "Query language",
+        "Procedural language",
+        "Non-procedural language",
+        "NOTA"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.3 (#18)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-019",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l06",
+      "q": "Relational Calculus is a:",
+      "options": [
+        "Query language",
+        "Procedural language",
+        "Non-procedural language",
+        "NOTA"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.3 (#19)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-020",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l05",
+      "q": "Which of the following operations is used if we are interested in only certain columns of a table?",
+      "options": [
+        "Select",
+        "Project",
+        "Union",
+        "Intersection"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.3 (#20)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-021",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l10",
+      "q": "The normal form which satisfies multivalued dependencies and which is in BCNF is ________________",
+      "options": [
+        "3NF",
+        "4NF",
+        "2NF",
+        "BCNF"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO3"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.4 (#21)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-022",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l04",
+      "q": "In which of the following formats is data stored in a database?",
+      "options": [
+        "Tabular",
+        "Diagonal",
+        "Columnar",
+        "NOTA"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.4 (#22)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-023",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l21",
+      "q": "Which of the following is the way to undo the effects of an aborted transaction?",
+      "options": [
+        "Compensation transaction",
+        "Roll back",
+        "Recovery",
+        "Error control"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.4 (#23)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)",
+        "MCQ SET 1 (DBMS).pdf p.5 (#34)"
+      ]
+    },
+    {
+      "id": "db-mcq-024",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l17",
+      "q": "Commit command can ensure _____________",
+      "options": [
+        "Atomicity",
+        "Consistency",
+        "Durability",
+        "Isolation"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.4 (#24)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-025",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l19",
+      "q": "Serializability of concurrent transactions is ensured by ____________",
+      "options": [
+        "Locking",
+        "Time-stamping",
+        "Both (i) and (ii)",
+        "NOTA"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.4 (#25)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-026",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l05",
+      "q": "Which one of the following is a fundamental operation in RA?",
+      "options": [
+        "Natural Join",
+        "Division",
+        "Set Intersection",
+        "Cross Product"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.4 (#26)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-027",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l03",
+      "q": "Which of the following establishes a top-to-bottom relationship amongst the items?",
+      "options": [
+        "Relational Schema",
+        "Network Schema",
+        "Hierarchical Schema",
+        "All of these"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.4 (#27)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-028",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "Which of the following is the full form of TCL?",
+      "options": [
+        "Ternary Control Language",
+        "Transmission Control Language",
+        "Transaction Control Language",
+        "Transaction Central Language"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.5 (#28)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-029",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l02",
+      "q": "Which of the following sets should be associated with a weak entity for a weak entity to be meaningful?",
+      "options": [
+        "Neighbor Set",
+        "Strong Entity Set",
+        "Owner Set",
+        "Identifying Set"
+      ],
+      "sourceMarked": [
+        1,
+        3
+      ],
+      "ans": null,
+      "verified": false,
+      "verificationStatus": "ambiguous-multi-mark",
+      "verificationNote": "Source PDF has two checkmarks (Strong Entity Set and Identifying Set).",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.5 (#29)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-030",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l01",
+      "q": "A data dictionary does not provide information about",
+      "options": [
+        "The size of the database",
+        "Who owns it",
+        "Size of the disk storage device",
+        "How data is used"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.5 (#30)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-031",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l09",
+      "q": "F covers E implies",
+      "options": [
+        "Every FD in E is also in F+",
+        "Every FD of F is also in E+",
+        "Both (i) and (ii)",
+        "None of these"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": false,
+      "verificationStatus": "suspect-key",
+      "verificationNote": "Source marks Both (i) and (ii); mathematically \"F covers E\" means E subseteq F+ (option i), whereas both implies equivalence.",
+      "co": [
+        "CO3"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.5 (#31)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-032",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l02",
+      "q": "Additional schema for relationship set is essential for",
+      "options": [
+        "1:1 relationship",
+        "1:N relationship",
+        "N:1 relationship",
+        "N:M relationship"
+      ],
+      "sourceMarked": null,
+      "ans": null,
+      "verified": false,
+      "verificationStatus": "missing-key",
+      "verificationNote": "No checkmark in source PDF. Awaiting manual review (N:M relationship requires a separate relation schema).",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.5 (#32)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-033",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l11",
+      "q": "The relation R = (A, B, C) and set of functional dependencies, F = {A->B, B->C}, R is decomposed in 2 different ways, R1 = {A, B} and R2 = {B, C}. This is ______________",
+      "options": [
+        "Lossless-Join Decomposition",
+        "Dependency Preserving",
+        "Both (i) and (ii)",
+        "None of these"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO3"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.5 (#33)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-034",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "Which of the following NOT a DDL statement?",
+      "options": [
+        "ALTER",
+        "DROP",
+        "CREATE",
+        "SELECT"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.6 (#35)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-035",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "Which of the following is correct?",
+      "options": [
+        "An SQL query automatically eliminates duplicates.",
+        "An SQL query will not work if there are no indices on the relations.",
+        "SQL permits attribute names to be repeated in the same relation.",
+        "NOTA"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.6 (#36)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-036",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "In order to permanently remove all the data from the STUDENT table without changing its structure, you need to execute which of the following queries?",
+      "options": [
+        "DROP TABLE STUDENT;",
+        "DELETE ALL FROM STUDENT;",
+        "DROP ALL FROM STUDENT;",
+        "DELETE FROM STUDENT;"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.6 (#37)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-037",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l01",
+      "q": "One of the short-comings of the file system is",
+      "options": [
+        "Data availability",
+        "Fixed records",
+        "Sequential records",
+        "Lack of security"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.6 (#38)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-038",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l10",
+      "q": "Given the relation schema Bank (BankID, AccountNumb, Balance, Customer) with FDs: BankID, AccountNumb -> Balance BankID, AccountNumb -> Customer Customer -> BankID What is the highest normal form for the relation schema Bank?",
+      "options": [
+        "1NF",
+        "2NF",
+        "3NF",
+        "BCNF"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": false,
+      "verificationStatus": "suspect-key",
+      "verificationNote": "Source marks BCNF; with FDs {BankID, AccountNumb}->{Balance,Customer} and Customer->BankID, Customer is not a superkey, so highest NF is 3NF.",
+      "co": [
+        "CO3"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.6 (#39)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-039",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l02",
+      "q": "Which of the following is true?",
+      "options": [
+        "A super key is always a candidate key.",
+        "Every 3NF schema is also in BCNF.",
+        "Generalization is a bottom-up design approach.",
+        "NOTA."
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.7 (#40)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-040",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "Which one of the following may be specified as a multiple table constraint?",
+      "options": [
+        "UNIQUE",
+        "ASSERTION",
+        "CHECK",
+        "TRIGGER"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": false,
+      "verificationStatus": "suspect-key",
+      "verificationNote": "Source marks UNIQUE; in SQL standard the multiple-table constraint is ASSERTION.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.7 (#41)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-041",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "What is the name of a trigger that triggers itself?",
+      "options": [
+        "Triggering trigger",
+        "Cascading trigger",
+        "Mutating trigger",
+        "NOTA"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": false,
+      "verificationStatus": "suspect-key",
+      "verificationNote": "Source marks \"Triggering trigger\"; standard term is cascading/recursive trigger.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.7 (#42)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-042",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l18",
+      "q": "3 transactions attempt to book seats on a flight that has 12 seats available. The transaction T1 books 3 seats, transaction T2 books 5 seats and transaction T3 books 7 seats. If a schedule that is serializable is executed, the number of seats sold cannot be",
+      "options": [
+        "7",
+        "8",
+        "10",
+        "12"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": false,
+      "verificationStatus": "suspect-key",
+      "verificationNote": "Source marks 12; serial execution of T1=3, T2=5, T3=7 on 12 seats can sell 8, 10, or 12, and cannot sell 7.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 5,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.7 (#43)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-043",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l17",
+      "q": "The concurrency control has the problem of ____________",
+      "options": [
+        "Lost Update",
+        "Dirty Read",
+        "Unrepeatable Read",
+        "All of these"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 5,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.7 (#44)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-044",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "NULL stands for ___________",
+      "options": [
+        "Zero CO1,",
+        "Garbage",
+        "Space",
+        "Absence of any value"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1",
+        "CO2"
+      ],
+      "btl": [
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.7 (#45)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-045",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "A table joined with itself is called _________________",
+      "options": [
+        "Join",
+        "Outer-join",
+        "Self-join",
+        "Equi-join"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.7 (#46)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-046",
+      "kind": "institutional-mcq",
+      "unit": 1,
+      "lessonId": "db-l04",
+      "q": "Domain can be defined as _______________",
+      "options": [
+        "Value of a field",
+        "Value of a tuple",
+        "Value of a table",
+        "NOTA"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO1"
+      ],
+      "btl": [
+        "BTL2"
+      ],
+      "pdfModule": 1,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.8 (#47)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-047",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l07",
+      "q": "In SQL, if we apply both where and having after group by then,",
+      "options": [
+        "It givers an error",
+        "Both are applied on tuples",
+        "Where applied on tuples and having on groups",
+        "Only one works"
+      ],
+      "sourceMarked": null,
+      "ans": null,
+      "verified": false,
+      "verificationStatus": "missing-key",
+      "verificationNote": "No checkmark in source PDF. Awaiting manual review.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.8 (#48)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-048",
+      "kind": "institutional-mcq",
+      "unit": 5,
+      "lessonId": "db-l22",
+      "q": "\u2018Grant\u2019 command is an example of ________________",
+      "options": [
+        "DDL",
+        "DCL",
+        "DML",
+        "DQL"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO2"
+      ],
+      "btl": [
+        "BTL2"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.8 (#49)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-049",
+      "kind": "institutional-mcq",
+      "unit": 2,
+      "lessonId": "db-l09",
+      "q": "In R (A, B, C, D), if we get (AB)+ = {A, B, C, D), then AB is the _______________ key of R.",
+      "options": [
+        "Primary key",
+        "Super key",
+        "Candidate key",
+        "Foreign key"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO3"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 2,
+      "sources": [
+        "MCQ SET 1 (DBMS).pdf p.8 (#50)",
+        "Module 1, 2, 3, 4.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-050",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l17",
+      "q": "Concurrent processing of transaction will destroy",
+      "options": [
+        "Consistency",
+        "Dependency",
+        "Redundancy",
+        "Integrity"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.1 (#1)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-051",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l17",
+      "q": "The disadvantage of a serial is that",
+      "options": [
+        "It is time consuming",
+        "Does not exploit concurrency",
+        "Is consistent",
+        "None of these"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.1 (#2)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-052",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l18",
+      "q": "The instructions of a transaction are executed in _______ manner in a concurrent schedule.",
+      "options": [
+        "Interleaved",
+        "Serial",
+        "Overlapped",
+        "All of these"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.1 (#3)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-053",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l18",
+      "q": "Conflict serializability can be tested using a",
+      "options": [
+        "Bar graph",
+        "Pie Chart",
+        "Precedence Graph",
+        "State Chart Diagram"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.1 (#4)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-054",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l19",
+      "q": "Serializability can be implemented using",
+      "options": [
+        "Locks",
+        "Indices",
+        "Views",
+        "Schedules"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.1 (#5)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-055",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l19",
+      "q": "If a transaction acquires a lock on a data item in X-mode, other transaction can perform",
+      "options": [
+        "Read",
+        "Write",
+        "Modify",
+        "None"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.1 (#6)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-056",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l19",
+      "q": "What is the first phase of 2PL?",
+      "options": [
+        "Lock",
+        "Unlock",
+        "Upgrade",
+        "Downgrade"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.1 (#7)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-057",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l19",
+      "q": "In graph based locking protocols, what data structure is used?",
+      "options": [
+        "Arbitrary graph",
+        "Tree",
+        "Arrays",
+        "Stacks"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.2 (#8)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-058",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l19",
+      "q": "Each data item will have how many time-stamps?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "0"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.2 (#9)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-059",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l17",
+      "q": "A transaction is a",
+      "options": [
+        "set of programs",
+        "set of instructions that can access and modify data",
+        "set of data locks",
+        "set of SQL operations"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.2 (#10)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-060",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l21",
+      "q": "Stable storage means",
+      "options": [
+        "Strong data on disk",
+        "Strong data on tape",
+        "Stored data in a book",
+        "Stored on more than one storage media"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.2 (#11)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-061",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l17",
+      "q": "When will a transaction ensure DB consistency?",
+      "options": [
+        "Before and after execution of a transaction",
+        "During the execution of a transaction",
+        "Both (a) and (b)",
+        "None of these"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.2 (#12)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-062",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l17",
+      "q": "A transaction which is completely and successfully executed is known as _______________",
+      "options": [
+        "Committed",
+        "Roll Back",
+        "Aborted",
+        "Started"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.2 (#13)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-063",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l21",
+      "q": "The \u2018undo\u2019 and \u2018redo\u2019 operations are adopted in:",
+      "options": [
+        "Log-based Recovery",
+        "Shadow Paging",
+        "Locking",
+        "Transaction Execution In immediate update modification protocol,"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.2 (#15)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-064",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l21",
+      "q": "In immediate update modification protocol,",
+      "options": [
+        "Only undo is necessary",
+        "Redo is sufficient",
+        "Both are needed",
+        "None of these"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.2 (#15)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-065",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l21",
+      "q": "Old value of the data item is necessary in case of",
+      "options": [
+        "Deferred Update",
+        "Immediate Update",
+        "Shadow Paging",
+        "Log-based recovery"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.3 (#16)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-066",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l21",
+      "q": "Shadow paging technique",
+      "options": [
+        "Needs to maintain a log",
+        "No log is required",
+        "It is optional to have a log",
+        "None of these"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.3 (#17)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-067",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l21",
+      "q": "Shadow paging needs ______________ no. of page tables.",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "1"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.3 (#18)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-068",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l19",
+      "q": "Which of the following concurrency control protocols ensure both conflict serializability and freedom from deadlocks? I. 2PL II. Time-Stamp based Locking Protocol",
+      "options": [
+        "Only I",
+        "Only II",
+        "Both I and II",
+        "Neither I or II"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.3 (#19)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-069",
+      "kind": "institutional-mcq",
+      "unit": 4,
+      "lessonId": "db-l18",
+      "q": "Which of the following scenarios may lead to an irrecoverable error in a DBMS?",
+      "options": [
+        "A transaction writes a data item after it is read by an uncommitted transaction",
+        "A transaction reads a data item after it is read by an uncommitted transaction",
+        "A transaction reads a data item after it is written by an committed transaction",
+        "A transaction reads a data item after it is written by an uncommitted transaction"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL2",
+        "BTL3"
+      ],
+      "pdfModule": 4,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.3 (#20)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-070",
+      "kind": "institutional-mcq",
+      "unit": 3,
+      "lessonId": "db-l14",
+      "q": "A file normally contains records pertaining to a single",
+      "options": [
+        "DB",
+        "Tuple",
+        "Table",
+        "Index"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 3,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.4 (#21)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-071",
+      "kind": "institutional-mcq",
+      "unit": 3,
+      "lessonId": "db-l14",
+      "q": "Block size on disk and buffer size in main memory are",
+      "options": [
+        "Same and fixed",
+        "Same and can vary",
+        "Different and fixed",
+        "Different and varying"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 3,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.4 (#22)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-072",
+      "kind": "institutional-mcq",
+      "unit": 3,
+      "lessonId": "db-l14",
+      "q": "Input and output between disk and RAM is in terms of",
+      "options": [
+        "Table",
+        "Entire DB",
+        "Block that contain contains the data",
+        "Files containing data"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 3,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.4 (#23)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-073",
+      "kind": "institutional-mcq",
+      "unit": 3,
+      "lessonId": "db-l14",
+      "q": "Defining data structures to store records into a file is the job of a",
+      "options": [
+        "File manager",
+        "Buffer manager",
+        "Disk manager",
+        "Block manager"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 3,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.4 (#24)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-074",
+      "kind": "institutional-mcq",
+      "unit": 3,
+      "lessonId": "db-l16",
+      "q": "Hashing technique is alternative to",
+      "options": [
+        "Normalization",
+        "Buffering",
+        "Indexing",
+        "Querying"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 3,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.4 (#25)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-075",
+      "kind": "institutional-mcq",
+      "unit": 3,
+      "lessonId": "db-l16",
+      "q": "The following hashing scheme needs a directory structure",
+      "options": [
+        "Linear",
+        "Extendible",
+        "Internal",
+        "Direct Hashing"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 3,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.4 (#26)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-076",
+      "kind": "institutional-mcq",
+      "unit": 3,
+      "lessonId": "db-l16",
+      "q": "When two records are hashed to the same address it is known as",
+      "options": [
+        "Match",
+        "Collision",
+        "Clash",
+        "Coincidence"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 3,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.4 (#27)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-077",
+      "kind": "institutional-mcq",
+      "unit": 3,
+      "lessonId": "db-l14",
+      "q": "A clustering index is defined on the fields which are of the type",
+      "options": [
+        "Non-key and ordering",
+        "Non-key and non-ordering",
+        "Key and ordering",
+        "Key and non-ordering"
+      ],
+      "sourceMarked": 0,
+      "ans": 0,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 3,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.5 (#28)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-078",
+      "kind": "institutional-mcq",
+      "unit": 3,
+      "lessonId": "db-l15",
+      "q": "Consider a B+ tree in which the maximum number of keys in a node is 5, what is the number of keys in any non-root node?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "sourceMarked": 1,
+      "ans": 1,
+      "verified": false,
+      "verificationStatus": "ambiguous-review",
+      "verificationNote": "Source marks 2; depends on whether \"non-root node\" refers to internal node (min=2 for p=6) vs leaf node (min=3).",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 3,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.5 (#29)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-079",
+      "kind": "institutional-mcq",
+      "unit": 3,
+      "lessonId": "db-l14",
+      "q": "An index is clustered if",
+      "options": [
+        "It is on a set of fields that form a candidate key",
+        "It is on a set of fields that include a primary key",
+        "The data records of the file are organized in the same order as the data entries of the index",
+        "The data records of the file are not organized in the same order as the data entries of the index"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO4"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 3,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.5 (#30)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-080",
+      "kind": "institutional-mcq",
+      "unit": 5,
+      "lessonId": "db-l24",
+      "q": "How can we prevent SQL injection attacks?",
+      "options": [
+        "We should predefine the input type, input field and length of the user data to validate the input for user authentication",
+        "Access privileges should be restricted for the users",
+        "Administrator accounts should not be used",
+        "All of these"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO5"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 5,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.5 (#31)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-081",
+      "kind": "institutional-mcq",
+      "unit": 5,
+      "lessonId": "db-l24",
+      "q": "Which of the following statements is true about SQL injection?",
+      "options": [
+        "SQL injection is an Object Penetration Technique",
+        "SQL injection is a Function Penetration Technique",
+        "SQL injection is a Code Penetration Technique",
+        "SQL injection is a Code Penetration Technique"
+      ],
+      "sourceMarked": 2,
+      "ans": 2,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO5"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 5,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.5 (#32)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    },
+    {
+      "id": "db-mcq-082",
+      "kind": "institutional-mcq",
+      "unit": 5,
+      "lessonId": "db-l24",
+      "q": "Which of the following is true about the type of SQL Injection attack?",
+      "options": [
+        "Install malicious program",
+        "Export valuable data",
+        "Get user login detail",
+        "All of the above"
+      ],
+      "sourceMarked": 3,
+      "ans": 3,
+      "verified": true,
+      "verificationStatus": "validated",
+      "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+      "co": [
+        "CO5"
+      ],
+      "btl": [
+        "BTL1",
+        "BTL2"
+      ],
+      "pdfModule": 5,
+      "sources": [
+        "MCQ SET 2 (DBMS).pdf p.5 (#33)",
+        "Module 3, 4, 5.pdf (duplicate copy)"
+      ]
+    }
+  ],
   "units": [
     {
       "id": "db-u1",
@@ -235,7 +2995,9 @@
             {
               "id": "db-l01-t1",
               "title": "1.1 Abstraction, independence, DDL and DML",
-              "objective": "Understand and apply dbms fundamentals, abstraction, schema, independence, ddl & dml.",
+              "objective": "Explain DBMS vs file systems, three-schema architecture, data independence, and DDL/DML.",
+              "coverage": "partial",
+              "notes": "rk1 covers fundamentals, abstraction, schema & architecture (creator Ch. 1); DDL/DML covered in db-l07.",
               "clips": [
                 "db-l01-0"
               ]
@@ -244,10 +3006,16 @@
           "clips": [
             {
               "id": "db-l01-0",
-              "asset": "kg1",
-              "title": "DBMS fundamentals, abstraction, schema, independence, DDL & DML",
-              "start": 140,
-              "end": 1316
+              "asset": "rk1",
+              "title": "Introduction to DBMS, abstraction, schema and 3-tier architecture (Riti Kumari Ch. 1)",
+              "start": 111,
+              "end": 4827
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 6
             }
           ]
         },
@@ -258,7 +3026,9 @@
             {
               "id": "db-l02-t1",
               "title": "1.2 ER modelling",
-              "objective": "Understand and apply entities, attributes, relationships, cardinality, weak entities, er & eer.",
+              "objective": "Design ER and EER diagrams with cardinality, participation, weak entities, generalization and aggregation.",
+              "coverage": "core",
+              "notes": "Creator-published Chapter 2 of KG1.",
               "clips": [
                 "db-l02-0"
               ]
@@ -268,9 +3038,15 @@
             {
               "id": "db-l02-0",
               "asset": "kg1",
-              "title": "Entities, attributes, relationships, cardinality, weak entities, ER & EER",
+              "title": "ER diagrams, entities, attributes, relationships, weak entities & generalization",
               "start": 1316,
               "end": 3008
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 6
             }
           ]
         },
@@ -281,7 +3057,9 @@
             {
               "id": "db-l03-t1",
               "title": "1.3 Network, relational and object-oriented models",
-              "objective": "Understand and apply network, hierarchical, relational & object-oriented data models.",
+              "objective": "Compare hierarchical, network, relational, and object-oriented data models.",
+              "coverage": "core",
+              "notes": "Creator-published section (38:11\u201301:03:45) of NS1.",
               "clips": [
                 "db-l03-0"
               ]
@@ -291,9 +3069,15 @@
             {
               "id": "db-l03-0",
               "asset": "ns1",
-              "title": "Network, hierarchical, relational & object-oriented data models",
+              "title": "Hierarchical, network, ER, relational, object-oriented & semi-structured data models",
               "start": 2291,
               "end": 3825
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 6
             }
           ]
         },
@@ -304,7 +3088,9 @@
             {
               "id": "db-l04-t1",
               "title": "1.4 Integrity and data operations",
-              "objective": "Understand and apply keys, domain constraints, entity & referential integrity.",
+              "objective": "Apply key, domain, entity integrity and referential integrity constraints.",
+              "coverage": "core",
+              "notes": "Full verified video (433s) by Gate Smashers.",
               "clips": [
                 "db-l04-0"
               ]
@@ -314,13 +3100,225 @@
             {
               "id": "db-l04-0",
               "asset": "gs-ic",
-              "title": "Keys, domain constraints, entity & referential integrity",
+              "title": "Integrity constraints: domain, entity, referential & key constraints",
               "start": 0,
-              "end": 480
+              "end": 433
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 6
             }
           ]
         }
-      ]
+      ],
+      "test": {
+        "id": "test-db-u1",
+        "key": "test-db-u1",
+        "title": "Chapter 1 Mastery Assessment",
+        "kind": "quiz",
+        "note": "Built exclusively from 14 independently validated institutional MCQs mapped to Chapter 1. (2 unverified/ambiguous question(s) excluded from scoring.)",
+        "pass": 7,
+        "questions": [
+          {
+            "id": "db-mcq-005",
+            "q": "Which of the following is not the responsibility of DBA?",
+            "options": [
+              "Network maintenance",
+              "Routine maintenance",
+              "Schema definition",
+              "Authorization for data access"
+            ],
+            "correct": 0,
+            "a": "Network maintenance",
+            "lessonId": "db-l01",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-006",
+            "q": "A relation can have only one _______________ key.",
+            "options": [
+              "Candidate",
+              "Primary",
+              "Unique",
+              "Foreign"
+            ],
+            "correct": 1,
+            "a": "Primary",
+            "lessonId": "db-l04",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-007",
+            "q": "Which of the following shapes represent an entity in an entity set?",
+            "options": [
+              "Circle",
+              "Rectangle",
+              "Ellipse",
+              "diamond"
+            ],
+            "correct": 1,
+            "a": "Rectangle",
+            "lessonId": "db-l02",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-008",
+            "q": "The overall structure of a database is called _____________",
+            "options": [
+              "Schema",
+              "Instance",
+              "Data Dictionary",
+              "Data Abstraction"
+            ],
+            "correct": 0,
+            "a": "Schema",
+            "lessonId": "db-l01",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-010",
+            "q": "Which of the following is used to represent the relationship between tables?",
+            "options": [
+              "Primary key",
+              "Foreign key",
+              "Super key",
+              "Candidate key"
+            ],
+            "correct": 1,
+            "a": "Foreign key",
+            "lessonId": "db-l04",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-011",
+            "q": "Which one of the following refers to the data about data?",
+            "options": [
+              "Directory",
+              "Sub-data",
+              "Meta-data",
+              "Data - warehouse"
+            ],
+            "correct": 2,
+            "a": "Meta-data",
+            "lessonId": "db-l01",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-014",
+            "q": "Which of the following refers to the number of tuples in a relation?",
+            "options": [
+              "Entity",
+              "Column",
+              "Cardinality",
+              "NOTA"
+            ],
+            "correct": 2,
+            "a": "Cardinality",
+            "lessonId": "db-l04",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-015",
+            "q": "Tree structures are used to store data in:",
+            "options": [
+              "Network model",
+              "Hierarchical model",
+              "Relational model",
+              "Object-oriented model"
+            ],
+            "correct": 1,
+            "a": "Hierarchical model",
+            "lessonId": "db-l03",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-022",
+            "q": "In which of the following formats is data stored in a database?",
+            "options": [
+              "Tabular",
+              "Diagonal",
+              "Columnar",
+              "NOTA"
+            ],
+            "correct": 0,
+            "a": "Tabular",
+            "lessonId": "db-l04",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-027",
+            "q": "Which of the following establishes a top-to-bottom relationship amongst the items?",
+            "options": [
+              "Relational Schema",
+              "Network Schema",
+              "Hierarchical Schema",
+              "All of these"
+            ],
+            "correct": 2,
+            "a": "Hierarchical Schema",
+            "lessonId": "db-l03",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-030",
+            "q": "A data dictionary does not provide information about",
+            "options": [
+              "The size of the database",
+              "Who owns it",
+              "Size of the disk storage device",
+              "How data is used"
+            ],
+            "correct": 2,
+            "a": "Size of the disk storage device",
+            "lessonId": "db-l01",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-037",
+            "q": "One of the short-comings of the file system is",
+            "options": [
+              "Data availability",
+              "Fixed records",
+              "Sequential records",
+              "Lack of security"
+            ],
+            "correct": 3,
+            "a": "Lack of security",
+            "lessonId": "db-l01",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-039",
+            "q": "Which of the following is true?",
+            "options": [
+              "A super key is always a candidate key.",
+              "Every 3NF schema is also in BCNF.",
+              "Generalization is a bottom-up design approach.",
+              "NOTA."
+            ],
+            "correct": 2,
+            "a": "Generalization is a bottom-up design approach.",
+            "lessonId": "db-l02",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-046",
+            "q": "Domain can be defined as _______________",
+            "options": [
+              "Value of a field",
+              "Value of a tuple",
+              "Value of a table",
+              "NOTA"
+            ],
+            "correct": 3,
+            "a": "NOTA",
+            "lessonId": "db-l04",
+            "marks": 1
+          }
+        ]
+      }
     },
     {
       "id": "db-u2",
@@ -335,7 +3333,9 @@
             {
               "id": "db-l05-t1",
               "title": "2.1 Relational algebra",
-              "objective": "Understand and apply relational algebra operators, joins, division & solved problems.",
+              "objective": "Write relational algebra queries using selection, projection, set ops, joins and division.",
+              "coverage": "core",
+              "notes": "Creator-published Chapter 6 of KG1.",
               "clips": [
                 "db-l05-0"
               ]
@@ -345,9 +3345,15 @@
             {
               "id": "db-l05-0",
               "asset": "kg1",
-              "title": "Relational algebra operators, joins, division & solved problems",
+              "title": "Relational algebra fundamental & derived operators",
               "start": 10148,
               "end": 11640
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -358,7 +3364,9 @@
             {
               "id": "db-l06-t1",
               "title": "2.2 Tuple and domain calculus",
-              "objective": "Understand and apply tuple and domain relational calculus.",
+              "objective": "Express declarative queries in tuple relational calculus (TRC) and domain relational calculus (DRC).",
+              "coverage": "core",
+              "notes": "Creator-published Chapter 8 of KG1.",
               "clips": [
                 "db-l06-0"
               ]
@@ -372,6 +3380,12 @@
               "start": 14874,
               "end": 15748
             }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
+            }
           ]
         },
         {
@@ -381,7 +3395,9 @@
             {
               "id": "db-l07-t1",
               "title": "2.3 SQL3 and SQL operations",
-              "objective": "Understand and apply sql3, ddl/dml, aggregation, joins, nested queries & views.",
+              "objective": "Formulate DDL, DML, DCL, joins, subqueries, aggregation, views and triggers in SQL.",
+              "coverage": "core",
+              "notes": "Creator-published Chapter 7 of KG1.",
               "clips": [
                 "db-l07-0"
               ]
@@ -391,9 +3407,15 @@
             {
               "id": "db-l07-0",
               "asset": "kg1",
-              "title": "SQL3, DDL/DML, aggregation, joins, nested queries & views",
+              "title": "SQL commands, DDL/DML, joins, aggregation, group by, having & triggers",
               "start": 11640,
               "end": 14874
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -404,7 +3426,9 @@
             {
               "id": "db-l08-t1",
               "title": "2.4 MySQL, Oracle, DB2 and SQL Server",
-              "objective": "Understand and apply comparison of mysql, oracle, ibm db2 & sql server.",
+              "objective": "Compare open-source and commercial RDBMS products (MySQL, Oracle, IBM DB2, SQL Server).",
+              "coverage": "partial",
+              "notes": "Full verified video (394s) by Telusko; brief architectural overview.",
               "clips": [
                 "db-l08-0"
               ]
@@ -414,9 +3438,15 @@
             {
               "id": "db-l08-0",
               "asset": "telusko-rdbms",
-              "title": "Comparison of MySQL, Oracle, IBM Db2 & SQL Server",
+              "title": "Overview of MySQL, Oracle, IBM DB2 and SQL Server",
               "start": 0,
-              "end": 360
+              "end": 394
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -427,7 +3457,9 @@
             {
               "id": "db-l09-t1",
               "title": "2.5 Dependencies and Armstrong axioms",
-              "objective": "Understand and apply functional dependencies, armstrong axioms & attribute closure.",
+              "objective": "Compute attribute closure, minimal cover, and apply Armstrong's axioms.",
+              "coverage": "core",
+              "notes": "Creator-published Chapter 3.2 of KG2.",
               "clips": [
                 "db-l09-0"
               ]
@@ -437,9 +3469,15 @@
             {
               "id": "db-l09-0",
               "asset": "kg2",
-              "title": "Functional dependencies, Armstrong axioms & attribute closure",
+              "title": "Functional dependencies, attribute closure & Armstrong's axioms",
               "start": 16938,
               "end": 18865
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -450,7 +3488,9 @@
             {
               "id": "db-l10-t1",
               "title": "2.6 Normalization",
-              "objective": "Understand and apply anomalies, 1nf, 2nf, 3nf, bcnf & higher normal forms.",
+              "objective": "Normalize relations through 1NF, 2NF, 3NF, BCNF and 4NF to eliminate anomalies.",
+              "coverage": "core",
+              "notes": "Creator-published Chapters 4.1\u20134.2 of KG2.",
               "clips": [
                 "db-l10-0"
               ]
@@ -460,9 +3500,15 @@
             {
               "id": "db-l10-0",
               "asset": "kg2",
-              "title": "Anomalies, 1NF, 2NF, 3NF, BCNF & higher normal forms",
+              "title": "1NF, 2NF, 3NF, BCNF & practice problems",
               "start": 23698,
               "end": 25892
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -473,7 +3519,9 @@
             {
               "id": "db-l11-t1",
               "title": "2.7 Dependency preservation and lossless decomposition",
-              "objective": "Understand and apply dependency preservation & lossless/lossy decomposition.",
+              "objective": "Test decompositions for lossless join and dependency preservation.",
+              "coverage": "core",
+              "notes": "Creator-published Chapters 4.3\u20134.4 of KG2.",
               "clips": [
                 "db-l11-0"
               ]
@@ -483,9 +3531,15 @@
             {
               "id": "db-l11-0",
               "asset": "kg2",
-              "title": "Dependency preservation & lossless/lossy decomposition",
+              "title": "4NF, lossless-join & dependency-preserving decomposition",
               "start": 25892,
               "end": 28582
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -496,7 +3550,9 @@
             {
               "id": "db-l12-t1",
               "title": "2.8 Query evaluation and equivalence",
-              "objective": "Understand and apply query processing, expression evaluation & equivalence rules.",
+              "objective": "Explain query processing stages, expression evaluation and equivalence rules.",
+              "coverage": "core",
+              "notes": "Creator-published Section 15 of NS2.",
               "clips": [
                 "db-l12-0"
               ]
@@ -506,9 +3562,15 @@
             {
               "id": "db-l12-0",
               "asset": "ns2",
-              "title": "Query processing, expression evaluation & equivalence rules",
+              "title": "Query processing and relational algebra expression evaluation",
               "start": 9073,
               "end": 9670
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -519,7 +3581,9 @@
             {
               "id": "db-l13-t1",
               "title": "2.9 Join methods and optimization algorithms",
-              "objective": "Understand and apply nested-loop, sort-merge, hash joins & query optimization.",
+              "objective": "Analyze nested-loop, sort-merge and hash joins and cost-based query optimization.",
+              "coverage": "core",
+              "notes": "Creator-published Section 16 of NS2.",
               "clips": [
                 "db-l13-0"
               ]
@@ -529,13 +3593,295 @@
             {
               "id": "db-l13-0",
               "asset": "ns2",
-              "title": "Nested-loop, sort-merge, hash joins & query optimization",
+              "title": "Join strategies and query optimization algorithms",
               "start": 9670,
               "end": 10267
             }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
+            }
           ]
         }
-      ]
+      ],
+      "test": {
+        "id": "test-db-u2",
+        "key": "test-db-u2",
+        "title": "Chapter 2 Mastery Assessment",
+        "kind": "quiz",
+        "note": "Built exclusively from 19 independently validated institutional MCQs mapped to Chapter 2. (6 unverified/ambiguous question(s) excluded from scoring.)",
+        "pass": 10,
+        "questions": [
+          {
+            "id": "db-mcq-002",
+            "q": "Which of the following given statements possibly contains the error?",
+            "options": [
+              "select * from EMP where empid = 1003;",
+              "select empid from EMP where empid = 1003;",
+              "select empid from EMP;",
+              "select empid where empid = 1009 and Lastname = \u2018Geller\u2019;"
+            ],
+            "correct": 3,
+            "a": "select empid where empid = 1009 and Lastname = \u2018Geller\u2019;",
+            "lessonId": "db-l07",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-004",
+            "q": "Which query is used for sorting data that retrieves all the fields from the EMPINFO table and lists them in an ascending order?",
+            "options": [
+              "SELECT * FROM EMPINFO ORDER BY age;",
+              "SELECT * FROM EMPINFO ORDER age;",
+              "SELECT * FROM EMPINFO ORDER BY COLUMN age;",
+              "SELECT * FROM EMPINFO SORT BY age;"
+            ],
+            "correct": 0,
+            "a": "SELECT * FROM EMPINFO ORDER BY age;",
+            "lessonId": "db-l07",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-009",
+            "q": "Which of the following is the full form of DDL?",
+            "options": [
+              "Data Definition Language",
+              "Data Derivation Language",
+              "Detailed Data Language",
+              "Dynamic Data Language"
+            ],
+            "correct": 0,
+            "a": "Data Definition Language",
+            "lessonId": "db-l07",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-012",
+            "q": "A relation is in 1NF if all of its attributes are ___________.",
+            "options": [
+              "Multi-valued",
+              "Atomic",
+              "Non-atomic",
+              "Null"
+            ],
+            "correct": 1,
+            "a": "Atomic",
+            "lessonId": "db-l10",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-013",
+            "q": "The functional dependencies A->B and DB->C implies ____",
+            "options": [
+              "DB->A",
+              "A->C",
+              "DA->C",
+              "B->A"
+            ],
+            "correct": 2,
+            "a": "DA->C",
+            "lessonId": "db-l09",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-017",
+            "q": "A normal form in which every non-prime attribute is fully-functionally dependent on the prime attribute is known as ___________________",
+            "options": [
+              "1NF",
+              "2NF",
+              "3NF",
+              "BCNF"
+            ],
+            "correct": 1,
+            "a": "2NF",
+            "lessonId": "db-l10",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-018",
+            "q": "Relational Algebra is a:",
+            "options": [
+              "Query language",
+              "Procedural language",
+              "Non-procedural language",
+              "NOTA"
+            ],
+            "correct": 1,
+            "a": "Procedural language",
+            "lessonId": "db-l05",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-019",
+            "q": "Relational Calculus is a:",
+            "options": [
+              "Query language",
+              "Procedural language",
+              "Non-procedural language",
+              "NOTA"
+            ],
+            "correct": 2,
+            "a": "Non-procedural language",
+            "lessonId": "db-l06",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-020",
+            "q": "Which of the following operations is used if we are interested in only certain columns of a table?",
+            "options": [
+              "Select",
+              "Project",
+              "Union",
+              "Intersection"
+            ],
+            "correct": 1,
+            "a": "Project",
+            "lessonId": "db-l05",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-021",
+            "q": "The normal form which satisfies multivalued dependencies and which is in BCNF is ________________",
+            "options": [
+              "3NF",
+              "4NF",
+              "2NF",
+              "BCNF"
+            ],
+            "correct": 1,
+            "a": "4NF",
+            "lessonId": "db-l10",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-026",
+            "q": "Which one of the following is a fundamental operation in RA?",
+            "options": [
+              "Natural Join",
+              "Division",
+              "Set Intersection",
+              "Cross Product"
+            ],
+            "correct": 3,
+            "a": "Cross Product",
+            "lessonId": "db-l05",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-028",
+            "q": "Which of the following is the full form of TCL?",
+            "options": [
+              "Ternary Control Language",
+              "Transmission Control Language",
+              "Transaction Control Language",
+              "Transaction Central Language"
+            ],
+            "correct": 2,
+            "a": "Transaction Control Language",
+            "lessonId": "db-l07",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-033",
+            "q": "The relation R = (A, B, C) and set of functional dependencies, F = {A->B, B->C}, R is decomposed in 2 different ways, R1 = {A, B} and R2 = {B, C}. This is ______________",
+            "options": [
+              "Lossless-Join Decomposition",
+              "Dependency Preserving",
+              "Both (i) and (ii)",
+              "None of these"
+            ],
+            "correct": 2,
+            "a": "Both (i) and (ii)",
+            "lessonId": "db-l11",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-034",
+            "q": "Which of the following NOT a DDL statement?",
+            "options": [
+              "ALTER",
+              "DROP",
+              "CREATE",
+              "SELECT"
+            ],
+            "correct": 3,
+            "a": "SELECT",
+            "lessonId": "db-l07",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-035",
+            "q": "Which of the following is correct?",
+            "options": [
+              "An SQL query automatically eliminates duplicates.",
+              "An SQL query will not work if there are no indices on the relations.",
+              "SQL permits attribute names to be repeated in the same relation.",
+              "NOTA"
+            ],
+            "correct": 3,
+            "a": "NOTA",
+            "lessonId": "db-l07",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-036",
+            "q": "In order to permanently remove all the data from the STUDENT table without changing its structure, you need to execute which of the following queries?",
+            "options": [
+              "DROP TABLE STUDENT;",
+              "DELETE ALL FROM STUDENT;",
+              "DROP ALL FROM STUDENT;",
+              "DELETE FROM STUDENT;"
+            ],
+            "correct": 3,
+            "a": "DELETE FROM STUDENT;",
+            "lessonId": "db-l07",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-044",
+            "q": "NULL stands for ___________",
+            "options": [
+              "Zero CO1,",
+              "Garbage",
+              "Space",
+              "Absence of any value"
+            ],
+            "correct": 3,
+            "a": "Absence of any value",
+            "lessonId": "db-l07",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-045",
+            "q": "A table joined with itself is called _________________",
+            "options": [
+              "Join",
+              "Outer-join",
+              "Self-join",
+              "Equi-join"
+            ],
+            "correct": 2,
+            "a": "Self-join",
+            "lessonId": "db-l07",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-049",
+            "q": "In R (A, B, C, D), if we get (AB)+ = {A, B, C, D), then AB is the _______________ key of R.",
+            "options": [
+              "Primary key",
+              "Super key",
+              "Candidate key",
+              "Foreign key"
+            ],
+            "correct": 1,
+            "a": "Super key",
+            "lessonId": "db-l09",
+            "marks": 1
+          }
+        ]
+      }
     },
     {
       "id": "db-u3",
@@ -550,7 +3896,9 @@
             {
               "id": "db-l14-t1",
               "title": "3.1 Indices",
-              "objective": "Understand and apply file organization, primary, secondary, clustered & multilevel indices.",
+              "objective": "Differentiate primary, clustered, secondary, dense, sparse and multilevel indices.",
+              "coverage": "core",
+              "notes": "Creator-published Chapter 5.1 of KG2.",
               "clips": [
                 "db-l14-0"
               ]
@@ -560,9 +3908,15 @@
             {
               "id": "db-l14-0",
               "asset": "kg2",
-              "title": "File organization, primary, secondary, clustered & multilevel indices",
+              "title": "File organization, primary, clustered & secondary indexing",
               "start": 28582,
               "end": 31395
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -573,7 +3927,9 @@
             {
               "id": "db-l15-t1",
               "title": "3.2 B-trees",
-              "objective": "Understand and apply b-trees, b+ trees, operations & numerical problems.",
+              "objective": "Construct and search B-trees and B+ trees and solve order/node numericals.",
+              "coverage": "core",
+              "notes": "Creator-published Chapters 5.2\u20135.3 of KG2.",
               "clips": [
                 "db-l15-0"
               ]
@@ -583,9 +3939,15 @@
             {
               "id": "db-l15-0",
               "asset": "kg2",
-              "title": "B-trees, B+ trees, operations & numerical problems",
+              "title": "B-trees and B+ trees: insertion, structure & practice problems",
               "start": 31395,
               "end": 34293
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -596,7 +3958,9 @@
             {
               "id": "db-l16-t1",
               "title": "3.3 Hashing",
-              "objective": "Understand and apply hash functions, collisions, static & dynamic hashing.",
+              "objective": "Explain hash functions, collisions, static hashing and extendible/dynamic hashing.",
+              "coverage": "core",
+              "notes": "Full verified lecture (2248s) by IIT Madras BS Degree Programme.",
               "clips": [
                 "db-l16-0"
               ]
@@ -606,13 +3970,155 @@
             {
               "id": "db-l16-0",
               "asset": "iitm-hash",
-              "title": "Hash functions, collisions, static & dynamic hashing",
+              "title": "Static hashing, dynamic hashing & collision handling",
               "start": 0,
-              "end": 2249
+              "end": 2248
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         }
-      ]
+      ],
+      "test": {
+        "id": "test-db-u3",
+        "key": "test-db-u3",
+        "title": "Chapter 3 Mastery Assessment",
+        "kind": "quiz",
+        "note": "Built exclusively from 9 independently validated institutional MCQs mapped to Chapter 3. (1 unverified/ambiguous question(s) excluded from scoring.)",
+        "pass": 5,
+        "questions": [
+          {
+            "id": "db-mcq-070",
+            "q": "A file normally contains records pertaining to a single",
+            "options": [
+              "DB",
+              "Tuple",
+              "Table",
+              "Index"
+            ],
+            "correct": 2,
+            "a": "Table",
+            "lessonId": "db-l14",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-071",
+            "q": "Block size on disk and buffer size in main memory are",
+            "options": [
+              "Same and fixed",
+              "Same and can vary",
+              "Different and fixed",
+              "Different and varying"
+            ],
+            "correct": 0,
+            "a": "Same and fixed",
+            "lessonId": "db-l14",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-072",
+            "q": "Input and output between disk and RAM is in terms of",
+            "options": [
+              "Table",
+              "Entire DB",
+              "Block that contain contains the data",
+              "Files containing data"
+            ],
+            "correct": 2,
+            "a": "Block that contain contains the data",
+            "lessonId": "db-l14",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-073",
+            "q": "Defining data structures to store records into a file is the job of a",
+            "options": [
+              "File manager",
+              "Buffer manager",
+              "Disk manager",
+              "Block manager"
+            ],
+            "correct": 0,
+            "a": "File manager",
+            "lessonId": "db-l14",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-074",
+            "q": "Hashing technique is alternative to",
+            "options": [
+              "Normalization",
+              "Buffering",
+              "Indexing",
+              "Querying"
+            ],
+            "correct": 2,
+            "a": "Indexing",
+            "lessonId": "db-l16",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-075",
+            "q": "The following hashing scheme needs a directory structure",
+            "options": [
+              "Linear",
+              "Extendible",
+              "Internal",
+              "Direct Hashing"
+            ],
+            "correct": 1,
+            "a": "Extendible",
+            "lessonId": "db-l16",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-076",
+            "q": "When two records are hashed to the same address it is known as",
+            "options": [
+              "Match",
+              "Collision",
+              "Clash",
+              "Coincidence"
+            ],
+            "correct": 1,
+            "a": "Collision",
+            "lessonId": "db-l16",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-077",
+            "q": "A clustering index is defined on the fields which are of the type",
+            "options": [
+              "Non-key and ordering",
+              "Non-key and non-ordering",
+              "Key and ordering",
+              "Key and non-ordering"
+            ],
+            "correct": 0,
+            "a": "Non-key and ordering",
+            "lessonId": "db-l14",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-079",
+            "q": "An index is clustered if",
+            "options": [
+              "It is on a set of fields that form a candidate key",
+              "It is on a set of fields that include a primary key",
+              "The data records of the file are organized in the same order as the data entries of the index",
+              "The data records of the file are not organized in the same order as the data entries of the index"
+            ],
+            "correct": 2,
+            "a": "The data records of the file are organized in the same order as the data entries of the index",
+            "lessonId": "db-l14",
+            "marks": 1
+          }
+        ]
+      }
     },
     {
       "id": "db-u4",
@@ -627,7 +4133,9 @@
             {
               "id": "db-l17-t1",
               "title": "4.1 ACID and schedules",
-              "objective": "Understand and apply transaction states, acid, concurrency problems & schedules.",
+              "objective": "Explain ACID properties, transaction states, dirty read, lost update and unrepeatable read.",
+              "coverage": "core",
+              "notes": "Creator-published Chapters 1.2\u20131.3 of KG2.",
               "clips": [
                 "db-l17-0"
               ]
@@ -637,9 +4145,15 @@
             {
               "id": "db-l17-0",
               "asset": "kg2",
-              "title": "Transaction states, ACID, concurrency problems & schedules",
+              "title": "Transactions, ACID properties, states & concurrency anomalies",
               "start": 1364,
               "end": 3730
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -650,7 +4164,9 @@
             {
               "id": "db-l18-t1",
               "title": "4.2 Serializability",
-              "objective": "Understand and apply conflict serializability, view serializability & recoverability.",
+              "objective": "Test schedules for conflict serializability, view serializability, recoverability and strictness.",
+              "coverage": "core",
+              "notes": "Creator-published Chapters 1.4\u20131.6 of KG2.",
               "clips": [
                 "db-l18-0"
               ]
@@ -664,6 +4180,12 @@
               "start": 3730,
               "end": 8046
             }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
+            }
           ]
         },
         {
@@ -673,7 +4195,9 @@
             {
               "id": "db-l19-t1",
               "title": "4.3 Locking and timestamp scheduling",
-              "objective": "Understand and apply shared/exclusive locks, 2pl, timestamp ordering & deadlocks.",
+              "objective": "Apply shared/exclusive locks, two-phase locking variants and timestamp ordering.",
+              "coverage": "core",
+              "notes": "Creator-published Chapters 1.7\u20131.8 of KG2.",
               "clips": [
                 "db-l19-0"
               ]
@@ -683,9 +4207,15 @@
             {
               "id": "db-l19-0",
               "asset": "kg2",
-              "title": "Shared/exclusive locks, 2PL, timestamp ordering & deadlocks",
+              "title": "Timestamp ordering and lock-based protocols (2PL)",
               "start": 8046,
               "end": 11454
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -696,7 +4226,9 @@
             {
               "id": "db-l20-t1",
               "title": "4.4 Multiversion and optimistic concurrency",
-              "objective": "Understand and apply multiversion & optimistic concurrency control.",
+              "objective": "Explain multiversion concurrency control (MVCC) and validation-based/optimistic schemes.",
+              "coverage": "partial",
+              "notes": "Full verified lecture (2306s) on MVCC; optimistic validation-based CC also covered in KG1 Ch. 10 (05:01:02+).",
               "clips": [
                 "db-l20-0"
               ]
@@ -706,9 +4238,15 @@
             {
               "id": "db-l20-0",
               "asset": "jens-mvcc",
-              "title": "Multiversion & optimistic concurrency control",
+              "title": "Multi-Version Concurrency Control (MVCC)",
               "start": 0,
-              "end": 600
+              "end": 2306
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -719,7 +4257,9 @@
             {
               "id": "db-l21-t1",
               "title": "4.5 Recovery",
-              "objective": "Understand and apply failure types, log-based recovery, checkpoints, undo & redo.",
+              "objective": "Explain failure classification, log-based recovery (deferred/immediate update), checkpoints and undo/redo.",
+              "coverage": "core",
+              "notes": "Creator-published Section 19 of NS2.",
               "clips": [
                 "db-l21-0"
               ]
@@ -729,13 +4269,379 @@
             {
               "id": "db-l21-0",
               "asset": "ns2",
-              "title": "Failure types, log-based recovery, checkpoints, undo & redo",
+              "title": "Database recovery, logs, checkpoints, undo & redo",
               "start": 11923,
               "end": 12580
             }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
+            }
           ]
         }
-      ]
+      ],
+      "test": {
+        "id": "test-db-u4",
+        "key": "test-db-u4",
+        "title": "Chapter 4 Mastery Assessment",
+        "kind": "quiz",
+        "note": "Built exclusively from 25 independently validated institutional MCQs mapped to Chapter 4. (1 unverified/ambiguous question(s) excluded from scoring.)",
+        "pass": 13,
+        "questions": [
+          {
+            "id": "db-mcq-001",
+            "q": "Isolation means ______________",
+            "options": [
+              "Transaction must not interfere with each other",
+              "Transaction must interfere with each other",
+              "Transaction must be in a consistent state",
+              "Transaction must be executed immediately"
+            ],
+            "correct": 0,
+            "a": "Transaction must not interfere with each other",
+            "lessonId": "db-l17",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-023",
+            "q": "Which of the following is the way to undo the effects of an aborted transaction?",
+            "options": [
+              "Compensation transaction",
+              "Roll back",
+              "Recovery",
+              "Error control"
+            ],
+            "correct": 1,
+            "a": "Roll back",
+            "lessonId": "db-l21",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-024",
+            "q": "Commit command can ensure _____________",
+            "options": [
+              "Atomicity",
+              "Consistency",
+              "Durability",
+              "Isolation"
+            ],
+            "correct": 2,
+            "a": "Durability",
+            "lessonId": "db-l17",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-025",
+            "q": "Serializability of concurrent transactions is ensured by ____________",
+            "options": [
+              "Locking",
+              "Time-stamping",
+              "Both (i) and (ii)",
+              "NOTA"
+            ],
+            "correct": 2,
+            "a": "Both (i) and (ii)",
+            "lessonId": "db-l19",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-043",
+            "q": "The concurrency control has the problem of ____________",
+            "options": [
+              "Lost Update",
+              "Dirty Read",
+              "Unrepeatable Read",
+              "All of these"
+            ],
+            "correct": 3,
+            "a": "All of these",
+            "lessonId": "db-l17",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-050",
+            "q": "Concurrent processing of transaction will destroy",
+            "options": [
+              "Consistency",
+              "Dependency",
+              "Redundancy",
+              "Integrity"
+            ],
+            "correct": 0,
+            "a": "Consistency",
+            "lessonId": "db-l17",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-051",
+            "q": "The disadvantage of a serial is that",
+            "options": [
+              "It is time consuming",
+              "Does not exploit concurrency",
+              "Is consistent",
+              "None of these"
+            ],
+            "correct": 1,
+            "a": "Does not exploit concurrency",
+            "lessonId": "db-l17",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-052",
+            "q": "The instructions of a transaction are executed in _______ manner in a concurrent schedule.",
+            "options": [
+              "Interleaved",
+              "Serial",
+              "Overlapped",
+              "All of these"
+            ],
+            "correct": 0,
+            "a": "Interleaved",
+            "lessonId": "db-l18",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-053",
+            "q": "Conflict serializability can be tested using a",
+            "options": [
+              "Bar graph",
+              "Pie Chart",
+              "Precedence Graph",
+              "State Chart Diagram"
+            ],
+            "correct": 2,
+            "a": "Precedence Graph",
+            "lessonId": "db-l18",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-054",
+            "q": "Serializability can be implemented using",
+            "options": [
+              "Locks",
+              "Indices",
+              "Views",
+              "Schedules"
+            ],
+            "correct": 0,
+            "a": "Locks",
+            "lessonId": "db-l19",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-055",
+            "q": "If a transaction acquires a lock on a data item in X-mode, other transaction can perform",
+            "options": [
+              "Read",
+              "Write",
+              "Modify",
+              "None"
+            ],
+            "correct": 3,
+            "a": "None",
+            "lessonId": "db-l19",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-056",
+            "q": "What is the first phase of 2PL?",
+            "options": [
+              "Lock",
+              "Unlock",
+              "Upgrade",
+              "Downgrade"
+            ],
+            "correct": 0,
+            "a": "Lock",
+            "lessonId": "db-l19",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-057",
+            "q": "In graph based locking protocols, what data structure is used?",
+            "options": [
+              "Arbitrary graph",
+              "Tree",
+              "Arrays",
+              "Stacks"
+            ],
+            "correct": 1,
+            "a": "Tree",
+            "lessonId": "db-l19",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-058",
+            "q": "Each data item will have how many time-stamps?",
+            "options": [
+              "2",
+              "3",
+              "4",
+              "0"
+            ],
+            "correct": 0,
+            "a": "2",
+            "lessonId": "db-l19",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-059",
+            "q": "A transaction is a",
+            "options": [
+              "set of programs",
+              "set of instructions that can access and modify data",
+              "set of data locks",
+              "set of SQL operations"
+            ],
+            "correct": 1,
+            "a": "set of instructions that can access and modify data",
+            "lessonId": "db-l17",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-060",
+            "q": "Stable storage means",
+            "options": [
+              "Strong data on disk",
+              "Strong data on tape",
+              "Stored data in a book",
+              "Stored on more than one storage media"
+            ],
+            "correct": 3,
+            "a": "Stored on more than one storage media",
+            "lessonId": "db-l21",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-061",
+            "q": "When will a transaction ensure DB consistency?",
+            "options": [
+              "Before and after execution of a transaction",
+              "During the execution of a transaction",
+              "Both (a) and (b)",
+              "None of these"
+            ],
+            "correct": 0,
+            "a": "Before and after execution of a transaction",
+            "lessonId": "db-l17",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-062",
+            "q": "A transaction which is completely and successfully executed is known as _______________",
+            "options": [
+              "Committed",
+              "Roll Back",
+              "Aborted",
+              "Started"
+            ],
+            "correct": 0,
+            "a": "Committed",
+            "lessonId": "db-l17",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-063",
+            "q": "The \u2018undo\u2019 and \u2018redo\u2019 operations are adopted in:",
+            "options": [
+              "Log-based Recovery",
+              "Shadow Paging",
+              "Locking",
+              "Transaction Execution In immediate update modification protocol,"
+            ],
+            "correct": 0,
+            "a": "Log-based Recovery",
+            "lessonId": "db-l21",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-064",
+            "q": "In immediate update modification protocol,",
+            "options": [
+              "Only undo is necessary",
+              "Redo is sufficient",
+              "Both are needed",
+              "None of these"
+            ],
+            "correct": 2,
+            "a": "Both are needed",
+            "lessonId": "db-l21",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-065",
+            "q": "Old value of the data item is necessary in case of",
+            "options": [
+              "Deferred Update",
+              "Immediate Update",
+              "Shadow Paging",
+              "Log-based recovery"
+            ],
+            "correct": 1,
+            "a": "Immediate Update",
+            "lessonId": "db-l21",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-066",
+            "q": "Shadow paging technique",
+            "options": [
+              "Needs to maintain a log",
+              "No log is required",
+              "It is optional to have a log",
+              "None of these"
+            ],
+            "correct": 1,
+            "a": "No log is required",
+            "lessonId": "db-l21",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-067",
+            "q": "Shadow paging needs ______________ no. of page tables.",
+            "options": [
+              "2",
+              "3",
+              "4",
+              "1"
+            ],
+            "correct": 0,
+            "a": "2",
+            "lessonId": "db-l21",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-068",
+            "q": "Which of the following concurrency control protocols ensure both conflict serializability and freedom from deadlocks? I. 2PL II. Time-Stamp based Locking Protocol",
+            "options": [
+              "Only I",
+              "Only II",
+              "Both I and II",
+              "Neither I or II"
+            ],
+            "correct": 1,
+            "a": "Only II",
+            "lessonId": "db-l19",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-069",
+            "q": "Which of the following scenarios may lead to an irrecoverable error in a DBMS?",
+            "options": [
+              "A transaction writes a data item after it is read by an uncommitted transaction",
+              "A transaction reads a data item after it is read by an uncommitted transaction",
+              "A transaction reads a data item after it is written by an committed transaction",
+              "A transaction reads a data item after it is written by an uncommitted transaction"
+            ],
+            "correct": 3,
+            "a": "A transaction reads a data item after it is written by an uncommitted transaction",
+            "lessonId": "db-l18",
+            "marks": 1
+          }
+        ]
+      }
     },
     {
       "id": "db-u5",
@@ -750,7 +4656,9 @@
             {
               "id": "db-l22-t1",
               "title": "5.1 Authentication and authorization",
-              "objective": "Understand and apply authentication and authorization in dbms.",
+              "objective": "Differentiate database authentication and authorization mechanisms.",
+              "coverage": "core",
+              "notes": "Full verified video (533s) by Learn Coding.",
               "clips": [
                 "db-l22-0"
               ]
@@ -760,9 +4668,15 @@
             {
               "id": "db-l22-0",
               "asset": "lc-auth",
-              "title": "Authentication and authorization in DBMS",
+              "title": "DBMS authentication and authorization",
               "start": 0,
-              "end": 360
+              "end": 533
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -773,7 +4687,9 @@
             {
               "id": "db-l23-t1",
               "title": "5.2 DAC, MAC and RBAC",
-              "objective": "Understand and apply discretionary, mandatory & role-based access control.",
+              "objective": "Compare Discretionary (DAC), Mandatory (MAC) and Role-Based Access Control (RBAC).",
+              "coverage": "core",
+              "notes": "Creator-published Topic 3 (20:46\u201333:19) of ltb-sec.",
               "clips": [
                 "db-l23-0"
               ]
@@ -783,9 +4699,15 @@
             {
               "id": "db-l23-0",
               "asset": "ltb-sec",
-              "title": "Discretionary, mandatory & role-based access control",
+              "title": "DAC, MAC and RBAC access control models",
               "start": 1246,
               "end": 1999
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -796,7 +4718,9 @@
             {
               "id": "db-l24-t1",
               "title": "5.3 Intrusion detection and SQL injection",
-              "objective": "Understand and apply intrusion detection, sql injection & prevention.",
+              "objective": "Identify SQL injection attacks, prevention techniques and database intrusion detection.",
+              "coverage": "core",
+              "notes": "Creator-published Topics 4\u20135 (33:20\u201355:40) of ltb-sec.",
               "clips": [
                 "db-l24-0"
               ]
@@ -806,13 +4730,85 @@
             {
               "id": "db-l24-0",
               "asset": "ltb-sec",
-              "title": "Intrusion detection, SQL injection & prevention",
+              "title": "SQL injection attacks, prevention & intrusion detection systems",
               "start": 2000,
               "end": 3340
             }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
+            }
           ]
         }
-      ]
+      ],
+      "test": {
+        "id": "test-db-u5",
+        "key": "test-db-u5",
+        "title": "Chapter 5 Mastery Assessment",
+        "kind": "quiz",
+        "note": "Built exclusively from 4 independently validated institutional MCQs mapped to Chapter 5. Note: Limited institutional MCQ pool for this chapter.",
+        "pass": 2,
+        "questions": [
+          {
+            "id": "db-mcq-048",
+            "q": "\u2018Grant\u2019 command is an example of ________________",
+            "options": [
+              "DDL",
+              "DCL",
+              "DML",
+              "DQL"
+            ],
+            "correct": 1,
+            "a": "DCL",
+            "lessonId": "db-l22",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-080",
+            "q": "How can we prevent SQL injection attacks?",
+            "options": [
+              "We should predefine the input type, input field and length of the user data to validate the input for user authentication",
+              "Access privileges should be restricted for the users",
+              "Administrator accounts should not be used",
+              "All of these"
+            ],
+            "correct": 3,
+            "a": "All of these",
+            "lessonId": "db-l24",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-081",
+            "q": "Which of the following statements is true about SQL injection?",
+            "options": [
+              "SQL injection is an Object Penetration Technique",
+              "SQL injection is a Function Penetration Technique",
+              "SQL injection is a Code Penetration Technique",
+              "SQL injection is a Code Penetration Technique"
+            ],
+            "correct": 2,
+            "a": "SQL injection is a Code Penetration Technique",
+            "lessonId": "db-l24",
+            "marks": 1
+          },
+          {
+            "id": "db-mcq-082",
+            "q": "Which of the following is true about the type of SQL Injection attack?",
+            "options": [
+              "Install malicious program",
+              "Export valuable data",
+              "Get user login detail",
+              "All of the above"
+            ],
+            "correct": 3,
+            "a": "All of the above",
+            "lessonId": "db-l24",
+            "marks": 1
+          }
+        ]
+      }
     },
     {
       "id": "db-u6",
@@ -827,7 +4823,9 @@
             {
               "id": "db-l25-t1",
               "title": "6.1 Object-oriented and object-relational databases",
-              "objective": "Understand and apply object-oriented & object-relational databases.",
+              "objective": "Explain OODBMS and ORDBMS concepts, complex objects and inheritance.",
+              "coverage": "core",
+              "notes": "Full verified video (564s) by Simple Digital School.",
               "clips": [
                 "db-l25-0"
               ]
@@ -837,9 +4835,15 @@
             {
               "id": "db-l25-0",
               "asset": "oodb-vid",
-              "title": "Object-oriented & object-relational databases",
+              "title": "Object-oriented and object-relational database models (OODB & ORDBMS)",
               "start": 0,
-              "end": 480
+              "end": 564
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -850,7 +4854,9 @@
             {
               "id": "db-l26-t1",
               "title": "6.2 Logical and web databases",
-              "objective": "Understand and apply logical, deductive & web databases.",
+              "objective": "Describe web databases and logical/deductive database fundamentals.",
+              "coverage": "partial",
+              "notes": "Full verified video (792s) covers Web DB; dedicated deductive/Datalog lecture pending.",
               "clips": [
                 "db-l26-0"
               ]
@@ -860,9 +4866,15 @@
             {
               "id": "db-l26-0",
               "asset": "webdb-vid",
-              "title": "Logical, deductive & web databases",
+              "title": "Web databases and distributed database overview",
               "start": 0,
-              "end": 420
+              "end": 792
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -873,7 +4885,9 @@
             {
               "id": "db-l27-t1",
               "title": "6.3 Distributed databases",
-              "objective": "Understand and apply distributed databases, fragmentation, replication & transactions.",
+              "objective": "Analyze distributed DB architectures, fragmentation, replication, transparency and transactions.",
+              "coverage": "core",
+              "notes": "Full verified video (428s) by CodeLucky with 11 creator chapters.",
               "clips": [
                 "db-l27-0"
               ]
@@ -883,9 +4897,15 @@
             {
               "id": "db-l27-0",
               "asset": "ddb-vid",
-              "title": "Distributed databases, fragmentation, replication & transactions",
+              "title": "Distributed databases: architecture, transparency, fragmentation, replication & transactions",
               "start": 0,
-              "end": 540
+              "end": 428
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
             }
           ]
         },
@@ -896,7 +4916,9 @@
             {
               "id": "db-l28-t1",
               "title": "6.4 Warehousing and mining",
-              "objective": "Understand and apply data warehousing, etl, olap & data mining.",
+              "objective": "Explain data warehousing, ETL pipelines, OLAP and data mining overview.",
+              "coverage": "partial",
+              "notes": "Creator-published chapters (00:20\u201303:58) of Gate Smashers; dedicated data mining algorithms supplement pending.",
               "clips": [
                 "db-l28-0"
               ]
@@ -906,9 +4928,650 @@
             {
               "id": "db-l28-0",
               "asset": "gs-dw",
-              "title": "Data warehousing, ETL, OLAP & data mining",
+              "title": "Introduction to data warehousing, ETL and OLAP processing",
               "start": 20,
               "end": 238
+            }
+          ],
+          "resources": [
+            {
+              "to": "syllabus",
+              "page": 7
+            }
+          ]
+        }
+      ],
+      "test": {
+        "id": "test-db-u6",
+        "key": "test-db-u6",
+        "title": "Chapter 6 Mastery Assessment",
+        "kind": "quiz",
+        "note": "Built exclusively from 1 independently validated institutional MCQs mapped to Chapter 6. Note: Limited institutional MCQ pool for this chapter.",
+        "pass": 1,
+        "questions": [
+          {
+            "id": "db-mcq-003",
+            "q": "Object-oriented database is an alternative implementation of _______________ model.",
+            "options": [
+              "Logical",
+              "Cross",
+              "Relational",
+              "linera"
+            ],
+            "correct": 2,
+            "a": "Relational",
+            "lessonId": "db-l25",
+            "marks": 1
+          }
+        ]
+      }
+    }
+  ],
+  "mocks": [
+    {
+      "id": "db-mock-1",
+      "title": "DBMS Mock Paper 1 (Provisional \u00b7 70 Marks)",
+      "minutes": 180,
+      "provisional": true,
+      "pass": 28,
+      "groups": [
+        {
+          "title": "Group A \u00b7 Objective (Validated Institutional MCQs)",
+          "choose": 10,
+          "marks": 1,
+          "objective": true,
+          "questions": [
+            {
+              "id": "db-m1-a1",
+              "q": "Isolation means ______________",
+              "options": [
+                "Transaction must not interfere with each other",
+                "Transaction must interfere with each other",
+                "Transaction must be in a consistent state",
+                "Transaction must be executed immediately"
+              ],
+              "correct": 0,
+              "a": "Transaction must not interfere with each other"
+            },
+            {
+              "id": "db-m1-a2",
+              "q": "Which of the following given statements possibly contains the error?",
+              "options": [
+                "select * from EMP where empid = 1003;",
+                "select empid from EMP where empid = 1003;",
+                "select empid from EMP;",
+                "select empid where empid = 1009 and Lastname = \u2018Geller\u2019;"
+              ],
+              "correct": 3,
+              "a": "select empid where empid = 1009 and Lastname = \u2018Geller\u2019;"
+            },
+            {
+              "id": "db-m1-a3",
+              "q": "Object-oriented database is an alternative implementation of _______________ model.",
+              "options": [
+                "Logical",
+                "Cross",
+                "Relational",
+                "linera"
+              ],
+              "correct": 2,
+              "a": "Relational"
+            },
+            {
+              "id": "db-m1-a4",
+              "q": "Which query is used for sorting data that retrieves all the fields from the EMPINFO table and lists them in an ascending order?",
+              "options": [
+                "SELECT * FROM EMPINFO ORDER BY age;",
+                "SELECT * FROM EMPINFO ORDER age;",
+                "SELECT * FROM EMPINFO ORDER BY COLUMN age;",
+                "SELECT * FROM EMPINFO SORT BY age;"
+              ],
+              "correct": 0,
+              "a": "SELECT * FROM EMPINFO ORDER BY age;"
+            },
+            {
+              "id": "db-m1-a5",
+              "q": "Which of the following is not the responsibility of DBA?",
+              "options": [
+                "Network maintenance",
+                "Routine maintenance",
+                "Schema definition",
+                "Authorization for data access"
+              ],
+              "correct": 0,
+              "a": "Network maintenance"
+            },
+            {
+              "id": "db-m1-a6",
+              "q": "A relation can have only one _______________ key.",
+              "options": [
+                "Candidate",
+                "Primary",
+                "Unique",
+                "Foreign"
+              ],
+              "correct": 1,
+              "a": "Primary"
+            },
+            {
+              "id": "db-m1-a7",
+              "q": "Which of the following shapes represent an entity in an entity set?",
+              "options": [
+                "Circle",
+                "Rectangle",
+                "Ellipse",
+                "diamond"
+              ],
+              "correct": 1,
+              "a": "Rectangle"
+            },
+            {
+              "id": "db-m1-a8",
+              "q": "The overall structure of a database is called _____________",
+              "options": [
+                "Schema",
+                "Instance",
+                "Data Dictionary",
+                "Data Abstraction"
+              ],
+              "correct": 0,
+              "a": "Schema"
+            },
+            {
+              "id": "db-m1-a9",
+              "q": "Which of the following is the full form of DDL?",
+              "options": [
+                "Data Definition Language",
+                "Data Derivation Language",
+                "Detailed Data Language",
+                "Dynamic Data Language"
+              ],
+              "correct": 0,
+              "a": "Data Definition Language"
+            },
+            {
+              "id": "db-m1-a10",
+              "q": "Which of the following is used to represent the relationship between tables?",
+              "options": [
+                "Primary key",
+                "Foreign key",
+                "Super key",
+                "Candidate key"
+              ],
+              "correct": 1,
+              "a": "Foreign key"
+            }
+          ]
+        },
+        {
+          "title": "Group B \u00b7 Short Answer (Related MAKAUT PYQs \u00b7 Ungraded)",
+          "choose": 3,
+          "marks": 5,
+          "ungraded": true,
+          "questions": [
+            {
+              "id": "db-m1-b1",
+              "q": "Compare a DBMS with a traditional file-processing system. Discuss the benefits and limitations of database management. [2012\u201313; 2013; 2014; 2016 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-001]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m1-b2",
+              "q": "Explain the three-schema architecture (external, conceptual and internal levels) with a diagram. [2012\u201313; 2013; 2015; 2016; 2017\u201318; 2025 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-002]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m1-b3",
+              "q": "Differentiate logical and physical data independence, and explain how the three-schema architecture supports them. [2012\u201313; 2013; 2015; 2016; 2017\u201318 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-003]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m1-b4",
+              "q": "Distinguish a database schema from a database instance. [2017\u201318; 2025; 2026 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-004]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m1-b5",
+              "q": "Describe the responsibilities and functions of a Database Administrator (DBA). [2012\u201313; 2017\u201318; 2023; 2024; 2025; 2026 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-005]",
+              "questionOnly": true
+            }
+          ]
+        },
+        {
+          "title": "Group C \u00b7 Long Answer (Related MAKAUT PYQs \u00b7 Ungraded)",
+          "choose": 3,
+          "marks": 15,
+          "ungraded": true,
+          "questions": [
+            {
+              "id": "db-m1-c1",
+              "q": "Compare a DBMS with a traditional file-processing system. Discuss the benefits and limitations of database management. [2012\u201313; 2013; 2014; 2016 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-001]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m1-c2",
+              "q": "Differentiate logical and physical data independence, and explain how the three-schema architecture supports them. [2012\u201313; 2013; 2015; 2016; 2017\u201318 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-003]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m1-c3",
+              "q": "Describe the major database models, including hierarchical, network, relational and object-oriented models. [2011\u201312; 2012\u201313; 2016; 2026 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-007]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m1-c4",
+              "q": "Draw an ER diagram for a given real-world application, such as a hospital, registrar's office or supplier system. [2013; 2014; 2016; 2017\u201318; 2024 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-009]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m1-c5",
+              "q": "Write relational algebra expressions for queries on given relations (e.g., Sailors/Reserves or similar schemas). [2011\u201312; 2012\u201313; 2014; 2016 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U2-002]",
+              "questionOnly": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "db-mock-2",
+      "title": "DBMS Mock Paper 2 (Provisional \u00b7 70 Marks)",
+      "minutes": 180,
+      "provisional": true,
+      "pass": 28,
+      "groups": [
+        {
+          "title": "Group A \u00b7 Objective (Validated Institutional MCQs)",
+          "choose": 10,
+          "marks": 1,
+          "objective": true,
+          "questions": [
+            {
+              "id": "db-m2-a1",
+              "q": "Which one of the following refers to the data about data?",
+              "options": [
+                "Directory",
+                "Sub-data",
+                "Meta-data",
+                "Data - warehouse"
+              ],
+              "correct": 2,
+              "a": "Meta-data"
+            },
+            {
+              "id": "db-m2-a2",
+              "q": "A relation is in 1NF if all of its attributes are ___________.",
+              "options": [
+                "Multi-valued",
+                "Atomic",
+                "Non-atomic",
+                "Null"
+              ],
+              "correct": 1,
+              "a": "Atomic"
+            },
+            {
+              "id": "db-m2-a3",
+              "q": "The functional dependencies A->B and DB->C implies ____",
+              "options": [
+                "DB->A",
+                "A->C",
+                "DA->C",
+                "B->A"
+              ],
+              "correct": 2,
+              "a": "DA->C"
+            },
+            {
+              "id": "db-m2-a4",
+              "q": "Which of the following refers to the number of tuples in a relation?",
+              "options": [
+                "Entity",
+                "Column",
+                "Cardinality",
+                "NOTA"
+              ],
+              "correct": 2,
+              "a": "Cardinality"
+            },
+            {
+              "id": "db-m2-a5",
+              "q": "Tree structures are used to store data in:",
+              "options": [
+                "Network model",
+                "Hierarchical model",
+                "Relational model",
+                "Object-oriented model"
+              ],
+              "correct": 1,
+              "a": "Hierarchical model"
+            },
+            {
+              "id": "db-m2-a6",
+              "q": "A normal form in which every non-prime attribute is fully-functionally dependent on the prime attribute is known as ___________________",
+              "options": [
+                "1NF",
+                "2NF",
+                "3NF",
+                "BCNF"
+              ],
+              "correct": 1,
+              "a": "2NF"
+            },
+            {
+              "id": "db-m2-a7",
+              "q": "Relational Algebra is a:",
+              "options": [
+                "Query language",
+                "Procedural language",
+                "Non-procedural language",
+                "NOTA"
+              ],
+              "correct": 1,
+              "a": "Procedural language"
+            },
+            {
+              "id": "db-m2-a8",
+              "q": "Relational Calculus is a:",
+              "options": [
+                "Query language",
+                "Procedural language",
+                "Non-procedural language",
+                "NOTA"
+              ],
+              "correct": 2,
+              "a": "Non-procedural language"
+            },
+            {
+              "id": "db-m2-a9",
+              "q": "Which of the following operations is used if we are interested in only certain columns of a table?",
+              "options": [
+                "Select",
+                "Project",
+                "Union",
+                "Intersection"
+              ],
+              "correct": 1,
+              "a": "Project"
+            },
+            {
+              "id": "db-m2-a10",
+              "q": "The normal form which satisfies multivalued dependencies and which is in BCNF is ________________",
+              "options": [
+                "3NF",
+                "4NF",
+                "2NF",
+                "BCNF"
+              ],
+              "correct": 1,
+              "a": "4NF"
+            }
+          ]
+        },
+        {
+          "title": "Group B \u00b7 Short Answer (Related MAKAUT PYQs \u00b7 Ungraded)",
+          "choose": 3,
+          "marks": 5,
+          "ungraded": true,
+          "questions": [
+            {
+              "id": "db-m2-b1",
+              "q": "What is a data dictionary/metadata repository? Explain its purpose in a DBMS. [2012\u201313; 2015; 2016; 2023; 2024 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-006]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m2-b2",
+              "q": "Describe the major database models, including hierarchical, network, relational and object-oriented models. [2011\u201312; 2012\u201313; 2016; 2026 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-007]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m2-b3",
+              "q": "Explain the ER model and its basic constructs. Identify the symbols used for entities, relationships and attributes. [2011\u201312; 2013; 2016; 2023; 2024; 2026 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-008]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m2-b4",
+              "q": "Draw an ER diagram for a given real-world application, such as a hospital, registrar's office or supplier system. [2013; 2014; 2016; 2017\u201318; 2024 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-009]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m2-b5",
+              "q": "Differentiate strong and weak entity types. Explain how a weak entity is represented in an ER model and relational schema. [2011\u201312; 2012\u201313; 2013; 2016; 2017\u201318; 2023; 2024 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-010]",
+              "questionOnly": true
+            }
+          ]
+        },
+        {
+          "title": "Group C \u00b7 Long Answer (Related MAKAUT PYQs \u00b7 Ungraded)",
+          "choose": 3,
+          "marks": 15,
+          "ungraded": true,
+          "questions": [
+            {
+              "id": "db-m2-c1",
+              "q": "Construct SQL queries using WHERE, LIKE, joins, grouping, aggregate functions and HAVING for a supplied schema. [2011\u201312; 2014; 2016; 2017\u201318; 2024; 2025; 2026 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U2-005]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m2-c2",
+              "q": "Write SQL queries involving maximum/second-highest values, pattern matching, grouped results or multi-table retrieval. [2017\u201318; 2025; 2026 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U2-006]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m2-c3",
+              "q": "Compute the closure of an attribute set under a given set of functional dependencies and identify candidate keys. [2012\u201313; 2013; 2014; 2015; 2017\u201318 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U2-010]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m2-c4",
+              "q": "Find a minimal or canonical cover for a given set of functional dependencies, or test equivalence of two FD sets. [2012\u201313; 2015 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U2-012]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m2-c5",
+              "q": "Define 1NF, 2NF and 3NF. Normalize a relation to 3NF using the supplied functional dependencies. [2011\u201312; 2012\u201313; 2013; 2014; 2015; 2016; 2017\u201318; 2023 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U2-014]",
+              "questionOnly": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "db-mock-3",
+      "title": "DBMS Mock Paper 3 (Provisional \u00b7 70 Marks)",
+      "minutes": 180,
+      "provisional": true,
+      "pass": 28,
+      "groups": [
+        {
+          "title": "Group A \u00b7 Objective (Validated Institutional MCQs)",
+          "choose": 10,
+          "marks": 1,
+          "objective": true,
+          "questions": [
+            {
+              "id": "db-m3-a1",
+              "q": "In which of the following formats is data stored in a database?",
+              "options": [
+                "Tabular",
+                "Diagonal",
+                "Columnar",
+                "NOTA"
+              ],
+              "correct": 0,
+              "a": "Tabular"
+            },
+            {
+              "id": "db-m3-a2",
+              "q": "Which of the following is the way to undo the effects of an aborted transaction?",
+              "options": [
+                "Compensation transaction",
+                "Roll back",
+                "Recovery",
+                "Error control"
+              ],
+              "correct": 1,
+              "a": "Roll back"
+            },
+            {
+              "id": "db-m3-a3",
+              "q": "Commit command can ensure _____________",
+              "options": [
+                "Atomicity",
+                "Consistency",
+                "Durability",
+                "Isolation"
+              ],
+              "correct": 2,
+              "a": "Durability"
+            },
+            {
+              "id": "db-m3-a4",
+              "q": "Serializability of concurrent transactions is ensured by ____________",
+              "options": [
+                "Locking",
+                "Time-stamping",
+                "Both (i) and (ii)",
+                "NOTA"
+              ],
+              "correct": 2,
+              "a": "Both (i) and (ii)"
+            },
+            {
+              "id": "db-m3-a5",
+              "q": "Which one of the following is a fundamental operation in RA?",
+              "options": [
+                "Natural Join",
+                "Division",
+                "Set Intersection",
+                "Cross Product"
+              ],
+              "correct": 3,
+              "a": "Cross Product"
+            },
+            {
+              "id": "db-m3-a6",
+              "q": "Which of the following establishes a top-to-bottom relationship amongst the items?",
+              "options": [
+                "Relational Schema",
+                "Network Schema",
+                "Hierarchical Schema",
+                "All of these"
+              ],
+              "correct": 2,
+              "a": "Hierarchical Schema"
+            },
+            {
+              "id": "db-m3-a7",
+              "q": "Which of the following is the full form of TCL?",
+              "options": [
+                "Ternary Control Language",
+                "Transmission Control Language",
+                "Transaction Control Language",
+                "Transaction Central Language"
+              ],
+              "correct": 2,
+              "a": "Transaction Control Language"
+            },
+            {
+              "id": "db-m3-a8",
+              "q": "A data dictionary does not provide information about",
+              "options": [
+                "The size of the database",
+                "Who owns it",
+                "Size of the disk storage device",
+                "How data is used"
+              ],
+              "correct": 2,
+              "a": "Size of the disk storage device"
+            },
+            {
+              "id": "db-m3-a9",
+              "q": "The relation R = (A, B, C) and set of functional dependencies, F = {A->B, B->C}, R is decomposed in 2 different ways, R1 = {A, B} and R2 = {B, C}. This is ______________",
+              "options": [
+                "Lossless-Join Decomposition",
+                "Dependency Preserving",
+                "Both (i) and (ii)",
+                "None of these"
+              ],
+              "correct": 2,
+              "a": "Both (i) and (ii)"
+            },
+            {
+              "id": "db-m3-a10",
+              "q": "Which of the following NOT a DDL statement?",
+              "options": [
+                "ALTER",
+                "DROP",
+                "CREATE",
+                "SELECT"
+              ],
+              "correct": 3,
+              "a": "SELECT"
+            }
+          ]
+        },
+        {
+          "title": "Group B \u00b7 Short Answer (Related MAKAUT PYQs \u00b7 Ungraded)",
+          "choose": 3,
+          "marks": 5,
+          "ungraded": true,
+          "questions": [
+            {
+              "id": "db-m3-b1",
+              "q": "Define and distinguish super key, candidate key, primary key and foreign key, using examples. [2011\u201312; 2012\u201313; 2013; 2015; 2016; 2017\u201318; 2023; 2025 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-011]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m3-b2",
+              "q": "Explain entity integrity and referential integrity constraints with suitable examples. [2011\u201312; 2012\u201313; 2013; 2014; 2024; 2026 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-012]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m3-b3",
+              "q": "Explain generalization, specialization and aggregation in the extended ER model. [2012\u201313; 2014; 2025 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-013]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m3-b4",
+              "q": "Differentiate DDL and DML. Classify commands such as CREATE, ALTER, INSERT, UPDATE, DELETE, GRANT and COMMIT. [2011\u201312; 2012\u201313; 2013; 2015; 2023; 2024; 2025; 2026 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U1-014]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m3-b5",
+              "q": "Explain relational algebra and its fundamental operations. Illustrate selection, projection, union, set difference and Cartesian product. [2011\u201312; 2012\u201313; 2013; 2015; 2016; 2023; 2026 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U2-001]",
+              "questionOnly": true
+            }
+          ]
+        },
+        {
+          "title": "Group C \u00b7 Long Answer (Related MAKAUT PYQs \u00b7 Ungraded)",
+          "choose": 3,
+          "marks": 15,
+          "ungraded": true,
+          "questions": [
+            {
+              "id": "db-m3-c1",
+              "q": "Define BCNF and compare it with 3NF. Decompose a relation into BCNF where required. [2012\u201313; 2013; 2014; 2015; 2016; 2017\u201318 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U2-015]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m3-c2",
+              "q": "Explain query optimization and outline the steps or objectives of optimizing a query. [2015; 2023; 2024; 2026 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U2-019]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m3-c3",
+              "q": "Differentiate dense and sparse indexes, or calculate index/block access costs for a given file organisation. [2015; 2025 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U3-002]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m3-c4",
+              "q": "Explain B-tree structure and perform insertion/deletion for a specified tree order and key sequence. [2012\u201313; 2024 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U3-003]",
+              "questionOnly": true
+            },
+            {
+              "id": "db-m3-c5",
+              "q": "Explain B+ tree organisation and perform insertion/deletion for a given order and key sequence. [2012\u201313; 2015; 2023 \u00b7 Related MAKAUT PYQ \u00b7 DBMS-U3-004]",
+              "questionOnly": true
             }
           ]
         }
