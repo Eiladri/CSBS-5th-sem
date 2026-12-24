@@ -3509,7 +3509,7 @@
        "title": "1.1 Abstraction, independence, DDL and DML",
        "objective": "Explain DBMS vs file systems, three-schema architecture, data independence, and DDL/DML.",
        "coverage": "core",
-       "notes": "rk1 covers fundamentals, abstraction, schema & 3-tier architecture; Gate Smashers (vUj-kUEC_oA, 632s) closes DDL/DML/DCL/TCL.",
+       "notes": "Transcript-verified in Riti Kumari (rk1): abstraction, schema, instance & 1/2/3-tier architectures (00:35:30\u201301:20:27); physical & logical data independence (01:34:20\u201301:44:20); DDL, DML, DQL, DCL & TCL (09:41:10\u201309:46:24).",
        "clips": [
         "db-l01-0",
         "db-l01-1",
@@ -3556,7 +3556,7 @@
        "title": "1.2 ER modelling",
        "objective": "Design ER and EER diagrams with cardinality, participation, weak entities, generalization and aggregation.",
        "coverage": "core",
-       "notes": "Creator-published Chapter 2 of KG1.",
+       "notes": "Transcript-verified in Riti Kumari (rk1, 03:44:45\u201305:41:52): ER modelling, strong/weak entities, attributes, cardinalities, total/partial participation & EER (generalization, specialization, inheritance, aggregation).",
        "clips": [
         "db-l02-0"
        ]
@@ -3587,7 +3587,7 @@
        "title": "1.3 Network, relational and object-oriented models",
        "objective": "Compare hierarchical, network, relational, and object-oriented data models.",
        "coverage": "core",
-       "notes": "Creator-published section (38:11\u201301:03:45) of NS1.",
+       "notes": "Transcript-verified in Riti Kumari (rk1): hierarchical, network, relational, ER, object-oriented & NoSQL data models (01:20:28\u201301:34:19); relational model fundamentals (06:06:39\u201306:12:56).",
        "clips": [
         "db-l03-0",
         "db-l03-1"
@@ -3626,7 +3626,7 @@
        "title": "1.4 Integrity and data operations",
        "objective": "Apply key, domain, entity integrity and referential integrity constraints.",
        "coverage": "core",
-       "notes": "Full verified video (433s) by Gate Smashers.",
+       "notes": "Transcript-verified in Riti Kumari (rk1, 02:28:48\u201303:31:44): foreign keys, referential integrity, cascading actions & all 8 integrity constraints (domain, entity, referential, key, check, null, unique, default).",
        "clips": [
         "db-l04-0"
        ]
@@ -3947,7 +3947,7 @@
        "title": "2.3 SQL3 and SQL operations",
        "objective": "Formulate DDL, DML, DCL, joins, subqueries, aggregation, views and triggers in SQL.",
        "coverage": "core",
-       "notes": "Creator-published Chapter 7 of KG1.",
+       "notes": "Transcript-verified in Riti Kumari (rk1): SQL DDL/DML basics (09:46:25\u201310:21:24); UPDATE, DELETE, ALTER, clauses, aggregates, GROUP BY/HAVING, joins, subqueries, stored procedures & views (11:05:35\u201314:27:32).",
        "clips": [
         "db-l07-0",
         "db-l07-1"
@@ -3986,7 +3986,7 @@
        "title": "2.4 MySQL, Oracle, DB2 and SQL Server",
        "objective": "Compare open-source and commercial RDBMS products (MySQL, Oracle, IBM DB2, SQL Server).",
        "coverage": "core",
-       "notes": "Creator-chaptered comparison covering MySQL (0:00), OracleDB (1:22), SQL Server (2:00) and IBM DB2 (3:52). Telusko (HmwBPO8pxZs) retained as secondary source.",
+       "notes": "Creator-chaptered comparison covering MySQL (0:00), OracleDB (1:22), SQL Server (2:00) and IBM DB2 (3:52) via Tech Explainer (te-rdbms, 484s).",
        "clips": [
         "db-l08-0"
        ]
@@ -4017,7 +4017,7 @@
        "title": "2.5 Dependencies and Armstrong axioms",
        "objective": "Compute attribute closure, minimal cover, and apply Armstrong's axioms.",
        "coverage": "core",
-       "notes": "Creator-published Chapter 3.2 of KG2.",
+       "notes": "Transcript-verified in Riti Kumari (rk1, 06:57:46\u201307:58:37): functional dependencies, Armstrong's axioms, trivial/non-trivial FDs, attribute closure, candidate keys & worked problems.",
        "clips": [
         "db-l09-0"
        ]
@@ -4048,7 +4048,7 @@
        "title": "2.6 Normalization",
        "objective": "Normalize relations through 1NF, 2NF, 3NF, BCNF and 4NF to eliminate anomalies.",
        "coverage": "core",
-       "notes": "Creator-published Chapters 4.1\u20134.2 of KG2.",
+       "notes": "Transcript-verified in Riti Kumari (rk1): normalization overview, redundancy, anomalies & denormalization (06:33:32\u201306:57:45); 1NF, 2NF, 3NF, BCNF & worked problems (07:58:38\u201308:34:26); 4NF & 5NF (08:50:21\u201308:55:46).",
        "clips": [
         "db-l10-0",
         "db-l10-1",
@@ -4095,7 +4095,7 @@
        "title": "2.7 Dependency preservation and lossless decomposition",
        "objective": "Test decompositions for lossless join and dependency preservation.",
        "coverage": "core",
-       "notes": "Creator-published Chapters 4.3\u20134.4 of KG2.",
+       "notes": "Transcript-verified in Riti Kumari (rk1): lossless-join vs lossy & dependency-preserving decomposition (08:34:27\u201308:50:20); equivalence of FD sets & minimal cover (09:12:30\u201309:28:17).",
        "clips": [
         "db-l11-0",
         "db-l11-1"
@@ -4499,7 +4499,7 @@
        "title": "3.1 Indices",
        "objective": "Differentiate primary, clustered, secondary, dense, sparse and multilevel indices.",
        "coverage": "core",
-       "notes": "Creator-published Chapter 5.1 of KG2.",
+       "notes": "Transcript-verified in Riti Kumari (rk1, 18:13:17\u201318:57:24): physical storage, file organization, sparse/dense/primary/clustering/multi-level/secondary indexing & SQL indexes.",
        "clips": [
         "db-l14-0"
        ]
@@ -4530,7 +4530,7 @@
        "title": "3.2 B-trees",
        "objective": "Construct and search B-trees and B+ trees and solve order/node numericals.",
        "coverage": "core",
-       "notes": "Creator-published Chapters 5.2\u20135.3 of KG2.",
+       "notes": "Transcript-verified in Riti Kumari (rk1, 18:57:25\u201319:33:58): B-trees (order, insertion, deletion, numericals) & B+ trees.",
        "clips": [
         "db-l15-0"
        ]
@@ -4745,7 +4745,7 @@
        "title": "4.1 ACID and schedules",
        "objective": "Explain ACID properties, transaction states, dirty read, lost update and unrepeatable read.",
        "coverage": "core",
-       "notes": "Creator-published Chapters 1.2\u20131.3 of KG2.",
+       "notes": "Transcript-verified in Riti Kumari (rk1, 15:46:42\u201316:52:22): transactions, states, ACID properties, isolation levels, concurrency anomalies & schedule types.",
        "clips": [
         "db-l17-0"
        ]
@@ -4776,7 +4776,7 @@
        "title": "4.2 Serializability",
        "objective": "Test schedules for conflict serializability, view serializability, recoverability and strictness.",
        "coverage": "core",
-       "notes": "Creator-published Chapters 1.4\u20131.6 of KG2.",
+       "notes": "Transcript-verified in Riti Kumari (rk1, 16:52:23\u201317:25:57): conflict & view serializability with worked problems.",
        "clips": [
         "db-l18-0"
        ]
@@ -4807,7 +4807,7 @@
        "title": "4.3 Locking and timestamp scheduling",
        "objective": "Apply shared/exclusive locks, two-phase locking variants and timestamp ordering.",
        "coverage": "core",
-       "notes": "Creator-published Chapters 1.7\u20131.8 of KG2.",
+       "notes": "Transcript-verified in Riti Kumari (rk1, 17:25:58\u201318:04:33): concurrency control, lock-based protocols, 2PL variants, deadlocks & timestamp ordering.",
        "clips": [
         "db-l19-0"
        ]
@@ -4877,7 +4877,7 @@
        "title": "4.5 Recovery",
        "objective": "Explain failure classification, log-based recovery (deferred/immediate update), checkpoints and undo/redo.",
        "coverage": "core",
-       "notes": "Creator-published Section 19 of NS2.",
+       "notes": "Transcript-verified in Riti Kumari (rk1, 18:04:34\u201318:08:22): database failures, recovery phases (analysis, redo, undo), backups, WAL & shadow paging.",
        "clips": [
         "db-l21-0"
        ]
@@ -5627,7 +5627,7 @@
        "title": "6.3 Distributed databases",
        "objective": "Analyze distributed DB architectures, fragmentation, replication, transparency and transactions.",
        "coverage": "core",
-       "notes": "Full verified video (428s) by CodeLucky with 11 creator chapters.",
+       "notes": "Transcript-verified in Riti Kumari (rk1, 19:33:59\u201319:53:54): distributed databases & scaling \u2014 load balancing, replication, sharding/fragmentation, caching & partitioning.",
        "clips": [
         "db-l27-0"
        ]
