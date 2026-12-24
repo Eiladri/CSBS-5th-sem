@@ -17,7 +17,7 @@ create table if not exists public.subject_notes (
   size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 52428800),
   status text not null default 'draft' check (status in ('draft','published')),
   sort_order integer not null default 0 check (sort_order >= 0),
-  created_by uuid not null default (select auth.uid()) references auth.users(id),
+  created_by uuid not null default auth.uid() references auth.users(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   published_at timestamptz
