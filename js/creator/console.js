@@ -1,5 +1,7 @@
 /* Owner tools. The database checks the owner role again on every request made here. */
 const CONSOLE_TABS=[['overview','Overview'],['students','Students'],['studio','Course Studio'],['notes','Notes Manager'],['diagnostics','Diagnostics']];
+const CONSOLE_REPO_URL='https://github.com/Eiladri/CSBS-5th-sem';
+const CONSOLE_DEPLOY_URL='https://vercel.com/design-your-life1/csbs-5th-sem/deployments';
 
 function renderConsole(tab='overview'){
  if(!account.isOwner)return '';
@@ -20,27 +22,27 @@ function renderConsoleOverview(){
  const allLessons=courses.flatMap(({k})=>k?.lessons||[]);
  const available=allLessons.filter(l=>l.clips?.length>0).length;
  const pending=allLessons.length-available;
- return `<div class="console-kpis">
-  <div class="glass console-kpi"><span class="k">Subjects</span><b>${THEORY.length}</b></div>
-  <div class="glass console-kpi"><span class="k">Chapters</span><b>${totalChapters}</b></div>
-  <div class="glass console-kpi"><span class="k">Lessons ready</span><b>${available} / ${allLessons.length}</b></div>
-  <div class="glass console-kpi"><span class="k">Pending videos</span><b>${pending}</b></div>
-  <div class="glass console-kpi"><span class="k">Approved students</span><b id="ov-students">…</b></div>
+ const kpiStrip=[
+  `Subjects: <b>${THEORY.length}</b>`,
+  `Chapters: <b>${totalChapters}</b>`,
+  `Lessons ready: <b>${available}/${allLessons.length}</b>`,
+  `Pending videos: <b>${pending}</b>`,
+  `Students: <b id="ov-students">…</b>`
+ ].join('<span class="meta-sep" aria-hidden="true">·</span>');
+ return `<section class="glass student-section console-readiness"><h3>Subject readiness</h3>${courses.map(({c,k})=>{
+  const ls=k?.lessons||[],ready=ls.filter(l=>l.clips?.length>0).length;
+  return `<div class="ready-row">${tag(c)}<div><strong>${esc(k?.title||S[c]?.[0]||c)}</strong><small class="mu">${k?`${k.units.length} chapters · ${ready}/${ls.length} lessons with video`:'Not loaded'}</small></div><button class="btn" data-go="console/studio/${c}">Edit</button></div>`;
+ }).join('')}</section>
+ <div class="home-meta-strip console-meta-strip" aria-label="Workspace summary">${kpiStrip}</div>
+ <div class="console-quick-row">
+  <button class="cta" data-go="console/studio">Open Course Studio</button>
+  <button class="btn" data-a="previewStudent">Preview as student</button>
  </div>
- <div class="glass student-section" style="margin-bottom:16px;"><h3>Quick actions</h3>
-  <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-start;">
-   <button class="cta" data-go="console/studio">Open Course Studio</button>
-   <button class="btn" data-go="console/notes">Manage notes</button>
-   <button class="btn" data-go="console/students">Manage students</button>
-   <button class="btn" data-go="console/diagnostics">Run diagnostics</button>
-   <button class="btn" data-a="previewStudent">Preview as student</button>
-  </div>
- </div>
- <section class="glass student-section" aria-labelledby="console-dev-heading" style="margin-bottom:16px;">
+ <section class="glass student-section console-dev-section" aria-labelledby="console-dev-heading">
   <h3 id="console-dev-heading">Development</h3>
-  <p class="mu" style="margin:2px 0 12px;font-size:13px;">Manage source code and deployments.</p>
+  <p class="mu console-dev-sub">Manage source code and deployments.</p>
   <div class="console-dev-grid">
-   <a class="console-dev-card" href="https://github.com/Eiladri/CSBS-5th-sem" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository — Source code, branches and pull requests (opens in a new tab)">
+   <a class="console-dev-card" href="${CONSOLE_REPO_URL}" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository — Source code, branches and pull requests (opens in a new tab)">
     <span class="console-dev-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></span>
     <span class="console-dev-body">
      <strong>GitHub Repository</strong>
@@ -48,7 +50,7 @@ function renderConsoleOverview(){
      <span class="console-dev-cta">Open repository <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></span>
     </span>
    </a>
-   <a class="console-dev-card" href="https://vercel.com/design-your-life1/csbs-5th-sem/deployments" target="_blank" rel="noopener noreferrer" aria-label="Vercel Deployments — Production builds and preview deployments (opens in a new tab)">
+   <a class="console-dev-card" href="${CONSOLE_DEPLOY_URL}" target="_blank" rel="noopener noreferrer" aria-label="Vercel Deployments — Production builds and preview deployments (opens in a new tab)">
     <span class="console-dev-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L24 22H0L12 2z"/></svg></span>
     <span class="console-dev-body">
      <strong>Vercel Deployments</strong>
@@ -57,24 +59,21 @@ function renderConsoleOverview(){
     </span>
    </a>
   </div>
- </section>
- <section class="glass student-section"><h3>Subject readiness</h3>${courses.map(({c,k})=>{
-  const ls=k?.lessons||[],ready=ls.filter(l=>l.clips?.length>0).length;
-  return `<div class="ready-row">${tag(c)}<div><strong>${esc(k?.title||S[c]?.[0]||c)}</strong><small class="mu">${k?`${k.units.length} chapters · ${ready}/${ls.length} lessons with video`:'Not loaded'}</small></div><button class="btn" data-go="console/studio">Edit</button></div>`;
- }).join('')}</section>`;
+ </section>`;
 }
 
 function renderConsoleStudents(){
- return `<div class="console-grid"><section class="glass student-section"><h3>Classmates</h3>
+ return `<section class="glass student-section"><h3>Classmates</h3>
   <p class="mu">Enter the Google address a classmate signs in with. No email is sent, so share the site link yourself.</p>
   <form id="invite-form" class="invite-form"><input id="invite-email" type="email" required maxlength="254" autocomplete="off" aria-label="Classmate’s Google email" placeholder="classmate@gmail.com"><button class="cta">Approve</button></form>
-  <div id="roster" aria-live="polite"><p class="mu">Loading the list…</p></div></section>
-  <div><section class="glass student-section"><h3>Student preview</h3><p class="mu">Opens the student site as a new classmate would see it. Your own progress is not touched.</p><button class="cta" data-a="previewStudent">Preview as student</button></section></div></div>`;
+  <div id="roster" aria-live="polite"><p class="mu">Loading the list…</p></div>
+  <div class="console-preview-row"><div><strong>Student preview</strong><p class="mu">Opens the student site as a new classmate would see it. Your own progress is not touched.</p></div><button class="btn" data-a="previewStudent">Preview as student</button></div>
+ </section>`;
 }
 
 function renderConsoleDiagnostics(){
  const courses=THEORY.map(c=>({c,k:courseView(c)||loadedCourses.get(c)}));
- return `<section class="glass student-section" style="margin-bottom:16px;"><h3>Curriculum &amp; provider status</h3>
+ return `<section class="glass student-section console-diag-status"><h3>Curriculum &amp; provider status</h3>
   ${courses.map(({c,k})=>{
    const ls=k?.lessons||[],ready=ls.filter(l=>l.clips?.length>0).length,pend=ls.length-ready;
    const providers=Object.values(k?.media||{}).map(m=>m.provider||(m.local?'private-stream/local':'private-stream')).join(', ')||'none';
@@ -107,13 +106,17 @@ function renderConsoleStudio(){
      <textarea id="cs-bulk" rows="4" placeholder="00:05:00 - 00:12:30 | Segment title&#10;00:12:30 - 00:24:10 | Next segment title" style="margin-top:8px;"></textarea>
      <button type="button" class="btn" id="cs-apply-bulk" style="margin-top:6px;">Parse &amp; load segments</button>
     </details>
-    <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-start;">
+    <div class="row studio-action-row">
      <button type="button" class="cta" id="cs-validate">Validate</button>
      <button type="button" class="btn" id="cs-preview-btn" disabled>Preview in player</button>
      <button type="button" class="btn" id="cs-export-json" disabled>Export JSON</button>
-     <button type="button" class="btn" id="cs-export-csv" disabled>Export CSV</button>
-     <button type="button" class="btn" id="cs-export-batch" disabled>Export batch JSON</button>
     </div>
+    <details class="studio-export-fold"><summary class="mu">Export options (CSV / Batch)</summary>
+     <div class="row studio-action-row">
+      <button type="button" class="btn" id="cs-export-csv" disabled>Export CSV</button>
+      <button type="button" class="btn" id="cs-export-batch" disabled>Export batch JSON</button>
+     </div>
+    </details>
     <div id="cs-output" aria-live="polite"></div>
     <div id="cs-preview-wrap" style="display:none;">
      <div class="k" style="margin-bottom:6px;">EMBEDDED PREVIEW (DOES NOT SAVE STUDENT PROGRESS)</div>
@@ -124,7 +127,7 @@ function renderConsoleStudio(){
  </div>`;
 }
 
-async function mountConsole(tab='overview'){
+async function mountConsole(tab='overview',param=''){
  if(!account.isOwner)return;
  const active=CONSOLE_TABS.some(([k])=>k===tab)?tab:'overview';
  if(active==='overview'){
@@ -165,14 +168,15 @@ async function mountConsole(tab='overview'){
   load();
   return;
  }
- if(active==='studio')mountCourseStudio();
+ if(active==='studio')mountCourseStudio(param);
  if(active==='notes'&&typeof subjectNotes!=='undefined')subjectNotes.mountManager();
 }
 
-function mountCourseStudio(){
+function mountCourseStudio(initialSubject=''){
  const root=$('#course-studio');
  if(!root||!account.isOwner)return;
  const subSel=$('#cs-subject'),tree=$('#cs-tree'),ytInput=$('#cs-yt'),segList=$('#cs-seg-list');
+ if(initialSubject&&THEORY.includes(initialSubject))subSel.value=initialSubject;
  const out=$('#cs-output'),dirtyEl=$('#cs-dirty'),cnGuard=$('#cs-cn-guard'),formArea=$('#cs-form-area');
  const btnVal=$('#cs-validate'),btnPrev=$('#cs-preview-btn'),btnJson=$('#cs-export-json'),btnCsv=$('#cs-export-csv'),btnBatch=$('#cs-export-batch');
  const getCourse=c=>courseView(c)||loadedCourses.get(c);

@@ -36,7 +36,7 @@ assert.ok(ctx.renderConsole('studio').includes('id="course-studio"'));
 assert.ok(ctx.renderConsole('students').includes('id="invite-form"'));
 assert.ok(ctx.renderConsole('diagnostics').includes('id="media-panel"'));
 
-// 3. Development shortcuts (GitHub + Vercel) on Overview for owner only
+// 3. Development shortcuts (GitHub + Vercel) on Overview for owner only, placed after Subject readiness (FE-22)
 const ovHtml=ctx.renderConsole('overview');
 assert.ok(ovHtml.includes('id="console-dev-heading"'));
 assert.ok(ovHtml.includes('Manage source code and deployments.'));
@@ -44,6 +44,23 @@ assert.ok(ovHtml.includes('href="https://github.com/Eiladri/CSBS-5th-sem" target
 assert.ok(ovHtml.includes('Open repository'));
 assert.ok(ovHtml.includes('href="https://vercel.com/design-your-life1/csbs-5th-sem/deployments" target="_blank" rel="noopener noreferrer"'));
 assert.ok(ovHtml.includes('View deployments'));
+assert.ok(ovHtml.indexOf('Subject readiness')<ovHtml.indexOf('id="console-dev-heading"'),'Development section must sit below Subject readiness');
+
+// 4. Node-level owner/student connector dock visibility (FE-26)
+const toolsBox={innerHTML:''};
+const connCtx={account:{isOwner:false},$:()=>toolsBox,esc:s=>String(s||'')};
+vm.runInNewContext(fs.readFileSync(path.join(ROOT,'js/connectors.js'),'utf8'),connCtx,{filename:'connectors.js'});
+connCtx.renderTools();
+assert.strictEqual(toolsBox.innerHTML,'','Students must not see owner connector dock');
+connCtx.account.isOwner=true;
+connCtx.renderTools();
+assert.ok(toolsBox.innerHTML.includes('connector-dock')&&toolsBox.innerHTML.includes('backup-btn'));
+for(const label of ['Drive','ChatGPT','Claude','Sigma 12','YouTube','GitHub','Vercel']){
+ assert.ok(toolsBox.innerHTML.includes(`>${label}</span>`),`Missing connector ${label}`);
+}
+assert.ok(toolsBox.innerHTML.includes('https://github.com/Eiladri/CSBS-5th-sem'));
+assert.ok(toolsBox.innerHTML.includes('https://vercel.com/design-your-life1/csbs-5th-sem/deployments'));
+assert.ok(ovHtml.indexOf('Subject readiness')<ovHtml.indexOf('console-meta-strip'),'Subject readiness must precede KPI meta strip');
 
 ctx.account.isOwner=false;
 const studentHtml=ctx.renderConsole('overview');
@@ -51,4 +68,4 @@ assert.strictEqual(studentHtml,'');
 assert.ok(!studentHtml.includes('github.com/Eiladri/CSBS-5th-sem'));
 assert.ok(!studentHtml.includes('vercel.com/design-your-life1/csbs-5th-sem/deployments'));
 
-console.log('PASS: Creator Console rendering, Development CTAs & owner-only guard checks');
+console.log('PASS: Creator Console rendering, Development CTAs, connector dock visibility & owner-only guard checks');

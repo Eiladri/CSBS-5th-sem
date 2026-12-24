@@ -401,6 +401,7 @@ const subjectNotes = (() => {
 
   // ---- In-site PDF Viewer ----
   function closeViewer() {
+    const prev = activeViewer?.previousFocus;
     if (activeViewer?.el) {
       if (document.fullscreenElement === activeViewer.el) {
         document.exitFullscreen?.().catch(() => {});
@@ -409,10 +410,12 @@ const subjectNotes = (() => {
     }
     if (activeViewer?.keyHandler) document.removeEventListener('keydown', activeViewer.keyHandler);
     activeViewer = null;
+    try { if (prev && prev.isConnected) prev.focus({ preventScroll: true }); } catch {}
   }
 
   async function openViewer(note) {
     if (!note) return;
+    const previousFocus = document.activeElement;
     closeViewer();
     const el = document.createElement('div');
     el.className = 'notes-viewer';
@@ -446,12 +449,25 @@ const subjectNotes = (() => {
         <span>${note.status === 'draft' ? 'Draft preview · owner only' : 'Published note'}</span>
       </div>`;
     document.body.appendChild(el);
+    el.querySelector('[data-nv-close]')?.focus?.({ preventScroll: true });
 
     const keyHandler = e => {
-      if (e.key === 'Escape' && document.fullscreenElement !== el) closeViewer();
+      if (e.key === 'Escape' && document.fullscreenElement !== el) {
+        closeViewer();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = [...el.querySelectorAll('button:not([disabled]), a[href]:not([hidden]), iframe, [tabindex]:not([tabindex="-1"])')]
+          .filter(n => n.offsetParent !== null || n.tagName === 'IFRAME');
+        if (!focusables.length) return;
+        const first = focusables[0], last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        else if (!el.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      }
     };
     document.addEventListener('keydown', keyHandler);
-    activeViewer = { el, note, keyHandler };
+    activeViewer = { el, note, keyHandler, previousFocus };
 
     el.querySelector('[data-nv-close]').onclick = closeViewer;
     el.querySelector('[data-nv-download]').onclick = () => downloadNote(note);
@@ -590,7 +606,7 @@ const subjectNotes = (() => {
     if (!isOwner()) return '';
     const subjects = (typeof THEORY !== 'undefined' ? THEORY : ['DB', 'CN', 'SE', 'ML', 'BS', 'ERP', 'CO']);
     return `<div class="notes-manager" id="notes-manager">
-      <section class="glass student-section">
+      <div class="notes-toolbar-bar">
         <div class="notes-toolbar">
           <label>Subject
             <select id="nm-subject">
@@ -601,45 +617,45 @@ const subjectNotes = (() => {
             <span class="notes-pill">Loading…</span>
           </div>
         </div>
-        <div id="nm-banner" style="margin-top:12px;"></div>
-      </section>
+        <div id="nm-banner"></div>
+      </div>
 
-      <section class="glass student-section">
-        <h3>Upload PDF notes</h3>
-        <p class="mu" style="margin-bottom:12px;">Select one or more PDF files (max ${formatBytes(MAX_BYTES)} each). Files are stored privately in Supabase Storage and served via short-lived links.</p>
-        <div id="nm-dropzone" class="notes-dropzone" tabindex="0" role="button" aria-label="Drag and drop PDF files or click to browse">
-          <div class="notes-dropzone-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <div class="notes-mgr-grid">
+        <section class="glass student-section notes-mgr-left">
+          <h3>Upload PDF notes</h3>
+          <p class="mu notes-mgr-hint">PDF only · max ${formatBytes(MAX_BYTES)} each · private Supabase Storage.</p>
+          <div id="nm-dropzone" class="notes-dropzone" tabindex="0" role="button" aria-label="Drag and drop PDF files or click to browse">
+            <div class="notes-dropzone-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <strong>Drag &amp; drop PDFs here</strong>
+            <small>or browse · multiple files supported</small>
+            <button type="button" class="btn" id="nm-browse">Browse files</button>
+            <input type="file" id="nm-file-input" accept=".pdf,application/pdf" multiple hidden>
           </div>
-          <strong>Drag &amp; drop PDFs here</strong>
-          <small>or click to browse your computer · PDF only · multiple files supported</small>
-          <button type="button" class="btn" id="nm-browse" style="margin-top:4px;">Browse files</button>
-          <input type="file" id="nm-file-input" accept=".pdf,application/pdf" multiple hidden>
-        </div>
 
-        <div id="nm-queue" class="notes-queue"></div>
-        <div id="nm-progress" class="notes-progress-wrap" hidden></div>
-        <div id="nm-upload-status" aria-live="polite" style="margin-top:10px;"></div>
+          <div id="nm-queue" class="notes-queue"></div>
+          <div id="nm-progress" class="notes-progress-wrap" hidden></div>
+          <div id="nm-upload-status" aria-live="polite"></div>
 
-        <div class="notes-queue-actions" id="nm-upload-actions" hidden>
-          <button type="button" class="cta" id="nm-upload-publish">Upload &amp; Publish</button>
-          <button type="button" class="btn" id="nm-upload-draft">Save as Draft</button>
-          <button type="button" class="btn" id="nm-clear-queue">Clear selection</button>
-        </div>
-      </section>
+          <div class="notes-queue-actions" id="nm-upload-actions" hidden>
+            <button type="button" class="cta" id="nm-upload-publish">Upload &amp; Publish</button>
+            <button type="button" class="btn" id="nm-upload-draft">Save as Draft</button>
+            <button type="button" class="btn" id="nm-clear-queue">Clear selection</button>
+          </div>
+        </section>
 
-      <section class="glass student-section">
-        <div class="row" style="align-items:center;margin-bottom:8px;">
-          <h3 style="margin:0;">Published documents</h3>
-          <button type="button" class="btn" id="nm-refresh">Refresh</button>
-        </div>
-        <div id="nm-published" class="notes-list"><p class="mu">Loading…</p></div>
-      </section>
-
-      <section class="glass student-section">
-        <h3 style="margin:0 0 8px;">Draft documents</h3>
-        <div id="nm-drafts" class="notes-list"><p class="mu">Loading…</p></div>
-      </section>
+        <section class="glass student-section notes-mgr-right">
+          <div class="notes-list-head">
+            <h3>Published documents</h3>
+            <button type="button" class="btn" id="nm-refresh">Refresh</button>
+          </div>
+          <div id="nm-published" class="notes-list"><p class="mu">Loading…</p></div>
+          <hr class="notes-mgr-divider">
+          <h3 class="notes-mgr-subhead">Draft documents</h3>
+          <div id="nm-drafts" class="notes-list"><p class="mu">Loading…</p></div>
+        </section>
+      </div>
 
       <input type="file" id="nm-replace-input" accept=".pdf,application/pdf" hidden>
     </div>`;

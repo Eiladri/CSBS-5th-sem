@@ -79,11 +79,11 @@ function pqBrowse(c,mode){
  const all=pyqRows(c),v=pqView(c,mode),rows=pqList(c,mode,v);
  const i=Math.max(0,rows.findIndex(q=>q.id===v.id)),page=Math.floor(i/4),q=rows[i];
  const records=all.map(q=>pyqRecord(c,q));
- const stats=[[all.length,'Total questions','#90caff',workspaceIcon('library')],[records.filter(r=>r.rating==='Confident').length,'Solved','#72e4b3',pqIcon('M4 3H20V21H4ZM7 12L11 16L17 8')],[records.filter(r=>r.rating&&r.rating!=='Confident').length,'To revise','#ffc478',pqIcon('M12 2A10 10 0 1 0 12.01 2M12 6V12L16 14')],[records.filter(r=>r.saved).length,'Saved','#d4a1ff',pqBookmark(false)]];
+ const statsMeta=[`Total: <b>${all.length}</b>`,`Solved: <b>${records.filter(r=>r.rating==='Confident').length}</b>`,`To revise: <b>${records.filter(r=>r.rating&&r.rating!=='Confident').length}</b>`,`Saved: <b>${records.filter(r=>r.saved).length}</b>`].join('<span class="meta-sep" aria-hidden="true">·</span>');
  const options=(values,label)=>[['',label],...[...new Set(values)].sort((a,b)=>a-b).map(n=>[n,n+' '+label.toLowerCase()])];
  const tabs=['All questions','Most repeated','To revise','Saved','Revision'];
  const lesson=mode.startsWith('l')?all.find(x=>x.lesson===+mode.slice(1)):null;
- return `<div class="pq-stats">${stats.map(([n,label,color,icon])=>`<div class="glass" style="--tone:${color}"><span>${icon}</span><div><strong>${n}</strong>${label}</div></div>`).join('')}</div>
+ return `<div class="home-meta-strip pq-meta-strip" aria-label="PYQ summary">${statsMeta}</div>
  <div class="pq-tools"><div class="row">${tabs.map(t=>pqAction('tab:'+t,t,t===v.tab?'chosen':'')).join('')}</div>
  <div class="row"><input type="search" data-pq-field="search" aria-label="Search questions" placeholder="Search questions…" value="${esc(v.search)}">
  ${lesson?'<b>Chapter selection</b>':pqSelect('unit',options(all.map(x=>x.unit),'Unit'),v.unit,'Unit')}

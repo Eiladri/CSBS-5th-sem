@@ -12,36 +12,50 @@ function renderStudentHome(){
  const p=account.profile(),plan=todaySessions(),first=plan[0];
  const theory=THEORY.map(c=>({c,done:completion(c),skill:mastery(c)}));
  const done=theory.reduce((s,x)=>s+x.done.done,0),total=theory.reduce((s,x)=>s+x.done.total,0);
+ const pct=total?Math.round(done/total*100):0;
  const due=revisionQueue().filter(r=>r.late).length,pace=dailyPace();
- // The next unpassed test, from the course whose exam needs attention first.
  const tested=publishedCourses().filter(k=>k.tests.length),ranked=rankedSubjects();
  const next=ranked.map(c=>tested.find(k=>k.subject===c)).filter(Boolean).map(k=>({k,t:k.tests.find(t=>!testPassed(k,t))})).find(x=>x.t);
- const allPassed='All '+(tested.length===1?tested[0].subject+' ':'')+'tests passed';
+ const labsCount=typeof LABS!=='undefined'?LABS.length:3;
  const start=`<section class="glass featured-course student-start"><div><div class="k">Start with this</div>
-   <h3>${first?esc(first.title):'You are up to date'}</h3><p class="mu">${first?esc(S[first.c][0])+'. The site keeps your place, so you can stop at any time.':'Use the practice bank to stay sharp.'}</p>
+   <h3>${first?esc(first.title):'You are up to date'}</h3><p class="mu">${first?esc(S[first.c][0])+'. Progress saves automatically so you can stop any time.':'Use the practice bank to stay sharp.'}</p>
    <button class="cta" data-go="${first?esc(first.go):'bank'}">${first?'Start studying →':'Open practice →'}</button></div></section>`;
- return `<section class="workspace-banner">
-   <div class="face account-avatar" role="img" aria-label="Your profile photo">${account.avatar()}</div>
-   <div class="workspace-identity"><div class="k">CSBS · Semester 05</div>
-    <h1>${greeting()}, ${esc(p.name.split(/\s+/)[0])}</h1><p>${p.college?esc(p.college):'Your private study space'}</p></div>
-   <div data-exams="banner">${examBanner()}</div>
-  </section>
-  <div class="student-focus">
-   <div>${currentStudy()?continueCard():start}
-   <div class="stat-row">
-   ${statTile('Coverage',Math.round(done/total*100)+'%',done+' of '+total+' lessons and topics','progress')}
-   ${statTile('Daily pace',nextExam()?pace:'—',nextExam()?(pace===1?'lesson or topic':'lessons or topics')+' a day before the exams':'Exams finished','subjects')}
-   ${statTile('Revision due',due,due?'Do these first':'Nothing waiting','revision')}
-   ${tested.length?statTile('Next test',next?next.k.subject+' '+next.t.unit:'—',next?esc(next.t.unitTitle):allPassed,next?coursePath(next.k.subject,next.t.id):'bank'):''}
-   </div></div>
-   <section class="glass plan-card"><h3>Today’s sessions</h3><p class="mu">Picked from your exam dates and what you have left.</p>${plan.map(planRow).join('')||'<p>Nothing is due today.</p>'}</section>
+ const metaItems=[
+  `<button class="meta-link" data-go="progress">Coverage: <b>${pct}%</b> (${done}/${total})</button>`,
+  `<button class="meta-link" data-go="subjects">Pace: <b>${nextExam()?pace+' / day':'Done'}</b></button>`,
+  `<button class="meta-link" data-go="revision">Revision due: <b>${due}</b></button>`
+ ];
+ if(tested.length)metaItems.push(`<button class="meta-link" data-go="${next?coursePath(next.k.subject,next.t.id):'bank'}">Next test: <b>${next?esc(next.k.subject+' '+next.t.unit):'All passed'}</b></button>`);
+ return `<div class="home-shell">
+  <div class="home-top-line">
+   <div class="home-greeting">
+    <div class="face account-avatar home-avatar" role="img" aria-label="Your profile photo">${account.avatar()}</div>
+    <div><h1>${greeting()}, ${esc(p.name.split(/\s+/)[0])}</h1><p class="mu">${p.college?esc(p.college):'CSBS Semester 05'}</p></div>
+   </div>
+   <div class="home-exam-slot">${examChip()}</div>
   </div>
-  <section data-exams="strip">${examStrip()}</section>
-  <div class="workspace-heading"><h2>My subjects</h2><button data-go="subjects">All subjects →</button></div>
-  <div class="workspace-subjects">${theory.map(({c,done})=>`<button class="glass hv" style="--subject:${S[c][2]}" data-go="subjects/${c}">
-    <span class="subject-symbol">${workspaceIcon(c)}</span><span class="k">${courseStatus(c)[0]}</span>
-    <strong>${esc(S[c][0])}</strong><span class="mu">${done.done}/${done.total} done</span>${bar(done.p,S[c][2])}</button>`).join('')}
-   <button class="glass hv" style="--subject:#ffb08a" data-go="labs"><span class="subject-symbol">${workspaceIcon('labs')}</span><span class="k">3 labs</span><strong>Practicals</strong></button></div>`;
+  <div class="student-focus">
+   <div class="home-primary">${currentStudy()?continueCard():start}</div>
+   <section class="glass plan-card"><h3>Today’s sessions</h3>${plan.map(planRow).join('')||'<p class="mu">Nothing is due today.</p>'}</section>
+  </div>
+  <div class="home-meta-strip" aria-label="Study summary">${metaItems.join('<span class="meta-sep" aria-hidden="true">·</span>')}</div>
+  <section class="glass home-subjects-list">
+   <div class="home-list-head"><h2>My subjects</h2><button class="text-link" data-go="subjects">All subjects →</button></div>
+   <div class="subject-rows">
+    ${theory.map(({c,done:d})=>`<button class="subject-row-item" style="--subject:${S[c][2]}" data-go="subjects/${c}">
+     <span class="subject-symbol">${workspaceIcon(c)}</span>
+     <span class="subject-row-body"><strong>${esc(S[c][0])}</strong><small class="mu">${courseStatus(c)[0]} · ${d.done}/${d.total} done · ${d.p}%</small></span>
+     <span class="subject-row-bar">${bar(d.p,S[c][2])}</span>
+     <span class="subject-row-arrow" aria-hidden="true">→</span>
+    </button>`).join('')}
+    <button class="subject-row-item" style="--subject:#ffb08a" data-go="labs">
+     <span class="subject-symbol">${workspaceIcon('labs')}</span>
+     <span class="subject-row-body"><strong>Practicals</strong><small class="mu">${labsCount} labs</small></span>
+     <span class="subject-row-arrow" aria-hidden="true">→</span>
+    </button>
+   </div>
+  </section>
+ </div>`;
 }
 
 function renderRevision(){
@@ -68,12 +82,12 @@ function renderProgress(){
   if(Number.isFinite(s))results.push([k.subject,x.title,s,x.total,coursePath(k.subject,x.id)]);
  for(const c of THEORY)for(const h of pyqState(c).history||[])results.push([c,h.title,h.score,h.total,'bank/'+c+'/test']);
  return head('My progress','Completion shows what you have covered. Mastery shows what you can do without help. They are counted separately.')+
- `<div class="glass progress-table" role="table" aria-label="Progress by subject"><div class="progress-head" role="row"><span role="columnheader">Subject</span><span role="columnheader">Completion</span><span role="columnheader">Mastery</span><span role="columnheader">Previous-year questions</span></div>
+ `<div class="glass progress-table-wrap"><table class="progress-table-el" aria-label="Progress by subject"><thead><tr><th scope="col">Subject</th><th scope="col">Completion</th><th scope="col">Mastery</th><th scope="col">Previous-year questions</th></tr></thead><tbody>
  ${THEORY.map(c=>{const d=completion(c),m=mastery(c),q=pyqRows(c),sure=q.filter(x=>pyqRecord(c,x).rating==='Confident').length;
-  return `<div role="row"><span role="cell"><button data-go="subjects/${c}">${esc(S[c][0])}</button><small class="mu">${courseStatus(c)[0]}</small></span>
-  <span role="cell" data-label="Completion"><b>${d.p}%</b><small class="mu">${d.done}/${d.total} done</small>${bar(d.p,S[c][2])}</span>
-  <span role="cell" data-label="Mastery"><b>${m.p}%</b><small class="mu">${m.label}</small>${bar(m.p,'#72e4b3')}</span>
-  <span role="cell" data-label="Previous-year questions">${q.length?`<b>${sure}/${q.length}</b><small class="mu">confident</small>`:'<small class="mu">Not added yet</small>'}</span></div>`}).join('')}</div>
+  return `<tr><td><button class="text-link" data-go="subjects/${c}">${esc(S[c][0])}</button><small class="mu" style="display:block">${courseStatus(c)[0]}</small></td>
+  <td data-label="Completion"><b>${d.p}%</b> <small class="mu">${d.done}/${d.total} done</small>${bar(d.p,S[c][2])}</td>
+  <td data-label="Mastery"><b>${m.p}%</b> <small class="mu">${m.label}</small>${bar(m.p,'#72e4b3')}</td>
+  <td data-label="Previous-year questions">${q.length?`<b>${sure}/${q.length}</b> <small class="mu">confident</small>`:'<small class="mu">Not added yet</small>'}</td></tr>`}).join('')}</tbody></table></div>
  <div class="g g2 progress-foot"><section class="glass student-section"><h3>Results</h3>${results.map(([c,t,s,n,go])=>`<div class="review-row" style="--c:${S[c][2]}">${tag(c)}<div><strong>${esc(t)}</strong><small class="mu">Marked by you</small></div><b>${esc(s)}/${esc(n)}</b><button data-go="${esc(go)}">Open</button></div>`).join('')||'<p class="mu">Your latest test and mock scores appear here.</p>'}</section>
  <section class="glass student-section"><h3>Study days</h3><p><b class="big">${days}</b> ${days===1?'day':'days'} with recorded study.</p><p class="mu">Your progress saves to your account. You can also keep your own copy.</p><button data-a="backup">↓ Download a copy</button></section></div>`;
 }

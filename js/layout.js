@@ -101,6 +101,6 @@ function layoutPage(main,page){
  const deck=content.querySelector('.course-deck');
  if(deck){
   const clips=content.querySelector('.course-clips');
-  groupCards([deck,clips],'video-layout');
+  if(clips&&!clips.closest('[data-ltab-panel]'))groupCards([deck,clips],'video-layout');
  }
 }

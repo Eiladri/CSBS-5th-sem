@@ -5,23 +5,34 @@
 .subject-back button{border:none;background:none;padding:6px 0;color:var(--mu)}
 .subject-back button+button{border-left:1px solid var(--line);padding-left:14px;margin-left:6px}
 .subject-back button:hover{color:var(--m)}
-.subject-tabs{border-bottom:1px solid var(--line);margin-bottom:20px;gap:4px}
-.subject-tabs button{border:0;background:none;color:var(--mu);border-radius:8px 8px 0 0;padding:12px 15px}
-.subject-tabs button:hover,.subject-tabs button[aria-current]{color:var(--m);background:rgba(158,240,184,.07)}
-.subject-tabs button[aria-current]{box-shadow:inset 0 -2px var(--m)}
+.subject-tabs{border-bottom:1px solid var(--line);margin-bottom:14px;gap:4px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.subject-tabs button{border:0;background:none;color:var(--mu);border-radius:8px 8px 0 0;padding:10px 13px;white-space:nowrap;flex:none;font-size:13.5px}
+.subject-tabs button:hover,.subject-tabs button[aria-current]{color:var(--ink);background:rgba(255,176,138,.09)}
+.subject-tabs button[aria-current]{box-shadow:inset 0 -2px var(--accent,#ffb08a);font-weight:600}
 .subject-content,.subject-content>*{min-width:0}
-.subject-content{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.subject-content{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .subject-content .subject-grid,.subject-content .learning-path{margin:0}
-.subject-next{justify-content:space-between;gap:20px}
+.subject-next{justify-content:space-between;gap:16px}
 .subject-next>div{flex:1 1 240px}
-.subject-next h3{margin:8px 0}
+.subject-next h3{margin:6px 0}
 .subject-next p{margin:0}
 .subject-shell .subject-heading{align-items:center}
 .subject-shell .subject-heading>div{min-width:0;overflow-wrap:anywhere}
 .subject-shell .path-unit-label{min-width:0;overflow-wrap:anywhere}
 @media(max-width:720px){
- .subject-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:6px}
- .subject-tabs button{font-size:12px;padding:10px 1px;border-radius:7px}
+ .subject-tabs{padding-bottom:2px;gap:2px}
+ .subject-tabs button{font-size:12.5px;padding:9px 11px;min-height:38px}
  .subject-next .cta{width:100%}
- .subject-heading h2{font-size:26px}
+ .subject-heading h2{font-size:24px}
 }
+.subject-heading-compact{margin:8px 0 12px;gap:10px 16px;align-items:center}
+.subject-heading-compact h2{margin:2px 0;font-size:clamp(22px,2.3vw,28px)}
+.subject-meta-line{font-size:12.5px}
+.subject-heading-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.subject-heading-right .subject-exam{margin:0;padding:6px 12px;font-size:12px;border-radius:999px;background:#141821cc;border:1px solid var(--line)}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:#ffffff14;color:var(--b);font-size:10.5px;font-weight:600}
+.topic-only-note{margin:0;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);color:var(--mu);font-size:13px;background:#10141c66}
+.course-list-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.course-list-head h3,.course-list-head p{margin:0}
+.course-list-head p{margin-top:3px;font-size:12.5px}
+.subject-dir-foot{margin-top:12px}

@@ -7,16 +7,24 @@ const totalMinutes=ls=>ls.reduce((s,l)=>s+(l.minutes||0),0);
 function courseFocus(k,focus){
  return {lesson:k.lessons.find(l=>l.id===focus),test:k.tests.find(t=>t.id===focus),mock:k.mocks.find(m=>m.id===focus)};
 }
+document.addEventListener?.('click',e=>{
+ const b=e.target?.closest?.('[data-a="toggleAllChapters"]');if(!b)return;
+ const list=b.closest('.course-list');if(!list)return;
+ const items=[...list.querySelectorAll('details.path-unit')];
+ const openAll=items.some(d=>!d.open);
+ items.forEach(d=>d.open=openAll);
+ b.textContent=openAll?'Collapse all':'Expand all';
+});
 function lessonSteps(l){
  return [['learn','Learn'],l.practice&&['write','Practise'],l.quiz.length&&['recall','Recall']].filter(Boolean);
 }
 
 function courseMetrics(k){
- const p=courseProgress(k),same=(list,key)=>new Set(list.map(x=>x[key])).size===1;
- const cards=[[progressName(k),p.p+'%',p.label],['Lessons',p.done+'/'+p.total,p.total+' guided lessons']];
- if(k.tests.length)cards.push(['Mastery tests',k.tests.filter(t=>testPassed(k,t)).length+'/'+k.tests.length,same(k.tests,'pass')&&same(k.tests,'total')?'Target '+k.tests[0].pass+'/'+k.tests[0].total+' each':'Each test shows its pass mark']);
- if(k.mocks.length)cards.push([same(k.mocks,'pass')?'Mocks ≥'+k.mocks[0].pass:'Mocks passed',k.mocks.filter(m=>mockScore(k,m)>=m.pass).length+'/'+k.mocks.length,k.target?'Exam target '+k.target:'Marked by you']);
- return '<div class="g g'+cards.length+' course-kpis">'+cards.map(([a,b,c])=>'<div class="glass"><div class="k">'+esc(a)+'</div><div class="big">'+b+'</div><p class="mu">'+esc(c)+'</p></div>').join('')+'</div>';
+ const p=courseProgress(k);
+ const items=[`${progressName(k)}: <b>${p.p}%</b> (${p.done}/${p.total})`];
+ if(k.tests.length)items.push(`Tests: <b>${k.tests.filter(t=>testPassed(k,t)).length}/${k.tests.length}</b>`);
+ if(k.mocks.length)items.push(`Mocks: <b>${k.mocks.filter(m=>mockScore(k,m)>=m.pass).length}/${k.mocks.length}</b>`);
+ return `<div class="home-meta-strip course-kpi-strip" aria-label="Course progress summary">${items.join('<span class="meta-sep" aria-hidden="true">·</span>')}</div>`;
 }
 function courseActivity(l){
  const parts=[l.resources.length?'Read':l.clips.length?'Watch':'',l.practice?'practise':'',l.quiz.length?'check recall':''].filter(Boolean);
@@ -25,8 +33,10 @@ function courseActivity(l){
 }
 function courseOverview(k){
  const next=latestClip(k)?.lesson||courseNext(k);
+ const topicOnly=k.lessons.every(l=>!l.clips?.length);
+ const framing=topicOnly?'<p class="topic-only-note">Topics &amp; exercises — no videos yet for this subject.</p>':'';
  return subjectNext(k.subject,next?.id||(k.tests.length||k.mocks.length?'assessments':'revision'),next?.title||(k.tests.length||k.mocks.length?'Complete assessments and mocks':'Review your lessons'),
- next?`Chapter ${next.unit}${minutesLabel(next)} · ${courseActivity(next)}`:'All lessons complete')+courseMetrics(k)+courseChapters(k,true);
+ next?`Chapter ${next.unit}${minutesLabel(next)} · ${courseActivity(next)}`:'All lessons complete')+courseMetrics(k)+framing+courseChapters(k,true);
 }
 function courseSize(k){
  const topics=k.lessons.reduce((s,l)=>s+l.topics.length,0),minutes=totalMinutes(k.lessons),mock=k.mocks.reduce((s,m)=>s+m.minutes,0);
@@ -36,7 +46,7 @@ function courseSize(k){
 }
 function courseChapters(k,compact=false){
  const c=k.subject,next=courseNext(k),done=l=>lessonDone(k,l);
- return '<div class="glass course-list"><h3>Course curriculum</h3><p class="mu">'+courseSize(k)+'</p>'+
+ return '<div class="glass course-list"><div class="course-list-head"><div><h3>Course curriculum</h3><p class="mu">'+courseSize(k)+'</p></div><button type="button" class="text-link" data-a="toggleAllChapters" aria-label="Expand or collapse all chapters">Expand all</button></div>'+
  k.units.map(u=>{
   const ls=u.lessons,n=ls.filter(done).length,percent=ls.length?n/ls.length*100:0;
   const extras=[pyqRows(c).some(q=>q.unit===u.number)?pyqButton(c,'u'+u.number,'Chapter PYQs'):'',...u.resources.map(r=>resourceLink(k,r)),u.test?courseLink(c,u.test.id,'Chapter '+u.number+' mastery test'):''].filter(Boolean).join(' ');
@@ -69,33 +79,58 @@ function courseQuiz(l,record){
  return '<form id="course-quiz"><div class="course-question-list">'+l.quiz.map(t=>'<fieldset><legend>'+esc(t.quiz.q)+'</legend>'+t.quiz.options.map((o,j)=>'<label class="ck"><input type="radio" name="q'+esc(t.id)+'" value="'+j+'" required '+(record.answers?.[t.id]===j?'checked':'')+'><span>'+esc(o)+'</span></label>').join('')+(record.answers&&Object.hasOwn(record.answers,t.id)?'<p class="course-feedback '+(record.answers[t.id]===t.quiz.correct?'good':'bad')+'">'+(record.answers[t.id]===t.quiz.correct?'Correct. ':'Review. ')+esc(t.quiz.why)+'</p>':'')+'</fieldset>').join('')+'</div><button class="cta" type="submit">Check recall</button> '+(Number.isFinite(record.score)?'<strong>'+record.score+'/'+l.quiz.length+'</strong>':'')+'</form>';
 }
 const clipButton=offset=>offset?'Resume · '+clockTime(Math.floor(offset)):'Play segment';
+function renderIdleDeck(k,lesson,selected){
+ const clips=lesson.clips||[];
+ if(!clips.length){
+  return `<div class="course-pending-row" role="status">
+   <span class="course-pending-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg></span>
+   <div><strong>Video resource pending</strong><p class="mu">This lesson’s lecture has not been added yet. Use the overview, notes, or practice sections below.</p></div>
+  </div>`;
+ }
+ const clip=clips[selected]||clips[0],thumb=clip.thumb,hasEnd=Number.isFinite(clip.end);
+ const offset=hasEnd?Math.max(0,clipPosition(k,clip)-clip.start):0;
+ const doneSeg=!!courseState(k.subject).playback[clip.id]?.watched;
+ const verb=offset>0?'resume':doneSeg?'replay':'start';
+ const atLabel=offset>0?clockTime(Math.floor(offset)):'';
+ const durStr=hasEnd?clockTime(Math.floor(clip.end-clip.start)):'';
+ const btnText=verb==='resume'?`Resume · ${atLabel}`:verb==='replay'?`Replay${durStr?' · '+durStr:''}`:`Start${durStr?' · '+durStr:''}`;
+ const ariaLabel=`${verb==='resume'?'Resume at '+atLabel:verb==='replay'?'Replay':'Start'} segment ${selected+1}: ${clip.title||lesson.title}${durStr?', '+durStr:''}`;
+ const coverHtml=thumb
+  ?`<img src="${esc(thumb)}" alt="${esc(clip.title||lesson.title)}" width="1280" height="720" loading="lazy" decoding="async">`
+  :(typeof segmentCover==='function'?segmentCover(k,lesson,clip,selected,{verb,atLabel}):`<div class="course-cover-meta"><strong>${esc(clip.title||lesson.title)}</strong></div>`);
+ const play=`<button type="button" class="cta cover-play" data-course-clip="${selected}" aria-label="${esc(ariaLabel)}">▶ ${esc(btnText)}</button>`;
+ const metaRow=typeof coverMetaRow==='function'?coverMetaRow(k,clip):'';
+ return `<div class="course-deck"><div id="course-player" class="course-player"><div class="course-cover${thumb?' course-poster':' course-generated'}" data-clip-id="${esc(clip.id)}">${coverHtml}${play}</div></div></div>${metaRow}`;
+}
+function renderSegmentList(k,lesson){
+ const clips=lesson.clips||[];
+ // Single-segment lessons skip the redundant segment list and duplicate Play button (FE-02).
+ if(clips.length<=1)return '';
+ const c=k.subject,recent=latestClip(k,[lesson]),activeIdx=recent?.index??0;
+ return `<div class="course-clips" role="region" aria-label="Lesson segments"${clips.length>6?' tabindex="0"':''}>`+clips.map((clip,i)=>{
+  const hasEnd=Number.isFinite(clip.end);
+  const offset=hasEnd?Math.max(0,clipPosition(k,clip)-clip.start):0,length=hasEnd?clip.end-clip.start:0,from=clip.sourceStart??clip.start;
+  const range=hasEnd?clockTime(from)+' – '+clockTime(clip.sourceEnd??from+length):'Full video';
+  const durTxt=hasEnd?Math.ceil(length/60)+' min':'natural length';
+  const doneSeg=!!courseState(c).playback[clip.id]?.watched;
+  const chip=clip.thumb
+   ?`<img class="course-preview" src="${esc(clip.thumb)}" alt="" width="1280" height="720" loading="lazy" decoding="async">`
+   :(typeof segmentCover==='function'?segmentCover(k,lesson,clip,i,{},{mini:true}):'');
+  return `<div class="course-clip${i===activeIdx?' is-active':''}${doneSeg?' is-done':''}">
+   ${chip}
+   <div class="course-clip-info"><div class="k">Segment ${i+1}${doneSeg?' · Completed':''}</div><strong>${clip.title?esc(clip.title):range}</strong><small class="mu">${clip.title?range+' · ':''}${durTxt}</small>${hasEnd?`<progress aria-label="Segment ${i+1} playback" max="${length}" value="${offset}"></progress>`:`<progress aria-label="Segment ${i+1} playback" max="1" value="${doneSeg?1:0}"></progress>`}</div>
+   <button type="button" data-course-clip="${i}">${clipButton(offset)}</button>
+  </div>`;
+ }).join('')+`</div>`;
+}
 function courseSegments(k,lesson){
- const {clips}=lesson,recent=latestClip(k,[lesson]),selected=recent?.index??0,clip=clips[selected],thumb=clip.thumb;
- const label=recent?'Resume learning · '+recent.time:'Start learning';
- const from=clip.sourceStart??clip.start,length=clip.end-clip.start,range=clockTime(from)+' – '+clockTime(clip.sourceEnd??from+length);
- const play=thumb
-  ?`<button class="cta" data-course-clip="${selected}">▶ ${recent?'Resume · '+recent.time:'Play segment '+(selected+1)}</button>`
-  :`<button class="cta" data-course-clip="${selected}" aria-label="${esc(label)}">▶</button>`;
- const idleMeta=`<div class="course-cover-meta"><span class="k">Segment ${selected+1} of ${clips.length}</span><strong>${esc(label)}</strong><span class="mu">${k.source?esc(k.source)+' · ':''}${clockTime(length)} (${range})</span></div>`;
- const player=`<div class="course-deck"><div class="k">CSBS · LESSON PLAYER</div>
- <div id="course-player" class="course-player"><div class="course-cover${thumb?' course-poster':''}">
- ${thumb?`<img src="${esc(thumb)}" alt="${esc(lesson.title)}">${play}`:`${play}${idleMeta}`}
- </div></div></div>`;
- return player+'<div class="course-keys mu">Space · Play / pause &nbsp; ← / → · Skip 10s &nbsp; F · Fullscreen</div><div class="course-clips">'+clips.map((clip,i)=>{
-   const offset=clipPosition(k,clip)-clip.start,length=clip.end-clip.start,from=clip.sourceStart??clip.start;
-   const range=clockTime(from)+' – '+clockTime(clip.sourceEnd??from+length);
-   return `
-   <div class="course-clip">
-     ${clip.thumb?`<img class="course-preview" src="${esc(clip.thumb)}" alt="">`:''}
-     <div><div class="k">Segment ${i+1}</div><strong>${clip.title?esc(clip.title):range}</strong>
-       <small class="mu"> · ${clip.title?range+' · ':''}${Math.ceil(length/60)} min at 1×</small>
-       <progress aria-label="Segment ${i+1} playback" max="${length}" value="${offset}"></progress></div>
-     <button data-course-clip="${i}">${clipButton(offset)}</button>
-   </div>`}).join('')+'</div>';
+ const recent=latestClip(k,[lesson]),selected=recent?.index??0;
+ return renderIdleDeck(k,lesson,selected)+renderSegmentList(k,lesson);
 }
 function highlightSegment(k,lesson,index){
+ document.querySelectorAll('.course-clips .course-clip').forEach((row,i)=>row.classList.toggle('is-active',i===index));
  document.querySelectorAll('.course-clips button').forEach((button,i)=>{
-  const clip=lesson.clips[i],offset=clipPosition(k,clip)-clip.start;
+  const clip=lesson.clips[i],offset=Number.isFinite(clip.end)?Math.max(0,clipPosition(k,clip)-clip.start):0;
   button.dataset.restart=String(i===index);
   button.textContent=i===index?'Restart segment':clipButton(offset);
   button.classList.toggle('cta',i===index);
@@ -157,46 +192,41 @@ function courseLesson(k,l){
  const c=k.subject,r=courseState(c).lessons[l.id]||{},index=k.lessons.indexOf(l),steps=lessonSteps(l),last=steps.at(-1)[0];
  const step=steps.find(([key])=>key===route.split('/')[3])?.[0]||'learn',visible=key=>key===step?'':' hidden';
  const number=key=>steps.findIndex(([x])=>x===key)+1;
+ const finishRow=disabled=>`<div class="lesson-quick-nav">
+  <button class="cta" data-course-finish ${disabled?'disabled':''}>${r.completed?'Completed':'Mark complete'}</button>
+  <span class="lesson-quick-links">${courseLink(c,k.lessons[index-1]?.id||'overview','← Prev')}${courseLink(c,'chapters','Curriculum')}${courseLink(c,k.lessons[index+1]?.id||'assessments',index+1<k.lessons.length?'Next →':'Assessments →')}</span>
+ </div>`;
+ const notesLink=typeof subjectNotes!=='undefined'&&subjectNotes.hasPublished(c)?`<div class="lesson-notes-hint"><button type="button" class="text-link" data-go="subjects/${c}/notes">Subject notes &amp; PDFs →</button></div>`:'';
  const useFourTabs=(k.questions||[]).some(q=>q.lessonId);
  if(useFourTabs){
   const mcqs=lessonMcqs(k,l),pyqs=lessonPyqs(k,l);
-  const segList=l.clips.map((clip,i)=>{
-   const hasEnd=Number.isFinite(clip.end);
-   const offset=hasEnd?Math.max(0,clipPosition(k,clip)-clip.start):0,length=hasEnd?clip.end-clip.start:0,from=clip.sourceStart??clip.start;
-   const range=hasEnd?clockTime(from)+' – '+clockTime(clip.sourceEnd??from+length):'Full video';
-   const durTxt=hasEnd?Math.ceil(length/60)+' min':'natural length';
-   const doneSeg=courseState(c).playback[clip.id]?.watched;
-   return `<div class="course-clip"><div><div class="k">Segment ${i+1}${doneSeg?' · Completed':''}</div><strong>${esc(clip.title||range)}</strong><small class="mu"> · ${range} · ${durTxt}</small>${hasEnd?`<progress aria-label="Segment ${i+1} playback" max="${length}" value="${offset}"></progress>`:`<progress aria-label="Segment ${i+1} playback" max="1" value="${doneSeg?1:0}"></progress>`}</div><button data-course-clip="${i}">${clipButton(offset)}</button></div>`;
-  }).join('');
-  const objHtml=l.topics.length?'<ul>'+l.topics.map(t=>'<li><strong>'+esc(t.title)+'</strong>'+(t.objective?' — '+esc(t.objective):'')+'</li>').join('')+'</ul>':'';
-  const playerBlock=l.clips.length
-   ?(()=>{const recent=latestClip(k,[l]),sel=recent?.index??0,clip=l.clips[sel],hasEnd=Number.isFinite(clip.end),len=hasEnd?clip.end-clip.start:0,from=clip.sourceStart??clip.start,meta=hasEnd?`${clockTime(len)} (${clockTime(from)} – ${clockTime(clip.sourceEnd??from+len)})`:'Full video',lbl=recent?'Resume learning · '+recent.time:'Start learning';
-     return `<div class="course-deck"><div class="k">CSBS · LESSON PLAYER</div><div id="course-player" class="course-player"><div class="course-cover"><button class="cta" data-course-clip="${sel}" aria-label="${esc(lbl)}">▶</button><div class="course-cover-meta"><span class="k">Segment ${sel+1} of ${l.clips.length}</span><strong>${esc(lbl)}</strong><span class="mu">${meta}</span></div></div></div></div>`;})()
-   :`<div class="course-deck"><div class="k">CSBS · LESSON PLAYER</div><div id="course-player" class="course-player"><div class="course-cover"><h3>${esc(l.title)}</h3><p class="mu">Video resource pending. This lesson will be available once its lecture has been added.</p></div></div></div>`;
-  return `<section class="glass course-learn-header"><div class="k">CHAPTER ${l.unit} · ${esc(l.id)} · ${index+1}/${k.lessons.length}</div><h2>${esc(l.title)}</h2></section>`+
-  `<section class="glass course-video-section">${playerBlock}`+
+  const recent=latestClip(k,[l]),sel=recent?.index??0;
+  const objHtml=l.topics.length?'<ul class="lesson-obj-list">'+l.topics.map(t=>'<li><strong>'+esc(t.title)+'</strong>'+(t.objective?' — '+esc(t.objective):'')+'</li>').join('')+'</ul>':'';
+  const playerBlock=renderIdleDeck(k,l,sel);
+  const segListHtml=renderSegmentList(k,l);
+  return `<section class="course-learn-header-compact"><div class="k">CH ${l.unit} · ${esc(l.id)} · ${index+1}/${k.lessons.length}</div><h2>${esc(l.title)}</h2></section>`+
+  `<section class="glass course-video-section">${playerBlock}${finishRow(r.completed)}`+
   `<div class="lesson-tabs" role="tablist" aria-label="Lesson content">`+
-   `<button type="button" role="tab" data-ltab="overview" aria-selected="true">Overview</button>`+
-   `<button type="button" role="tab" data-ltab="practice" aria-selected="false">Practice (${mcqs.length})</button>`+
-   `<button type="button" role="tab" data-ltab="pyqs" aria-selected="false">PYQs (${pyqs.length})</button>`+
+   `<button type="button" role="tab" id="ltab-overview" aria-controls="ltab-panel-overview" tabindex="0" data-ltab="overview" aria-selected="true">Overview</button>`+
+   `<button type="button" role="tab" id="ltab-practice" aria-controls="ltab-panel-practice" tabindex="-1" data-ltab="practice" aria-selected="false">Practice (${mcqs.length})</button>`+
+   `<button type="button" role="tab" id="ltab-pyqs" aria-controls="ltab-panel-pyqs" tabindex="-1" data-ltab="pyqs" aria-selected="false">PYQs (${pyqs.length})</button>`+
   `</div>`+
-  `<div class="lesson-tab-panel" role="tabpanel" data-ltab-panel="overview">${objHtml}<div class="course-clips">${segList}</div></div>`+
-  `<div class="lesson-tab-panel" role="tabpanel" data-ltab-panel="practice" hidden>${renderLessonPractice(mcqs,r.mcqAnswers||{})}</div>`+
-  `<div class="lesson-tab-panel" role="tabpanel" data-ltab-panel="pyqs" hidden>${renderLessonPyqs(pyqs)}</div>`+
-  `</section>`+
-  `<section class="glass"><div class="row"><div><h3>${r.completed?'Lesson completed':'Finish the lesson'}</h3><p class="mu">${r.completed?'Revision scheduled from '+esc(r.completedDate||'today'):'Mark once studied. Records coverage, not mastery.'}</p></div><button class="cta" data-course-finish ${r.completed?'disabled':''}>${r.completed?'Completed':'Mark complete'}</button></div><div class="row">${courseLink(c,k.lessons[index-1]?.id||'overview','Previous')}${courseLink(c,'chapters','Curriculum')}${courseLink(c,k.lessons[index+1]?.id||'assessments',index+1<k.lessons.length?'Next lesson':'Assessments')}</div></section>`;
+  `<div class="lesson-tab-panel" role="tabpanel" id="ltab-panel-overview" aria-labelledby="ltab-overview" data-ltab-panel="overview">${objHtml}${notesLink}${segListHtml}</div>`+
+  `<div class="lesson-tab-panel" role="tabpanel" id="ltab-panel-practice" aria-labelledby="ltab-practice" data-ltab-panel="practice" hidden>${renderLessonPractice(mcqs,r.mcqAnswers||{})}</div>`+
+  `<div class="lesson-tab-panel" role="tabpanel" id="ltab-panel-pyqs" aria-labelledby="ltab-pyqs" data-ltab-panel="pyqs" hidden>${renderLessonPyqs(pyqs)}</div>`+
+  `</section>`;
  }
  const controls=steps.map(([key,label],i)=>`<button data-go="${coursePath(c,l.id+'/'+key)}" data-course-step="${key}" ${step===key?'aria-current="step"':''}>${i+1} · ${label}</button>`).join('');
- const after=steps[1]&&courseLink(c,l.id+'/'+steps[1][0],steps[1][0]==='write'?'Continue to practice →':'Continue to recall →','cta');
+ const after=steps[1]&&courseLink(c,l.id+'/'+steps[1][0],steps[1][0]==='write'?'Continue to practice →':'Continue to recall →','btn');
  const todo=[l.practice?'complete written practice':'',l.quiz.length?'pass all recall items':''].filter(Boolean).join(' and ');
- const objectives=l.topics.length?'<details><summary>Study objectives</summary><ul>'+l.topics.map(t=>'<li><strong>'+esc(t.title)+'</strong>'+(t.objective?' — '+esc(t.objective):'')+'</li>').join('')+'</ul></details>':'';
+ const objectives=l.topics.length?'<ul class="lesson-obj-list">'+l.topics.map(t=>'<li><strong>'+esc(t.title)+'</strong>'+(t.objective?' — '+esc(t.objective):'')+'</li>').join('')+'</ul>':'';
  return (steps.length>1?`<div class="lesson-steps" role="navigation" aria-label="Lesson steps">${controls}</div>`:'')+
- '<section class="glass course-learn-header"><div class="k">CHAPTER '+l.unit+' · '+(index+1)+'/'+k.lessons.length+(l.minutes?' · '+l.minutes+' MIN EST.':'')+'</div><h2>'+esc(l.title)+'</h2><div'+visible('learn')+' data-course-step="learn">'+objectives+'<div class="row">'+l.resources.map(x=>resourceLink(k,x)).join(' ')+'</div></div></section>'+
- '<section class="glass course-video-section"'+visible('learn')+' data-course-step="learn"><h3>'+(steps.length>1?'1. ':'')+'Learn from the sources</h3><p class="mu">'+esc(lessonIntro(l))+'</p>'+
- (l.clips.length?courseSegments(k,l):`<div class="course-deck"><div class="k">CSBS · LESSON PLAYER</div><div id="course-player" class="course-player"><div class="course-cover"><h3>${esc(l.title)}</h3><p class="mu">Video resource pending. This lesson will be available once its lecture has been added.</p></div></div></div>`)+topicReferences(k,l)+(after||'')+'</section>'+
+ '<section class="course-learn-header-compact"><div class="k">CH '+l.unit+' · '+(index+1)+'/'+k.lessons.length+(l.minutes?' · '+l.minutes+' MIN EST.':'')+'</div><h2>'+esc(l.title)+'</h2><div'+visible('learn')+' data-course-step="learn">'+objectives+(l.resources.length?'<div class="row lesson-res-row">'+l.resources.map(x=>resourceLink(k,x)).join(' ')+'</div>':'')+notesLink+'</div></section>'+
+ '<section class="glass course-video-section"'+visible('learn')+' data-course-step="learn">'+
+ (l.clips.length?courseSegments(k,l):renderIdleDeck(k,l,0))+finishRow(!lessonReady(l,r)||r.completed)+topicReferences(k,l)+(after||'')+'</section>'+
  (l.practice?'<section class="glass"'+visible('write')+' data-course-step="write"><h3>'+number('write')+'. Exam practice</h3><p>'+esc(l.practice.prompt)+'</p><textarea data-course-draft rows="4" placeholder="Write your answer here, or solve on paper and record errors.">'+esc(r.draft||'')+'</textarea>'+(l.practice.solution?'<details><summary>Reveal model answer and compare</summary><p>'+esc(l.practice.solution)+'</p></details>':'')+'<label class="ck"><input type="checkbox" id="course-written" '+(r.written?'checked':'')+'><span>'+(l.practice.solution?'I wrote/solved this independently and checked my answer against the model.':'I wrote/solved this independently and checked it against my notes.')+'</span></label>'+(l.quiz.length?courseLink(c,l.id+'/recall','Continue to recall →','cta'):'')+'</section>':'')+
  (l.quiz.length?'<section class="glass"'+visible('recall')+' data-course-step="recall"><h3>'+number('recall')+'. Closed-book recall</h3><p class="mu">Answer every question without reading. Correct all errors before marking the lesson complete.</p>'+courseQuiz(l,r)+'</section>':'')+
- '<section class="glass"><div class="row"'+visible(last)+' data-course-step="'+last+'"><div><h3>'+(r.completed?'Lesson completed':'Finish the lesson')+'</h3><p class="mu">'+(r.completed?'Revision checkpoints scheduled from '+esc(r.completedDate||'today'):todo?todo[0].toUpperCase()+todo.slice(1)+'.':'Mark it once you have studied it. This records coverage, not mastery.')+'</p></div><button class="cta" data-course-finish '+(!lessonReady(l,r)||r.completed?'disabled':'')+'>'+(r.completed?'Completed':'Mark complete')+'</button></div><div class="row">'+courseLink(c,k.lessons[index-1]?.id||'overview','Previous')+courseLink(c,'chapters','Curriculum')+courseLink(c,k.lessons[index+1]?.id||'assessments',index+1<k.lessons.length?'Next lesson':'Assessments')+'</div></section>';
+ '<section class="glass"'+visible(last)+' data-course-step="'+last+'"><div class="row"><div><h3>'+(r.completed?'Lesson completed':'Finish the lesson')+'</h3><p class="mu">'+(r.completed?'Revision checkpoints scheduled from '+esc(r.completedDate||'today'):todo?todo[0].toUpperCase()+todo.slice(1)+'.':'Mark it once you have studied it. This records coverage, not mastery.')+'</p></div><button class="cta" data-course-finish '+(!lessonReady(l,r)||r.completed?'disabled':'')+'>'+(r.completed?'Completed':'Mark complete')+'</button></div><div class="row">'+courseLink(c,k.lessons[index-1]?.id||'overview','Previous')+courseLink(c,'chapters','Curriculum')+courseLink(c,k.lessons[index+1]?.id||'assessments',index+1<k.lessons.length?'Next lesson':'Assessments')+'</div></section>';
 }
 
 /* Practice prompts and recall questions join the bank automatically. */
@@ -250,7 +280,8 @@ function courseTest(k,t){
   const opts=q.options.map((o,oi)=>`<label class="mcq-opt"><input type="radio" name="qz-${esc(q.id)}" data-quiz-pick="${esc(q.id)}" value="${oi}" ${picked===oi?'checked':''}><span>${esc(o)}</span></label>`).join('');
   return `<section class="glass quiz-shell"><div class="row"><div class="k">QUESTION ${idx+1} OF ${total}</div><span class="mu">${Object.keys(ans).length}/${total} answered</span></div>${bar((idx+1)/total*100,S[k.subject]?.[2]||'#FFAE88')}<h3>${esc(q.q)}</h3><div>${opts}</div><div class="row"><button type="button" data-quiz-jump="${idx-1}" ${idx===0?'disabled':''}>Previous</button><button type="button" data-quiz-jump="${idx+1}" ${idx===total-1?'disabled':''}>Next</button><button type="button" class="cta" data-quiz-submit>Submit assessment</button></div><div class="quiz-nav" aria-label="Question navigator">${nav}</div></section>`;
  }
- return '<section class="glass"><h3>Chapter '+t.unit+' mastery test</h3><p class="mu">'+t.total+' marks · closed-book'+(t.minutes?', '+t.minutes+' minutes':'')+'. Write answers before opening the marking guide; score honestly.</p><form id="course-test-form">'+t.questions.map((x,i)=>'<article class="course-question-card"><strong>'+esc(x.q)+' ['+x.marks+']</strong><textarea data-course-test-draft="'+i+'" rows="3" placeholder="Your answer or paper reference">'+esc(r.drafts?.[i]||'')+'</textarea><details><summary>Marking guide</summary><p>'+esc(x.a)+'</p></details><label>Marks awarded (0–'+x.marks+')<input type="number" min="0" max="'+x.marks+'" step="1" name="score'+i+'" required value="'+esc(r.marks?.[i]??'')+'"></label></article>').join('')+'<button type="submit" class="cta">Save mastery result</button> '+(Number.isFinite(r.score)?'<strong>'+r.score+'/'+t.total+' · '+(r.score>=t.pass?'Passed':'Revise and retry')+'</strong>':'')+'</form></section>';
+ const descResult=Number.isFinite(r.score)?`<div class="quiz-stats" aria-label="Assessment result"><div class="quiz-stat"><span class="k">Score</span><b>${r.score}/${t.total}</b></div><div class="quiz-stat"><span class="k">Accuracy</span><b>${t.total?Math.round(r.score/t.total*100):0}%</b></div><div class="quiz-stat"><span class="k">Target</span><b>${t.pass}/${t.total}</b></div><div class="quiz-stat"><span class="k">Status</span><b>${r.score>=t.pass?'Passed':'Revise'}</b></div></div>`:'';
+ return '<section class="glass"><h3>Chapter '+t.unit+' mastery test</h3><p class="mu">'+t.total+' marks · closed-book'+(t.minutes?', '+t.minutes+' minutes':'')+'. Write answers before opening the marking guide; score honestly.</p>'+descResult+'<form id="course-test-form">'+t.questions.map((x,i)=>'<article class="course-question-card"><strong>'+esc(x.q)+' ['+x.marks+']</strong><textarea data-course-test-draft="'+i+'" rows="3" placeholder="Your answer or paper reference">'+esc(r.drafts?.[i]||'')+'</textarea><details><summary>Marking guide</summary><p>'+esc(x.a)+'</p></details><label>Marks awarded (0–'+x.marks+')<input type="number" min="0" max="'+x.marks+'" step="1" name="score'+i+'" required value="'+esc(r.marks?.[i]??'')+'"></label></article>').join('')+'<button type="submit" class="cta">Save mastery result</button></form></section>';
 }
 const noTests='<section class="glass"><h3>No assessments yet</h3><p class="mu">Tests appear here once they have been written and checked for this course.</p></section>';
 function courseMocks(k){
@@ -282,7 +313,10 @@ function courseRevision(k){
  const weak=k.tests.filter(t=>p.tests[t.key]&&p.tests[t.key].score<t.pass).map(t=>'<p>'+esc(t.unitTitle)+' · '+p.tests[t.key].score+'/'+t.total+' '+courseLink(c,t.id,'Retry')+'</p>').join('')+
   k.lessons.filter(l=>l.quiz.length&&p.lessons[l.id]?.answers&&p.lessons[l.id].score<l.quiz.length).map(l=>'<p>'+esc(l.title)+' '+courseLink(c,l.id+'/recall','Redo recall')+'</p>').join('');
  const sheet=k.revisionSheet;
- return '<section class="glass"><h3>Active recall schedule</h3><p class="mu">Day 1, 3 and 7 from each lesson completion. Review a diagram, formula and written question. Mark only after recall.</p>'+(!due.length?'<p>Complete your first lesson to schedule revision.</p>':due.map(x=>'<div class="course-lesson-row"><div><strong>'+esc(x.l.title)+'</strong><p class="mu">Day '+x.n+' · '+x.date+' · '+(p.revision[x.id]?'Done':x.date<=today?'Due':'Upcoming')+'</p></div>'+courseLink(c,x.l.id,'Review')+'<label class="ck"><input type="checkbox" data-course-revision="'+x.id+'" '+(p.revision[x.id]?'checked':'')+'><span>Recalled</span></label></div>').join(''))+'</section>'+
+ const weekOut=new Date(today+'T00:00:00Z');weekOut.setUTCDate(weekOut.getUTCDate()+7);const weekIso=weekOut.toISOString().slice(0,10);
+ const revRow=x=>'<div class="course-lesson-row"><div><strong>'+esc(x.l.title)+'</strong><p class="mu">Day '+x.n+' · '+x.date+' · '+(p.revision[x.id]?'Done':x.date<=today?'Due':'Upcoming')+'</p></div>'+courseLink(c,x.l.id,'Review')+'<label class="ck"><input type="checkbox" data-course-revision="'+x.id+'" '+(p.revision[x.id]?'checked':'')+'><span>Recalled</span></label></div>';
+ const near=due.filter(x=>x.date<=weekIso),later=due.filter(x=>x.date>weekIso);
+ return '<section class="glass"><h3>Active recall schedule</h3><p class="mu">Day 1, 3 and 7 from each lesson completion. Showing due and next 7 days.</p>'+(!due.length?'<p>Complete your first lesson to schedule revision.</p>':(near.length?near.map(revRow).join(''):'<p class="mu">Nothing due in the next 7 days.</p>')+(later.length?'<details class="rev-later-fold"><summary>Show all '+later.length+' later checkpoints</summary>'+later.map(revRow).join('')+'</details>':''))+'</section>'+
  (weak||sheet||k.tests.length?'<section class="glass"><h3>Weak areas</h3>'+weak+(sheet?'<p class="mu">'+esc(sheet.note)+'</p>'+resourceLink(k,sheet):weak?'':'<p class="mu">Failed tests and recall errors are collected here.</p>')+'</section>':'');
 }
 
@@ -383,13 +417,34 @@ function mountCourse(k,focus='overview'){
   };
  }
  const attempt=extra=>{mockPatch({started:Date.now(),selected:{},drafts:{},submitted:false,final:null,...extra});render()};
+ const selectLessonTab=(tab,focusTab=false)=>{
+  root.querySelectorAll('[data-ltab]').forEach(x=>{
+   const active=x.dataset.ltab===tab;
+   x.setAttribute('aria-selected',String(active));
+   x.setAttribute('tabindex',active?'0':'-1');
+   if(active&&focusTab)x.focus();
+  });
+  root.querySelectorAll('[data-ltab-panel]').forEach(p=>{p.hidden=p.dataset.ltabPanel!==tab});
+ };
+ const tablist=root.querySelector('.lesson-tabs');
+ if(tablist){
+  tablist.onkeydown=e=>{
+   const tabs=[...tablist.querySelectorAll('[data-ltab]')];
+   const cur=tabs.indexOf(e.target.closest('[data-ltab]'));
+   if(cur<0)return;
+   let next=-1;
+   if(e.key==='ArrowRight')next=(cur+1)%tabs.length;
+   else if(e.key==='ArrowLeft')next=(cur-1+tabs.length)%tabs.length;
+   else if(e.key==='Home')next=0;
+   else if(e.key==='End')next=tabs.length-1;
+   if(next>=0){e.preventDefault();selectLessonTab(tabs[next].dataset.ltab,true);}
+  };
+ }
  root.onclick=e=>{
   const b=e.target.closest('button');
   if(!b)return;
   if(b.hasAttribute('data-ltab')){
-   const tab=b.dataset.ltab;
-   root.querySelectorAll('[data-ltab]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.ltab===tab)));
-   root.querySelectorAll('[data-ltab-panel]').forEach(p=>{p.hidden=p.dataset.ltabPanel!==tab});
+   selectLessonTab(b.dataset.ltab,false);
    return;
   }
   if(b.hasAttribute('data-quiz-start')&&test){

@@ -11,7 +11,7 @@
             return { id, i, j, c, off, topic: e.topic || topic, practice: e.practice || practice, mins: +e.mins || ((i >= 19 && d.length === 3 && j === 0) ? 240 : (i > 0 && i < 6) ? 90 : 120) }
         }
         const all = () => RAW.flatMap((d, i) => d.map((_, j) => ses(i, j)));
-        const bar = (p, c) => `<div class="bar"><i style="width:${p}%${c ? ';background:' + c : ''}"></i></div>`;
+        const bar = (p, c) => { const v = Math.max(0, Math.min(100, Math.round(Number(p) || 0))); return `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}"><i style="width:${v}%${c ? ';background:' + c : ''}"></i></div>`; };
         const tag = c => `<span class="tag" style="--c:${S[c][2]}">${c}</span>`;
         const ext = (u, t, cls = '') => `<a class="${cls}" href="${esc(safeUrl(u)||'#')}" target="_blank" rel="noopener noreferrer">${t}</a>`;
         const link = (c, off) => { if(courseOf(c))return courseLink(c,'overview',c+' guided course');const r=THEORY.includes(c)?subjectData(c).primary:null; return r?.url ? ext(r.url,esc(r.title)) : ext(RES[c][1] + (off ? '?t=' + off : ''),esc(RES[c][0])); };
@@ -53,11 +53,11 @@
             library(c) { return renderStudyLibrary(c); },
             labs() {
                 const ck = (k, id, h) => `<label class="ck"><input type="checkbox" data-k="${k}" data-id="${id}" ${st[k][id] ? 'checked' : ''}><span>${h}</span></label>`;
-                return head('Practicals', 'Tick an item only after you can demonstrate it on your own.') + `<div class="g g3">${Object.entries(LABS).map(([c, v]) => { const l = v.split('|'), d = l.filter((_, n) => st.lab[c + n]).length; return `<div class="glass">${tag(c)}<h3>${S[c][0]}</h3><span class="mu">${d}/${l.length} demonstrated</span>${bar(d / l.length * 100, S[c][2])}${l.map((x, n) => ck('lab', c + n, x)).join('')}<button data-go="subjects/${c}">View lab topics</button></div>` }).join('')}</div><br><div class="glass"><h3>Reserve checklist</h3>${EXTRA.map((e, n) => ck('extra', n, `${tag(e[0])} <b>${e[1]}</b> <span class="mu">${e[2]}</span>`)).join('')}</div>`
+                return head('Practicals', 'Tick an item only after you can demonstrate it on your own.') + `<div class="labs-list">${Object.entries(LABS).map(([c, v]) => { const l = v.split('|'), d = l.filter((_, n) => st.lab[c + n]).length; return `<details class="glass lab-fold"><summary class="lab-fold-head"><span>${tag(c)} <strong>${S[c][0]}</strong></span><span class="mu">${d}/${l.length} demonstrated</span></summary>${bar(d / l.length * 100, S[c][2])}<div class="lab-fold-items">${l.map((x, n) => ck('lab', c + n, x)).join('')}</div><button class="text-link" data-go="subjects/${c}">View lab topics →</button></details>` }).join('')}</div><details class="glass lab-fold"><summary class="lab-fold-head"><strong>Reserve checklist</strong><span class="mu">${EXTRA.length} items</span></summary><div class="lab-fold-items">${EXTRA.map((e, n) => ck('extra', n, `${tag(e[0])} <b>${e[1]}</b> <span class="mu">${e[2]}</span>`)).join('')}</div></details>`
             },
             bank(c,mode) { if(THEORY.includes(c))return practiceTabs(false)+pyqPage(c,mode); return practiceTabs(true) + `<div class="glass note">Academic integrity: attempt each task yourself. Use references to check your work, and follow your college’s rules on AI help for submitted assignments.</div><br><div class="row"><select id="f" aria-label="Subject">${['ALL', ...Object.keys(S)].map(c => `<option value="${c}" ${c === filter ? 'selected' : ''}>${c === 'ALL' ? 'ALL' : S[c][0]}</option>`).join('')}</select><input id="q" type="search" placeholder="Search tasks" value="${esc(query)}"><button data-a="sheet">↓ Practice sheet</button></div><br><div id="list">${bankHTML()}</div>` },
-            resources() { return head('Resources', 'One main source for each component.') + `<div class="glass note">These links open external sites. Check each topic against your official syllabus.</div><div class="g g3">${Object.keys(S).map(c => `<div class="glass hv">${tag(c)}<h3>${esc(courseOf(c)?courseOf(c).source:THEORY.includes(c)?subjectData(c).primary.title:RES[c][0])}</h3><p class="mu">${S[c][0]}</p>${courseOf(c)?courseLink(c,'overview','Open '+c+' course','cta'):ext(THEORY.includes(c)?subjectData(c).primary.url:RES[c][1], 'Open resource', 'btn')}</div>`).join('')}<div class="glass hv">${tag('SQL')}<h3>Chai aur Code · supplementary SQL practice</h3><p class="mu">Extra practice</p>${ext('https://youtu.be/hi9yINy2Yj4', 'Open resource', 'btn')}</div></div>` },
-            settings() { return head('Settings', 'Your profile and study progress belong to your signed-in account.') + `<div class="g g3"><div class="glass"><h3>Backup</h3><p class="mu">Save all progress as mission9-backup.json.</p><button data-a="backup">↓ Download backup</button></div><div class="glass"><h3>Restore</h3><p class="mu">Load a backup from the earlier version or this one. It replaces your current progress, not your profile.</p><input type="file" id="file" accept=".json,application/json"></div><div class="glass"><h3>Storage</h3><p>Progress saves to your private cloud workspace. The status at the top shows when it is saved.</p><button data-a="reset">Reset all data</button></div></div>` }
+            resources() { return head('Resources', 'One main source for each component.') + `<div class="glass note">These links open external sites. Check each topic against your official syllabus.</div><div class="g g3">${Object.keys(S).map(c => { const k = courseOf(c); const title = k ? k.title : THEORY.includes(c) ? subjectData(c).primary.title : RES[c][0]; const sub = k ? k.source : S[c][0]; return `<div class="glass hv">${tag(c)}<h3>${esc(title)}</h3><p class="mu">${esc(sub)}</p>${k ? courseLink(c, 'overview', 'Open ' + c + ' course', 'cta') : ext(THEORY.includes(c) ? subjectData(c).primary.url : RES[c][1], 'Open resource', 'btn')}</div>`; }).join('')}<div class="glass hv">${tag('SQL')}<h3>Chai aur Code · supplementary SQL practice</h3><p class="mu">Extra practice</p>${ext('https://youtu.be/hi9yINy2Yj4', 'Open resource', 'btn')}</div></div>` },
+            settings() { return head('Settings', 'Your profile and study progress belong to your signed-in account.') + `<section class="glass settings-primary-box"><div class="settings-pair"><div><h3>Backup</h3><p class="mu">Save all progress as mission9-backup.json.</p><button class="cta" data-a="backup">↓ Download backup</button></div><div><h3>Restore</h3><p class="mu">Load a backup file. Replaces your current progress, not your profile.</p><input type="file" id="file" accept=".json,application/json"></div></div><hr class="notes-mgr-divider"><div class="settings-danger-row"><div><h3>Storage &amp; reset</h3><p class="mu">Progress saves to your private cloud workspace. The status at the top shows when it is saved.</p></div><button class="btn btn-danger" data-a="reset">Reset all data</button></div></section>` }
         };
         let route = 'home', depth = 0, lastDay = istDay();
         function render(fresh) {
@@ -97,11 +97,11 @@
             clearInterval(courseTimer); if(page==='subjects'&&courseView(v))mountCourse(courseView(v),focus);
             layoutPage(m,page);
             if(page==='home')revealNextExam();
-            if(page==='console'){mountConsole(v);mountMediaPanel()}
+            if(page==='console'){mountConsole(v,focus);mountMediaPanel()}
             const s = $('.strip'); if (s) { if (sx != null) s.scrollLeft = sx; const c = s.querySelector('[aria-current]'); if (fresh) s.scrollLeft = c.offsetLeft - s.offsetLeft - s.clientWidth / 2 + 31 }
             if (fresh) { m.className = ''; void m.offsetWidth; m.className = 'enter'; scrollTo(0, 0); if(page==='subjects'&&focus) jumpPath(v+'/'+focus); } lastDay = istDay(); account.bindAvatars()
         }
-        function go(r) { if (r === route || !account.ready) return; const prevStep=courseLessonStep(route),nextStep=courseLessonStep(r); if(prevStep&&nextStep&&prevStep.id===nextStep.id){ rememberStudy(); route=r; depth++; try{history.pushState({r,d:depth},'','#'+r)}catch{}; showLessonStep(nextStep.step); window.scrollTo(0,0); return; } rememberStudy(); route = r; depth++; try { history.pushState({ r, d: depth }, '', '#' + r) } catch { } render(true) }
+        function go(r) { closeMobileDrawer(false); if (r === route || !account.ready) return; const prevStep=courseLessonStep(route),nextStep=courseLessonStep(r); if(prevStep&&nextStep&&prevStep.id===nextStep.id){ rememberStudy(); route=r; depth++; try{history.pushState({r,d:depth},'','#'+r)}catch{}; showLessonStep(nextStep.step); window.scrollTo(0,0); return; } rememberStudy(); route = r; depth++; try { history.pushState({ r, d: depth }, '', '#' + r) } catch { } render(true) }
         function read() { if (!account.ready) return; rememberStudy(); const newRoute=history.state?.r || location.hash.slice(1) || 'home'; const prevStep=courseLessonStep(route),nextStep=courseLessonStep(newRoute); if(prevStep&&nextStep&&prevStep.id===nextStep.id){ route=newRoute; depth=history.state?.d||0; showLessonStep(nextStep.step); return; } route=newRoute; depth=history.state?.d||0; render(true) }
         addEventListener('popstate', read);
 
@@ -118,7 +118,7 @@
             previewStudent: () => account.preview(true), openDraft, closeDraft,
             reset: () => ask('<h3>Reset all data?</h3><p class="mu">This erases your own ticks, notes, answers and subject updates. Your profile stays. Download a backup first if you want to keep them.</p>', 'Reset all data', () => { st = { ...clean(), profile: st.profile }; save(); render(); toast('All data reset') })
         };
-        document.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-a]'); if (!b || !account.ready || !account.isOwner && OWNER_ACTIONS.includes(b.dataset.a)) return; if(b.dataset.a==='pathJump')e.preventDefault(); b.dataset.go ? go(b.dataset.go) : A[b.dataset.a](b.dataset.v) });
+        document.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-a]'); if (!b || !account.ready || !account.isOwner && OWNER_ACTIONS.includes(b.dataset.a)) return; if (b.dataset.go && b.tagName === 'A') { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); } if(b.dataset.a==='pathJump')e.preventDefault(); b.dataset.go ? go(b.dataset.go) : A[b.dataset.a](b.dataset.v) });
         document.addEventListener('change', e => {
             if (!account.ready) return;
             const t = e.target, d = t.dataset;
@@ -163,13 +163,23 @@
             };
             return `<svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p[k]||p.resources}</svg>`;
         }
+        function closeMobileDrawer(returnFocus=false){
+            const mob=$('#mobile-nav-toggle');
+            if(!document.body.classList.contains('sidebar-mobile-open'))return;
+            document.body.classList.remove('sidebar-mobile-open');
+            mob?.setAttribute('aria-expanded','false');
+            if(returnFocus)mob?.focus({preventScroll:true});
+        }
         {
-            const KEY='csbs_sidebar_collapsed',btn=$('#sidebar-toggle'),mob=$('#mobile-nav-toggle');
+            const KEY='csbs_sidebar_collapsed',btn=$('#sidebar-toggle'),mob=$('#mobile-nav-toggle'),cls=$('#mobile-nav-close'),backdrop=$('#sidebar-backdrop');
             const apply=c=>{document.body.classList.toggle('sidebar-collapsed',c);if(btn){btn.setAttribute('aria-expanded',String(!c));btn.title=c?'Expand sidebar':'Collapse sidebar';}};
             try{apply(localStorage.getItem(KEY)==='1');}catch{}
             if(btn)btn.onclick=()=>{const next=!document.body.classList.contains('sidebar-collapsed');apply(next);try{localStorage.setItem(KEY,next?'1':'0');}catch{}};
-            if(mob)mob.onclick=()=>{const open=!document.body.classList.toggle('sidebar-mobile-open');mob.setAttribute('aria-expanded',String(!open));};
-            document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('sidebar-mobile-open')){document.body.classList.remove('sidebar-mobile-open');mob?.setAttribute('aria-expanded','false');}});
+            if(mob)mob.onclick=()=>{const isOpen=document.body.classList.toggle('sidebar-mobile-open');mob.setAttribute('aria-expanded',String(isOpen));if(isOpen)cls?.focus({preventScroll:true});};
+            if(cls)cls.onclick=()=>closeMobileDrawer(true);
+            if(backdrop)backdrop.onclick=()=>closeMobileDrawer(true);
+            $('#nav')?.addEventListener?.('click',e=>{if(e.target.closest('[data-go]'))closeMobileDrawer(false);});
+            document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileDrawer(true);});
         }
 
     
