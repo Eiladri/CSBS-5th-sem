@@ -124,6 +124,42 @@ assert.equal(JSON.parse(store.get('remoteCurriculum:v1:BS')).version, 7, 'payloa
 vm.runInContext('globalThis.__remoteCurricula = remoteCurricula', s2); // const bindings are not sandbox properties
 assert.equal(s2.__remoteCurricula.versions.BS, 7, 'applied version is tracked for cheap revalidation');
 
+/* If the engine rejects a payload, remoteApply must report failure and record nothing —
+   otherwise the version is stranded as "seen" and the subject never syncs again. */
+{
+  const realDefine = s2.defineCourse, realWarn = console.warn;
+  console.warn = () => {}; // the rejection path warns; keep test output clean
+  s2.defineCourse = () => { /* simulate engine rejection: loadedCourses untouched */ };
+  const ok = R.remoteApply('BS', payload, 8);
+  assert.equal(ok, false, 'engine-rejected payload reports failure');
+  assert.equal(s2.__remoteCurricula.versions.BS, 7, 'rejected version is not recorded');
+  assert.equal(JSON.parse(store.get('remoteCurriculum:v1:BS')).version, 7, 'rejected payload is not cached');
+  s2.defineCourse = realDefine;
+  // The real buildCourse always returns a fresh object; clone so the mock behaves likewise.
+  assert.equal(R.remoteApply('BS', JSON.parse(JSON.stringify(payload)), 8), true, 'accepted payload reports success');
+  assert.equal(s2.__remoteCurricula.versions.BS, 8);
+  console.warn = realWarn;
+}
+
+/* Render coordination: never rebuild under an actively watching student, but DO rebuild
+   right after a page load (no interaction yet), and once off the lesson route. */
+{
+  let renders = 0;
+  s2.render = () => { renders++ };
+  const RC = s2.__remoteCurricula;
+  s2.location.hash = '#subjects/BS/bs-l01'; RC.interacted = true;
+  R.remoteRenderSoon();
+  assert.equal(renders, 0, 'no re-render while a lesson is actively open');
+  assert.equal(RC.pendingRender, true, 'deferred render is remembered');
+  s2.location.hash = '#subjects/BS';
+  R.remoteRenderSoon();
+  assert.equal(renders, 1, 're-renders once the student leaves the lesson');
+  assert.equal(RC.pendingRender, false);
+  s2.location.hash = '#subjects/BS/bs-l01'; RC.interacted = false; // fresh page load, nothing played yet
+  R.remoteRenderSoon();
+  assert.equal(renders, 2, 'fresh load on a lesson route re-renders with swapped data (safe boundary)');
+}
+
 /* ---------- Static contract: wiring, no credentials, migration alignment ---------- */
 const remoteSrc = fs.readFileSync(path.join(ROOT, 'js/courses/remote.js'), 'utf8');
 assert.match(remoteSrc, /from\('curriculum_published'\)/, 'student sync reads the published table');
@@ -142,6 +178,13 @@ assert.match(consoleSrc, /id="cs-pub-status"/, 'publication status line exists')
 assert.match(consoleSrc, /entry\.remoteLoaded=false;entry\.remoteLoadFailed=true/, 'failed draft load remains retryable');
 assert.ok(!/entry\.remoteLoaded=true; \/\/ offline/.test(consoleSrc), 'failed load is no longer marked loaded');
 assert.match(consoleSrc, /remoteLoadFailed\)text='Saved draft could not be loaded/, 'load failure is surfaced in the status line');
+/* Student sync triggers: in-app (pushState) navigation rechecks, same-tab account switches
+   re-init, open tabs converge on the 30s interval, and engine rejections are not recorded. */
+assert.match(remoteSrc, /hashchange/, 'hash navigation rechecks published versions');
+assert.match(remoteSrc, /closest\?\.\('\[data-go\]'\)/, 'in-app pushState navigation rechecks published versions');
+assert.match(remoteSrc, /sessionLive/, 'same-tab logout→login re-initialises sync');
+assert.match(remoteSrc, /setInterval\(\(\) => refreshRemoteCurricula\(\), 30000\)/, 'open tabs recheck every 30s');
+assert.match(remoteSrc, /loadedCourses\.get\(subject\) === before/, 'engine-rejected payloads are not recorded as seen');
 assert.ok(!/service_role|SERVICE_ROLE|service-role/.test(consoleSrc + remoteSrc), 'no service-role credentials in frontend code');
 const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 assert.match(indexHtml, /<script src="js\/courses\/remote\.js"><\/script>/, 'remote sync script is loaded');
