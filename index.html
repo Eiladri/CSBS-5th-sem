@@ -5,10 +5,21 @@
     <meta charset="utf-8">
     <meta name="referrer" content="no-referrer">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.googleusercontent.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
-    <title>Mission 9+ | CSBS Semester V</title>
+    <title>CSBS – 5th Sem</title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#101820">
+    <meta name="description" content="Computer Science &amp; Business Systems · Semester V Academic Workspace">
+    <meta property="og:title" content="CSBS – 5th Sem">
+    <meta property="og:description" content="Computer Science &amp; Business Systems · Semester V Academic Workspace">
+    <meta property="og:image" content="assets/brand/og-image.png">
+    <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/brand.css">
     <link rel="stylesheet" href="css/subjects.css">
     <link rel="stylesheet" href="css/learning-path.css">
     <link rel="stylesheet" href="css/study-library.css">
@@ -42,8 +53,9 @@
         </svg>
     </div>
     <section id="auth-gate" class="auth-gate" aria-live="polite">
-        <div class="glass auth-card"><div class="auth-logo">9+</div><h1>Mission 9+</h1>
-        <p class="mu">CSBS · Semester V</p><p id="auth-message" role="status">Connecting to your workspace…</p>
+        <div class="glass auth-card csbs-auth-card">
+        <h1 class="csbs-brand csbs-brand-stacked" aria-label="CSBS – 5th Sem"><span class="csbs-word-main">CSBS</span><span class="csbs-word-sub">5TH SEM</span><span class="csbs-brand-line" aria-hidden="true"></span></h1>
+        <p class="csbs-auth-sub">Computer Science &amp; Business Systems</p><p id="auth-message" role="status">Connecting to your workspace…</p>
         <button hidden id="auth-login" class="cta">Continue with Google</button>
         <button hidden id="auth-logout">Sign out</button>
         <button hidden id="auth-retry">Try again</button>
@@ -51,10 +63,10 @@
     </section>
     <aside hidden id="app-sidebar">
         <div class="brand">
-            <div class="em" id="brand-avatar" role="img" aria-label="Mission 9+"><b>9+</b></div>
+            <div class="em" id="brand-avatar" role="img" aria-label="CSBS – 5th Sem"><b>5</b></div>
             <div>
-                <h3>Mission 9+</h3>
-                <div class="k">CSBS · SEMESTER 05</div>
+                <h3 class="csbs-brand csbs-brand-horizontal"><span class="csbs-word-main">CSBS</span> <span class="csbs-grad">– 5th Sem</span></h3>
+                <div class="k">ACADEMIC WORKSPACE</div>
             </div>
         </div>
         <nav id="nav" aria-label="Main"></nav>
@@ -106,6 +118,7 @@
 <script src="js/student/plan.js"></script>
 <script src="js/student/pages.js"></script>
 <script src="js/creator/console.js"></script>
+<script src="js/brand.js"></script>
 <script src="js/app.js"></script>
 <script src="data/pyq.js"></script>
 <script src="js/pyq.js"></script>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="CSBS 5th">
+  <rect width="64" height="64" rx="14" fill="#101820"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#FFAE88" stroke-opacity="0.28" stroke-width="2"/>
+  <text x="32" y="29" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="15" font-weight="800" letter-spacing="0.04em" fill="#F1F5F9">CSBS</text>
+  <text x="32" y="48" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#FFAE88">5th</text>
+</svg>

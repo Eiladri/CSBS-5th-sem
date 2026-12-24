@@ -1,0 +1,23 @@
+:root{
+ --brand-terracotta:#E55A38;
+ --brand-peach:#FFAE88;
+ --brand-apricot:#F49265;
+ --brand-offwhite:#F1F5F9;
+ --brand-canvas:#101820;
+ --brand-grad:linear-gradient(90deg,#FFAE88 0%,#F49265 50%,#E55A38 100%);
+}
+.csbs-brand{display:inline-flex;align-items:center;font-family:inherit;line-height:1.1}
+.csbs-word-main{color:var(--brand-offwhite);font-weight:800;letter-spacing:-0.02em}
+.csbs-grad,.csbs-word-sub{background:var(--brand-grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.csbs-brand-horizontal{gap:6px;font-size:1.15rem;white-space:nowrap}
+.csbs-brand-stacked{flex-direction:column;align-items:center;gap:6px;text-align:center}
+.csbs-brand-stacked .csbs-word-main{font-size:2.1rem;letter-spacing:.04em}
+.csbs-brand-stacked .csbs-word-sub{font-size:.95rem;letter-spacing:.2em}
+.csbs-brand-line{width:88px;height:3px;border-radius:2px;background:var(--brand-peach);margin-top:2px}
+.csbs-brand-compact{flex-direction:column;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--brand-canvas);border:1px solid rgba(255,174,136,.28);font-size:9px;line-height:1.1;text-align:center}
+.csbs-brand-compact b{color:var(--brand-offwhite);font-weight:800}
+.csbs-brand-compact small{color:var(--brand-peach);font-weight:700;font-size:8px}
+.csbs-auth-sub{margin:8px 0 4px;font-size:.95rem;color:var(--brand-offwhite);font-weight:500}
+.csbs-auth-card{animation:csbsFadeIn .28s ease-out}
+@keyframes csbsFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.csbs-auth-card{animation:none}}
