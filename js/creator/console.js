@@ -99,10 +99,6 @@ function renderConsoleStudio(){
     <label>Lesson title <input id="cs-lesson-title-input" type="text" placeholder="Lesson title"></label>
     <label>Learning objectives <textarea id="cs-objectives" rows="3" placeholder="What should the student be able to explain or do after this lesson?"></textarea></label>
    </div>
-   <div class="row studio-action-row" id="cs-curriculum-actions">
-    <button type="button" class="cta" id="cs-validate">Validate</button>
-    <button type="button" class="btn" id="cs-export-full" disabled>Export full course JSON</button>
-   </div>
    <div id="cs-cn-guard" class="mu" style="display:none;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;">CN uses private-stream HTML5 playback. YouTube segment edits are disabled for CN to protect existing student progress. Curriculum order and lesson title/objective edits apply only to the Studio draft until exported and imported.</div>
    <div id="cs-form-area" style="display:grid;gap:12px;">
     <label>YouTube Video URL <input id="cs-yt" type="url" style="width:100%;" placeholder="https://www.youtube.com/watch?v=..."></label>
@@ -114,7 +110,11 @@ function renderConsoleStudio(){
      <textarea id="cs-bulk" rows="4" placeholder="00:05:00 - 00:12:30 | Segment title&#10;00:12:30 - 00:24:10 | Next segment title" style="margin-top:8px;"></textarea>
      <button type="button" class="btn" id="cs-apply-bulk" style="margin-top:6px;">Parse &amp; load segments</button>
     </details>
+   </div>
+   <div class="studio-actions">
     <div class="row studio-action-row">
+     <button type="button" class="cta" id="cs-validate">Validate</button>
+     <button type="button" class="btn" id="cs-export-full" disabled>Export full course JSON</button>
      <button type="button" class="btn" id="cs-preview-btn" disabled>Preview in player</button>
      <button type="button" class="btn" id="cs-export-json" disabled>Export JSON</button>
     </div>
@@ -124,13 +124,18 @@ function renderConsoleStudio(){
       <button type="button" class="btn" id="cs-export-batch" disabled>Export batch JSON</button>
      </div>
     </details>
-    <div id="cs-output" aria-live="polite"></div>
-    <div id="cs-preview-wrap" style="display:none;">
-     <div class="k" style="margin-bottom:6px;">EMBEDDED PREVIEW (DOES NOT SAVE STUDENT PROGRESS)</div>
-     <div class="studio-preview-box"><div id="cs-yt-mount" style="width:100%;height:100%;"></div></div>
-    </div>
+   </div>
+   <div id="cs-output" aria-live="polite"></div>
+   <div id="cs-preview-wrap" style="display:none;">
+    <div class="k" style="margin-bottom:6px;">EMBEDDED PREVIEW (DOES NOT SAVE STUDENT PROGRESS)</div>
+    <div class="studio-preview-box"><div id="cs-yt-mount" style="width:100%;height:100%;"></div></div>
    </div>
   </section>
+  <div id="cs-lesson-menu" class="studio-lesson-menu" role="menu" aria-label="Lesson actions" hidden>
+   <button type="button" role="menuitem" data-menu-action="up">Move up</button>
+   <button type="button" role="menuitem" data-menu-action="down">Move down</button>
+   <button type="button" role="menuitem" class="studio-menu-delete" data-menu-action="delete">Delete lesson</button>
+  </div>
  </div>`;
 }
 
@@ -410,6 +415,7 @@ function mountCourseStudio(initialSubject=''){
   const h=$('#cs-lesson-title');if(h)h.textContent=title||id;
  }
  function renderTree(){
+  closeLessonMenu();
   const k=draftCourse();
   if(!k){tree.innerHTML='<p class="mu">No course loaded.</p>';return;}
   if(!state.lessonId&&!state.noSelection){
@@ -427,8 +433,7 @@ function mountCourseStudio(initialSubject=''){
    return `<details data-chapter="${u.number}" ${open?'open':''}><summary><strong>Ch ${u.number}</strong> · ${esc(u.title)}</summary>
    <div class="studio-tree-body">${ls.map(l=>{
     const has=l.clips?.length>0||state.batch.has(l.id);
-    const pos=u.lessons.findIndex(x=>x.id===l.id);
-    return `<div class="studio-lesson-row"><button type="button" class="studio-lesson-btn" data-ch="${u.number}" data-lid="${esc(l.id)}" aria-current="${l.id===state.lessonId?'true':'false'}"><span>${esc(l.title)}</span><small class="mu">${has?'Ready':'Pending'}</small></button><span class="studio-lesson-actions"><button type="button" class="btn studio-row-btn" data-move-lesson="-1" data-lid="${esc(l.id)}" ${pos===0?'disabled':''} aria-label="Move ${esc(l.title)} up">↑</button><button type="button" class="btn studio-row-btn" data-move-lesson="1" data-lid="${esc(l.id)}" ${pos===u.lessons.length-1?'disabled':''} aria-label="Move ${esc(l.title)} down">↓</button><button type="button" class="btn studio-row-btn studio-delete-btn" data-delete-lesson="${esc(l.id)}" aria-label="Delete lesson ${esc(l.title)}">✕</button></span></div>`;
+    return `<div class="studio-lesson-row"><button type="button" class="studio-lesson-btn" data-ch="${u.number}" data-lid="${esc(l.id)}" aria-current="${l.id===state.lessonId?'true':'false'}"><span>${esc(l.title)}</span><small class="mu">${has?'Ready':'Pending'}</small></button><button type="button" class="btn studio-menu-btn" data-lesson-menu="${esc(l.id)}" data-ch="${u.number}" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for lesson ${esc(l.title)}">⋯</button></div>`;
    }).join('')}${!u.lessons.length?'<p class="mu studio-tree-empty">No lessons yet in this chapter.</p>':''}<button type="button" class="btn studio-add-lesson" data-add-lesson="${u.number}">+ Add lesson block</button></div></details>`;
   }).join('')||'<p class="mu">No matching lessons.</p>';
  }
@@ -547,13 +552,71 @@ function mountCourseStudio(initialSubject=''){
   const found=studioFindLesson(k,id);
   out.innerHTML=`<p class="mu">Moved ${esc(id)} ${dir<0?'up':'down'} within Chapter ${found?.unit.number||''}. Its lesson ID is unchanged; previous/next navigation follows the new order.</p>`;
  }
+ /* Contextual lesson menu (⋯): the menu is position:fixed and lives outside the scrolling tree,
+    so it can never be clipped by the curriculum scrollport. Actions reuse moveLessonUI/deleteLessonUI. */
+ const lessonMenu=$('#cs-lesson-menu');
+ let menuTrigger=null;
+ function closeLessonMenu(restoreFocus=false){
+  if(!lessonMenu)return;
+  if(menuTrigger)menuTrigger.setAttribute('aria-expanded','false');
+  lessonMenu.hidden=true;lessonMenu.dataset.lid='';
+  if(restoreFocus&&menuTrigger)menuTrigger.focus?.();
+  menuTrigger=null;
+ }
+ function positionLessonMenu(){
+  if(!lessonMenu||!menuTrigger||lessonMenu.hidden)return;
+  const r=menuTrigger.getBoundingClientRect(),mw=lessonMenu.offsetWidth,mh=lessonMenu.offsetHeight;
+  const x=Math.max(8,Math.min(r.right-mw,innerWidth-mw-8));
+  let y=r.bottom+6;
+  if(y+mh>innerHeight-8)y=Math.max(8,r.top-mh-6);
+  lessonMenu.style.left=`${Math.round(x)}px`;lessonMenu.style.top=`${Math.round(y)}px`;
+ }
+ function toggleLessonMenu(trigger){
+  if(!lessonMenu||!trigger)return;
+  if(menuTrigger===trigger&&!lessonMenu.hidden){closeLessonMenu();return;}
+  const lid=trigger.dataset.lessonMenu,found=studioFindLesson(draftCourse(),lid);
+  if(!found)return;
+  if(menuTrigger)menuTrigger.setAttribute('aria-expanded','false');
+  menuTrigger=trigger;lessonMenu.dataset.lid=lid;
+  const items={};lessonMenu.querySelectorAll('[data-menu-action]').forEach(b=>items[b.dataset.menuAction]=b);
+  if(items.up)items.up.disabled=found.index===0;
+  if(items.down)items.down.disabled=found.index===found.unit.lessons.length-1;
+  if(items.delete)items.delete.disabled=false;
+  trigger.setAttribute('aria-expanded','true');
+  lessonMenu.hidden=false;
+  positionLessonMenu();
+  const first=(items.up&&!items.up.disabled)?items.up:((items.down&&!items.down.disabled)?items.down:items.delete);
+  first?.focus?.();
+ }
+ lessonMenu?.addEventListener?.('click',e=>{
+  const item=e.target.closest('[data-menu-action]');
+  if(!item||item.disabled)return;
+  const lid=lessonMenu.dataset.lid,action=item.dataset.menuAction;
+  closeLessonMenu();
+  if(action==='up')moveLessonUI(lid,-1);
+  else if(action==='down')moveLessonUI(lid,1);
+  else if(action==='delete')deleteLessonUI(lid);
+ });
+ document.addEventListener?.('pointerdown',e=>{
+  if(!lessonMenu||lessonMenu.hidden)return;
+  if(lessonMenu.contains(e.target)||(menuTrigger&&menuTrigger.contains(e.target)))return;
+  closeLessonMenu();
+ });
+ document.addEventListener?.('keydown',e=>{
+  if(e.key==='Escape'&&lessonMenu&&!lessonMenu.hidden)closeLessonMenu(true);
+ });
+ document.addEventListener?.('focusin',e=>{
+  if(!lessonMenu||lessonMenu.hidden)return;
+  if(lessonMenu.contains(e.target)||(menuTrigger&&menuTrigger.contains(e.target)))return;
+  closeLessonMenu();
+ });
+ addEventListener?.('resize',()=>closeLessonMenu());
+ addEventListener?.('scroll',()=>closeLessonMenu(),true);
  tree.onclick=e=>{
+  const menuBtn=e.target.closest('[data-lesson-menu]');
+  if(menuBtn){toggleLessonMenu(menuBtn);return;}
   const add=e.target.closest('[data-add-lesson]');
   if(add){addLesson(Number(add.dataset.addLesson));return;}
-  const del=e.target.closest('[data-delete-lesson]');
-  if(del){deleteLessonUI(del.dataset.deleteLesson);return;}
-  const mv=e.target.closest('[data-move-lesson]');
-  if(mv){moveLessonUI(mv.dataset.lid,Number(mv.dataset.moveLesson));return;}
   const b=e.target.closest('[data-lid]');
   if(b)loadLesson(Number(b.dataset.ch),b.dataset.lid);
  };

@@ -195,20 +195,40 @@ const importerOut = execFileSync(process.execPath, [path.join(ROOT, 'tools/cours
 assert.ok(importerOut.includes('Dry run valid'), 'importer accepts the full-course export');
 fs.rmSync(tmpJson, { force: true });
 
-/* ---------- Static contract: sidebar CSS, tree controls, creator-only gate ---------- */
+/* ---------- Static contract: layout hotfix, tree controls, creator-only gate ---------- */
 const css = fs.readFileSync(path.join(ROOT, 'css/course.css'), 'utf8');
-assert.match(css, /grid-template-columns:minmax\(320px,360px\)\s+minmax\(0,1fr\)/, 'Studio sidebar is 320–360px without squeezing the editor');
+const baseCss = fs.readFileSync(path.join(ROOT, 'css/base.css'), 'utf8');
+assert.match(baseCss, /aside \{\s*width: 232px/, 'root-cause guard: base.css still styles the app sidebar aside (hotfix must scope around it, not change it)');
+assert.match(css, /\.studio-shell\{[^}]*grid-template-columns:minmax\(340px,380px\)\s+minmax\(0,1fr\)[^}]*gap:16px[^}]*align-items:start/, 'desktop grid: 340–380px panel, fluid editor, 16px gap, top-aligned');
+assert.match(css, /\.studio-shell>\*\{[^}]*min-width:0[^}]*width:100%[^}]*max-width:none[^}]*box-sizing:border-box/, 'both panels fill their grid columns (no dead space beside the curriculum panel)');
+assert.match(css, /\.studio-shell>aside\{[^}]*height:auto[^}]*position:static[^}]*display:block/, 'curriculum aside is neutralised from the global 232px/100vh/sticky/flex app-sidebar rule');
+assert.match(css, /\.studio-shell aside input,\.studio-shell aside select\{width:100%/, 'subject selector and lesson search are full-width');
 assert.match(css, /\.studio-tree\{[^}]*overflow-y:auto/, 'curriculum tree scrolls independently');
 assert.match(css, /overflow-x:hidden/, 'no horizontal overflow in the tree');
 assert.match(css, /overflow-wrap:anywhere/, 'long chapter/lesson titles wrap');
-assert.match(css, /@media\(max-width:1100px\)/, 'small screens stack the panel');
+assert.match(css, /@media\(max-width:1100px\)\{[^}]*\.studio-shell\{grid-template-columns:minmax\(260px,300px\)/, 'mid-width screens narrow the panel instead of stacking prematurely');
+assert.match(css, /@media\(max-width:860px\)\{[^}]*\.studio-shell\{grid-template-columns:minmax\(0,1fr\)\}/, 'small screens stack curriculum above editor');
 assert.match(css, /\.studio-lesson-btn\[aria-current="true"\]/, 'selected-lesson highlight preserved');
+assert.match(css, /\.studio-lesson-menu\{[^}]*position:fixed/, 'contextual lesson menu is fixed-positioned so the scrolling tree cannot clip it');
+assert.match(css, /\.studio-meta input,\.studio-meta textarea\{[^}]*width:100%/, 'title/objective fields use the full editor width');
+assert.match(css, /\.studio-seg-row input\{[^}]*width:100%/, 'segment inputs fill their sized tracks');
+assert.match(css, /\.console-tabs\{[^}]*overflow:visible/, 'console tab labels can never be clipped by a scrollport');
+assert.ok(!css.includes('.console-tabs{flex-wrap:nowrap;overflow-x:auto'), 'tab row no longer uses a nowrap scroll strip that visually clips the last tab');
 
 assert.strictEqual((consoleSrc.match(/function mountCourseStudio/g) || []).length, 1, 'single shared Course Studio mount (no parallel engine)');
 assert.match(consoleSrc, /if\(!root\|\|!account\.isOwner\)return/, 'Studio is owner-gated before anything renders');
 assert.match(consoleSrc, /data-add-lesson/, 'contextual add-lesson control is rendered');
-assert.match(consoleSrc, /data-delete-lesson/, 'per-lesson delete control is rendered');
-assert.match(consoleSrc, /data-move-lesson/, 'per-lesson reorder controls are rendered');
+assert.match(consoleSrc, /data-lesson-menu/, 'compact three-dot lesson menu trigger is rendered');
+assert.match(consoleSrc, /id="cs-lesson-menu"/, 'shared contextual menu element exists');
+assert.match(consoleSrc, /data-menu-action="up"/, 'menu offers Move up');
+assert.match(consoleSrc, /data-menu-action="down"/, 'menu offers Move down');
+assert.match(consoleSrc, /data-menu-action="delete"/, 'menu offers Delete lesson');
+assert.ok(!/data-move-lesson|data-delete-lesson/.test(consoleSrc), 'permanent per-lesson buttons are gone (title keeps the row width)');
+assert.match(consoleSrc, /function moveLessonUI/, 'reorder handler preserved behind the menu');
+assert.match(consoleSrc, /function deleteLessonUI/, 'delete handler (with confirmation) preserved behind the menu');
+assert.match(consoleSrc, /toggleLessonMenu/, 'menu toggle wiring exists');
+assert.match(consoleSrc, /closeLessonMenu\(\)/, 'menu closes on re-render and dismissal paths');
+assert.match(consoleSrc, /class="studio-actions"/, 'validate/preview/export controls are grouped in one action area');
 assert.match(consoleSrc, /id="cs-lesson-title-input"/, 'title editing is part of the editor');
 assert.match(consoleSrc, /id="cs-export-full"/, 'full-course JSON export exists');
 assert.match(consoleSrc, /studioAddLesson\(k,ch,state\.usedIds/, 'add uses the persistent per-subject used-ID set');
