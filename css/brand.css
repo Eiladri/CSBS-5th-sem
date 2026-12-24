@@ -21,3 +21,21 @@
 .csbs-auth-card{animation:csbsFadeIn .28s ease-out}
 @keyframes csbsFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.csbs-auth-card{animation:none}}
+.sidebar-toggle{margin-left:auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--brand-offwhite);cursor:pointer;display:grid;place-items:center;flex:none;transition:transform .2s ease}
+.mobile-nav-toggle{display:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--brand-offwhite);cursor:pointer;place-items:center;margin-right:8px}
+#app-sidebar{width:232px;transition:width .2s ease,transform .2s ease}
+#nav button{display:flex;align-items:center;gap:10px}
+#nav button svg{flex:none;opacity:.88}
+body.sidebar-collapsed #app-sidebar{width:68px;padding-left:10px;padding-right:10px}
+body.sidebar-collapsed #app-sidebar .brand>div:not(.em),body.sidebar-collapsed #app-sidebar footer{display:none}
+body.sidebar-collapsed #app-sidebar .brand{justify-content:center;flex-direction:column;gap:8px}
+body.sidebar-collapsed #app-sidebar .sidebar-toggle{margin-left:0;transform:rotate(180deg)}
+body.sidebar-collapsed #nav button{justify-content:center;padding:10px 6px}
+body.sidebar-collapsed #nav button .nav-label{display:none}
+@media(max-width:900px){
+ .mobile-nav-toggle{display:grid}
+ .sidebar-toggle{display:none}
+ #app-sidebar{position:fixed;inset:0 auto 0 0;z-index:60;transform:translateX(-100%)}
+ body.sidebar-mobile-open #app-sidebar{transform:translateX(0)}
+}
+@media(prefers-reduced-motion:reduce){#app-sidebar,.sidebar-toggle{transition:none}}
