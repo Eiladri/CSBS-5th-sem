@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://csbs-5th-sem.vercel.app/">
-    <img src="assets/brand/wordmark-horizontal.svg" alt="CSBS – 5th Sem" width="420" />
+    <img src="assets/brand/wordmark-readme.svg" alt="CSBS – 5th Sem" width="420" />
   </a>
 
   <h3>A unified academic learning platform</h3>
