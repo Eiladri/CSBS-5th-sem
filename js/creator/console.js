@@ -36,6 +36,28 @@ function renderConsoleOverview(){
    <button class="btn" data-a="previewStudent">Preview as student</button>
   </div>
  </div>
+ <section class="glass student-section" aria-labelledby="console-dev-heading" style="margin-bottom:16px;">
+  <h3 id="console-dev-heading">Development</h3>
+  <p class="mu" style="margin:2px 0 12px;font-size:13px;">Manage source code and deployments.</p>
+  <div class="console-dev-grid">
+   <a class="console-dev-card" href="https://github.com/Eiladri/CSBS-5th-sem" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository — Source code, branches and pull requests (opens in a new tab)">
+    <span class="console-dev-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></span>
+    <span class="console-dev-body">
+     <strong>GitHub Repository</strong>
+     <small class="mu">Source code, branches and pull requests.</small>
+     <span class="console-dev-cta">Open repository <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></span>
+    </span>
+   </a>
+   <a class="console-dev-card" href="https://vercel.com/design-your-life1/csbs-5th-sem/deployments" target="_blank" rel="noopener noreferrer" aria-label="Vercel Deployments — Production builds and preview deployments (opens in a new tab)">
+    <span class="console-dev-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L24 22H0L12 2z"/></svg></span>
+    <span class="console-dev-body">
+     <strong>Vercel Deployments</strong>
+     <small class="mu">Production builds and preview deployments.</small>
+     <span class="console-dev-cta">View deployments <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></span>
+    </span>
+   </a>
+  </div>
+ </section>
  <section class="glass student-section"><h3>Subject readiness</h3>${courses.map(({c,k})=>{
   const ls=k?.lessons||[],ready=ls.filter(l=>l.clips?.length>0).length;
   return `<div class="ready-row">${tag(c)}<div><strong>${esc(k?.title||S[c]?.[0]||c)}</strong><small class="mu">${k?`${k.units.length} chapters · ${ready}/${ls.length} lessons with video`:'Not loaded'}</small></div><button class="btn" data-go="console/studio">Edit</button></div>`;
