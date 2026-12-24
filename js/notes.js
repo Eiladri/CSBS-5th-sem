@@ -401,6 +401,7 @@ const subjectNotes = (() => {
 
   // ---- In-site PDF Viewer ----
   function closeViewer() {
+    const prev = activeViewer?.previousFocus;
     if (activeViewer?.el) {
       if (document.fullscreenElement === activeViewer.el) {
         document.exitFullscreen?.().catch(() => {});
@@ -409,10 +410,12 @@ const subjectNotes = (() => {
     }
     if (activeViewer?.keyHandler) document.removeEventListener('keydown', activeViewer.keyHandler);
     activeViewer = null;
+    try { if (prev && prev.isConnected) prev.focus({ preventScroll: true }); } catch {}
   }
 
   async function openViewer(note) {
     if (!note) return;
+    const previousFocus = document.activeElement;
     closeViewer();
     const el = document.createElement('div');
     el.className = 'notes-viewer';
@@ -446,12 +449,25 @@ const subjectNotes = (() => {
         <span>${note.status === 'draft' ? 'Draft preview · owner only' : 'Published note'}</span>
       </div>`;
     document.body.appendChild(el);
+    el.querySelector('[data-nv-close]')?.focus?.({ preventScroll: true });
 
     const keyHandler = e => {
-      if (e.key === 'Escape' && document.fullscreenElement !== el) closeViewer();
+      if (e.key === 'Escape' && document.fullscreenElement !== el) {
+        closeViewer();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = [...el.querySelectorAll('button:not([disabled]), a[href]:not([hidden]), iframe, [tabindex]:not([tabindex="-1"])')]
+          .filter(n => n.offsetParent !== null || n.tagName === 'IFRAME');
+        if (!focusables.length) return;
+        const first = focusables[0], last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        else if (!el.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      }
     };
     document.addEventListener('keydown', keyHandler);
-    activeViewer = { el, note, keyHandler };
+    activeViewer = { el, note, keyHandler, previousFocus };
 
     el.querySelector('[data-nv-close]').onclick = closeViewer;
     el.querySelector('[data-nv-download]').onclick = () => downloadNote(note);

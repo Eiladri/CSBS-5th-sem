@@ -178,7 +178,7 @@
             if(mob)mob.onclick=()=>{const isOpen=document.body.classList.toggle('sidebar-mobile-open');mob.setAttribute('aria-expanded',String(isOpen));if(isOpen)cls?.focus({preventScroll:true});};
             if(cls)cls.onclick=()=>closeMobileDrawer(true);
             if(backdrop)backdrop.onclick=()=>closeMobileDrawer(true);
-            $('#nav')?.addEventListener('click',e=>{if(e.target.closest('[data-go]'))closeMobileDrawer(false);});
+            $('#nav')?.addEventListener?.('click',e=>{if(e.target.closest('[data-go]'))closeMobileDrawer(false);});
             document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileDrawer(true);});
         }
 
