@@ -38,3 +38,20 @@ Only accounts and progress are protected. Course text, questions and PDFs are or
 ## Checking the rules
 
 `tests/permissions/rls.cjs` runs the migration on a temporary local database and tries to break each rule.
+
+## Universal curriculum publishing (applied 24 December 2026)
+
+`migrations/20261224200000_universal_curriculum_publishing.sql` adds per-subject remote
+curriculum drafts, published versions and history for Course Studio:
+
+- `curriculum_drafts` — owner-only editable draft per subject, revision-guarded.
+- `curriculum_published` — the active published curriculum; every approved account may read it.
+- `curriculum_versions` — append-only publication history (rollback creates a new version).
+- RPCs `curriculum_save_draft`, `curriculum_publish`, `curriculum_rollback`,
+  `curriculum_history` — owner-checked, server-validated; they are the only write path.
+  Students cannot read drafts/history or call any mutating RPC.
+
+The tables start empty on purpose: until the owner publishes from Course Studio, the bundled
+`data/courses/*.js` files remain the live curriculum for every subject. See
+`docs/CURRICULUM_PUBLISHING.md` for the full workflow, the student sync mechanism and how to
+remove the feature. Rules are exercised by `tests/permissions/curriculum.cjs`.

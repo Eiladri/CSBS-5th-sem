@@ -112,3 +112,10 @@ Everything below applies identically to all seven subjects — there is no per-s
 
 No migration is needed for existing data: published course files are untouched by this feature,
 and any exported definition validates with `tools/courses/validate.cjs`.
+
+## Remote publishing (Supabase)
+
+The same definition format is stored per subject in Supabase when the owner publishes from
+Course Studio (`curriculum_published`, with drafts and version history alongside). Students
+load the published definition instead of the bundled file once one exists; the bundled file is
+the fallback. See `docs/CURRICULUM_PUBLISHING.md`.

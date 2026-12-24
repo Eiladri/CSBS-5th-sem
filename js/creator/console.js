@@ -112,8 +112,13 @@ function renderConsoleStudio(){
     </details>
    </div>
    <div class="studio-actions">
+    <div id="cs-pub-status" class="studio-pub-status" aria-live="polite"></div>
+    <div id="cs-pub-meta" class="mu studio-pub-meta"></div>
     <div class="row studio-action-row">
-     <button type="button" class="cta" id="cs-validate">Validate</button>
+     <button type="button" class="btn" id="cs-save-draft" disabled>Save Draft</button>
+     <button type="button" class="btn" id="cs-validate">Validate</button>
+     <button type="button" class="cta" id="cs-publish" disabled>Publish Changes</button>
+     <button type="button" class="btn" id="cs-history-btn" disabled>Version History</button>
      <button type="button" class="btn" id="cs-export-full" disabled>Export full course JSON</button>
      <button type="button" class="btn" id="cs-preview-btn" disabled>Preview in player</button>
      <button type="button" class="btn" id="cs-export-json" disabled>Export JSON</button>
@@ -125,6 +130,7 @@ function renderConsoleStudio(){
      </div>
     </details>
    </div>
+   <div id="cs-history" class="studio-history" hidden></div>
    <div id="cs-output" aria-live="polite"></div>
    <div id="cs-preview-wrap" style="display:none;">
     <div class="k" style="margin-bottom:6px;">EMBEDDED PREVIEW (DOES NOT SAVE STUDENT PROGRESS)</div>
@@ -339,6 +345,28 @@ function studioCleanExportDef(k){
  (def.mocks||[]).forEach(m=>delete m.total);
  return def;
 }
+function studioDefMaps(def){
+ const lessons=new Map(),segments=new Map();
+ for(const u of def?.units||[])for(const l of u?.lessons||[]){
+  lessons.set(l.id,l);
+  for(const c of l?.clips||[])segments.set(c.id,{lessonId:l.id,clip:c});
+ }
+ return{lessons,segments};
+}
+/* Structural diff between the live published course and the Studio draft, on cleaned
+   definitions so derived fields (unit numbers, quiz, minutes) never register as changes.
+   Reordering alone produces no modifications: lesson/segment identity is by stable ID. */
+function studioPublishDiff(oldK,newK){
+ const a=studioDefMaps(studioCleanExportDef(oldK)),b=studioDefMaps(studioCleanExportDef(newK));
+ const diff=(ma,mb)=>{const added=[],removed=[],modified=[];
+  for(const id of mb.keys())if(!ma.has(id))added.push(id);
+  for(const id of ma.keys()){if(!mb.has(id))removed.push(id);else if(JSON.stringify(ma.get(id))!==JSON.stringify(mb.get(id)))modified.push(id)}
+  return{added,removed,modified}};
+ const L=diff(a.lessons,b.lessons),S=diff(a.segments,b.segments);
+ return{lessonsAdded:L.added,lessonsRemoved:L.removed,lessonsModified:L.modified,
+        segmentsAdded:S.added,segmentsRemoved:S.removed,segmentsModified:S.modified,
+        lessonTitles:Object.fromEntries([...b.lessons.entries()].map(([id,l])=>[id,l.title]))};
+}
 
 function mountCourseStudio(initialSubject=''){
  const root=$('#course-studio');
@@ -346,7 +374,7 @@ function mountCourseStudio(initialSubject=''){
  const subSel=$('#cs-subject'),tree=$('#cs-tree'),ytInput=$('#cs-yt'),segList=$('#cs-seg-list');
  if(initialSubject&&THEORY.includes(initialSubject))subSel.value=initialSubject;
  const out=$('#cs-output'),dirtyEl=$('#cs-dirty'),cnGuard=$('#cs-cn-guard'),formArea=$('#cs-form-area');
- const btnVal=$('#cs-validate'),btnPrev=$('#cs-preview-btn'),btnJson=$('#cs-export-json'),btnCsv=$('#cs-export-csv'),btnBatch=$('#cs-export-batch'),btnFull=$('#cs-export-full');
+ const btnVal=$('#cs-validate'),btnPrev=$('#cs-preview-btn'),btnJson=$('#cs-export-json'),btnCsv=$('#cs-export-csv'),btnBatch=$('#cs-export-batch'),btnFull=$('#cs-export-full'),btnSave=$('#cs-save-draft'),btnPublish=$('#cs-publish'),btnHistory=$('#cs-history-btn');
  const getCourse=c=>courseView(c)||loadedCourses.get(c);
  const parseTime=v=>{
   const s=String(v||'').trim();
@@ -373,20 +401,20 @@ function mountCourseStudio(initialSubject=''){
    const src=getCourse(c);
    if(!src)return null;
    const course=studioSyncCourse(studioCloneCourse(src));
-   drafts.set(c,{course,buffers:new Map(),batch:new Map(),usedIds:new Set(course.lessons.map(l=>l.id)),dirty:false});
+   drafts.set(c,{course,buffers:new Map(),batch:new Map(),usedIds:new Set(course.lessons.map(l=>l.id)),dirty:false,savedRevision:null,savedJson:null,remoteLoaded:false,loadingRemote:false,publishedVersion:null,publishedAt:null,publishedRevision:null,busy:null,saveFailed:false,publishFailed:false});
   }
   return drafts.get(c);
  }
  const currentDraft=()=>drafts.get(state.subject);
  const draftCourse=()=>currentDraft()?.course||getCourse(state.subject);
  const safePyqRows=()=>{try{return typeof pyqRows==='function'?(pyqRows(state.subject)||[]):[]}catch{return[]}};
- let state={subject:subSel.value,chapter:1,lessonId:'',segments:[],dirty:false,validated:null,batch:new Map(),buffers:new Map(),usedIds:new Set(),openChapters:new Set(),noSelection:false,previewYt:null};
+ let state={subject:subSel.value,chapter:1,lessonId:'',segments:[],dirty:false,validated:null,validatedJson:null,batch:new Map(),buffers:new Map(),usedIds:new Set(),openChapters:new Set(),noSelection:false,previewYt:null};
  const initialDraft=draftFor(state.subject);
  if(initialDraft){state.batch=initialDraft.batch;state.buffers=initialDraft.buffers;state.usedIds=initialDraft.usedIds}
 
  function invalidateValidation(){
   if(state.lessonId&&state.batch.has(state.lessonId))state.batch.delete(state.lessonId);
-  state.validated=null;
+  state.validated=null;state.validatedJson=null;
   btnPrev.disabled=true;btnJson.disabled=true;btnCsv.disabled=true;btnFull.disabled=true;
   btnBatch.disabled=!state.batch.size;
  }
@@ -395,6 +423,7 @@ function mountCourseStudio(initialSubject=''){
   const d=currentDraft();if(d)d.dirty=v;
   dirtyEl.textContent=v?'Unsaved draft changes':'';
   if(v)invalidateValidation();
+  try{refreshPubUI()}catch{}
  }
  function captureBuffer(){
   const id=state.lessonId;
@@ -441,7 +470,7 @@ function mountCourseStudio(initialSubject=''){
   if(lid!==state.lessonId)captureBuffer();
   state.chapter=ch;state.lessonId=lid||'';state.noSelection=!lid;
   state.openChapters.add(ch);
-  state.validated=null;markDirty(false);
+  state.validated=null;state.validatedJson=null;markDirty(false);
   btnPrev.disabled=true;btnJson.disabled=true;btnCsv.disabled=true;btnFull.disabled=true;out.innerHTML='';
   $('#cs-preview-wrap').style.display='none';
   try{state.previewYt?.destroy?.()}catch{} state.previewYt=null;
@@ -494,9 +523,11 @@ function mountCourseStudio(initialSubject=''){
   state.subject=subSel.value;
   const d=draftFor(state.subject);
   if(d){state.batch=d.batch;state.buffers=d.buffers;state.usedIds=d.usedIds}
-  state.lessonId='';state.noSelection=false;state.validated=null;state.openChapters=new Set();state.chapter=1;
+  state.lessonId='';state.noSelection=false;state.validated=null;state.validatedJson=null;state.openChapters=new Set();state.chapter=1;
   markDirty(!!d?.dirty);
   renderTree();
+  ensureRemoteDraft(state.subject);
+  refreshPubUI();
  };
  if($('#cs-search'))$('#cs-search').oninput=()=>renderTree();
  tree.addEventListener?.('toggle',e=>{
@@ -620,6 +651,177 @@ function mountCourseStudio(initialSubject=''){
   const b=e.target.closest('[data-lid]');
   if(b)loadLesson(Number(b.dataset.ch),b.dataset.lid);
  };
+ /* Remote publishing: Supabase-backed drafts, atomic publish, version history/rollback.
+    The RPCs (supabase/migrations/*_universal_curriculum_publishing.sql) enforce ownership,
+    revision checks and structural validation server-side; the browser never writes the tables.
+    JSON/CSV/batch export remains as a backup path and publishes nothing by itself. */
+ const remoteClientSafe=()=>{try{return typeof account!=='undefined'?account.client:null}catch{return null}};
+ const cleanJson=()=>{try{return JSON.stringify(studioCleanExportDef(draftCourse()))}catch{return null}};
+ function canPublish(){
+  const e=currentDraft();
+  if(!e||e.busy||e.savedRevision==null||!state.validatedJson)return false;
+  return cleanJson()===state.validatedJson;
+ }
+ function refreshPubUI(){
+  const statusEl=$('#cs-pub-status'),metaEl=$('#cs-pub-meta');
+  const e=currentDraft(),client=remoteClientSafe();
+  if(btnSave)btnSave.disabled=!client||!e||e.savedRevision==null||!!e.busy;
+  if(btnHistory)btnHistory.disabled=!client||!e||!e.remoteLoaded||!!e.busy;
+  if(btnPublish)btnPublish.disabled=!canPublish();
+  if(metaEl)metaEl.textContent=e?((e.publishedVersion?`Published v${e.publishedVersion}${e.publishedAt?' · '+new Date(e.publishedAt).toLocaleString():''}`:'No remote version yet — bundled curriculum is live')+(e.savedRevision!=null?` · Draft revision ${e.savedRevision}`:'')):'';
+  if(!statusEl)return;
+  let text='';
+  if(e?.busy)text=e.busy;
+  else if(e?.publishFailed)text='Publication failed — previous version still live';
+  else if(e?.saveFailed)text='Save failed — local draft kept, nothing uploaded';
+  else if(client&&e&&!e.remoteLoaded)text='Loading saved draft…';
+  else if(state.dirty)text='Unsaved changes';
+  else if(canPublish())text=e.savedJson===state.validatedJson?'Validated — ready to publish':'Validated — Publish will save the draft first';
+  else if(state.validatedJson)text='Validated — save the draft, then publish';
+  else if(e&&e.publishedRevision!=null&&e.savedRevision!=null&&e.savedRevision>e.publishedRevision)text='Unpublished changes';
+  else if(e&&e.savedRevision>0)text='Draft saved';
+  else if(e?.publishedVersion)text='Published';
+  else text='Bundled curriculum live — edits stay in this browser until saved';
+  statusEl.textContent=text;
+ }
+ function applyRemoteDraft(entry,payload,revision){
+  entry.course=studioSyncCourse(studioCloneCourse(payload));
+  entry.usedIds=new Set(entry.course.lessons.map(l=>l.id));
+  entry.buffers.clear();entry.batch.clear();
+  entry.savedRevision=revision;entry.savedJson=JSON.stringify(payload);
+  entry.remoteLoaded=true;entry.saveFailed=false;entry.publishFailed=false;
+ }
+ async function ensureRemoteDraft(subject,force=false){
+  const entry=draftFor(subject),client=remoteClientSafe();
+  if(!entry||!client||entry.loadingRemote)return;
+  if(entry.remoteLoaded&&!force)return;
+  entry.loadingRemote=true;
+  const pristine=!entry.dirty&&entry.buffers.size===0&&entry.batch.size===0;
+  try{
+    const [dRes,pRes]=await Promise.all([
+      client.from('curriculum_drafts').select('payload,revision,updated_at').eq('subject',subject).maybeSingle(),
+      client.from('curriculum_published').select('version,published_at').eq('subject',subject).maybeSingle()
+    ]);
+    if(pRes.data){entry.publishedVersion=Number(pRes.data.version);entry.publishedAt=pRes.data.published_at}
+    if(dRes.error)throw dRes.error;
+    const shapeOk=p=>!!p&&p.schema===1&&p.subject===subject&&Array.isArray(p.units)&&p.units.some(u=>u.lessons?.length);
+    const payload=dRes.data?.payload;
+    const payloadOk=!!payload&&(typeof remotePayloadValid==='function'?remotePayloadValid(payload,subject):shapeOk(payload));
+    if(dRes.data&&payloadOk){
+      if(force||pristine)applyRemoteDraft(entry,payload,Number(dRes.data.revision));
+      else{entry.savedRevision=Number(dRes.data.revision);entry.savedJson=JSON.stringify(payload);entry.remoteLoaded=true}
+    }else{
+      entry.savedRevision=0;entry.savedJson=null;entry.remoteLoaded=true;
+    }
+    if(state.subject===subject){
+      state.usedIds=entry.usedIds;
+      if(force||pristine){state.lessonId='';state.noSelection=false;state.validated=null;state.validatedJson=null;markDirty(false);renderTree()}
+    }
+  }catch{
+    entry.remoteLoaded=true; // offline: keep the local clone; savedRevision stays null so Save/Publish stay disabled
+  }finally{
+    entry.loadingRemote=false;
+    if(state.subject===subject)refreshPubUI();
+  }
+ }
+ async function doSaveDraft(){
+  const entry=currentDraft(),client=remoteClientSafe();
+  if(!entry||!client||entry.savedRevision==null||entry.busy)return false;
+  captureBuffer();syncMetadata();
+  entry.busy='Saving…';entry.saveFailed=false;refreshPubUI();
+  try{
+    const def=studioCleanExportDef(draftCourse());
+    const {data,error}=await client.rpc('curriculum_save_draft',{p_subject:state.subject,p_payload:def,p_expected_revision:entry.savedRevision});
+    if(error)throw error;
+    entry.savedRevision=Number(data);entry.savedJson=JSON.stringify(def);entry.saveFailed=false;
+    state.dirty=false;dirtyEl.textContent='';
+    out.innerHTML=`<p class="mu">✓ Draft saved (revision ${entry.savedRevision}). Publishing is a separate step.</p>`;
+    return true;
+  }catch(err){
+    entry.saveFailed=true;
+    const conflict=err.code==='40001'||/revision conflict/i.test(err.message||'');
+    out.innerHTML=`<p style="color:var(--bad,#e5534b);">Save failed: ${esc(err.message||err).slice(0,300)}${conflict?' Another device saved first. Reload the saved draft to continue; the server copy is safe.':''}</p>`+(conflict?'<button type="button" class="btn" id="cs-reload-draft">Reload saved draft</button>':'');
+    const reloadBtn=$('#cs-reload-draft');
+    if(reloadBtn)reloadBtn.onclick=()=>ask('<h3>Reload saved draft?</h3><p class="mu">Your unsaved edits in this tab will be discarded and the last saved draft loaded instead.</p>','Reload saved draft',()=>{const e2=currentDraft();if(e2){e2.remoteLoaded=false;e2.savedRevision=null;e2.dirty=false;ensureRemoteDraft(state.subject,true);}});
+    return false;
+  }finally{
+    entry.busy=null;refreshPubUI();
+  }
+ }
+ async function doPublish(){
+  const entry=currentDraft(),client=remoteClientSafe();
+  if(!entry||!client||entry.busy)return;
+  if(!state.validatedJson||cleanJson()!==state.validatedJson){out.innerHTML='<p class="mu">Validate the current draft before publishing.</p>';refreshPubUI();return}
+  if(entry.savedRevision==null){out.innerHTML='<p class="mu">Saved draft state is not loaded yet.</p>';return}
+  if(entry.savedJson!==state.validatedJson){
+    const saved=await doSaveDraft();
+    if(!saved)return; // failure/conflict already reported by doSaveDraft
+  }
+  const diff=studioPublishDiff(getCourse(state.subject),draftCourse());
+  const lane=ids=>ids.length?ids.map(id=>esc(diff.lessonTitles[id]||id)).join(', '):'none';
+  const html=`<h3>Publish ${esc(state.subject)} changes?</h3>
+   <p class="mu">Lessons added: <b>${diff.lessonsAdded.length}</b> (${lane(diff.lessonsAdded)})<br>
+   Lessons modified: <b>${diff.lessonsModified.length}</b><br>
+   Lessons removed: <b>${diff.lessonsRemoved.length}</b> (${lane(diff.lessonsRemoved)})<br>
+   Video segments: +${diff.segmentsAdded.length} added · −${diff.segmentsRemoved.length} removed · ${diff.segmentsModified.length} modified<br>
+   New published version: <b>v${(entry.publishedVersion||0)+1}</b></p>
+   <p class="mu">Students keep all recorded progress for unchanged lessons and segments. New lessons start incomplete; removed lessons leave the active curriculum while historical records are kept. A resume point on a segment whose video was replaced restarts at the segment start.</p>`;
+  ask(html,'Publish changes',async()=>{
+    entry.busy='Publishing…';entry.publishFailed=false;refreshPubUI();
+    try{
+      const {data,error}=await client.rpc('curriculum_publish',{p_subject:state.subject,p_expected_revision:entry.savedRevision,p_note:null});
+      if(error)throw error;
+      entry.publishedVersion=Number(data.version);entry.publishedAt=data.published_at;entry.publishedRevision=entry.savedRevision;entry.publishFailed=false;
+      const clean=studioCleanExportDef(draftCourse());
+      if(typeof remoteApply==='function')remoteApply(state.subject,clean,entry.publishedVersion);
+      else if(typeof defineCourse==='function')defineCourse(clean);
+      out.innerHTML=`<p class="mu">✓ Published ${esc(state.subject)} v${entry.publishedVersion}. Students receive it on their next refresh or navigation — no redeploy needed.</p>`;
+      if(!$('#cs-history')?.hidden)renderHistory();
+    }catch(err){
+      entry.publishFailed=true;
+      out.innerHTML=`<p style="color:var(--bad,#e5534b);">Publication failed: ${esc(err.message||err).slice(0,300)}. The previously published version is still live.</p>`;
+    }finally{entry.busy=null;refreshPubUI()}
+  });
+ }
+ async function renderHistory(){
+  const box=$('#cs-history');if(!box)return;
+  const client=remoteClientSafe();if(!client)return;
+  box.hidden=false;box.innerHTML='<p class="mu">Loading version history…</p>';
+  const {data,error}=await client.rpc('curriculum_history',{p_subject:state.subject});
+  if(error){box.innerHTML=`<p class="mu">Version history unavailable: ${esc(error.message||error)}</p>`;return}
+  const e=currentDraft();
+  box.innerHTML='<h4 style="margin:0 0 8px;">Version history — '+esc(state.subject)+'</h4>'+(data?.length?data.map(h=>{
+    const when=h.published_at?new Date(h.published_at).toLocaleString():'';
+    const active=Number(h.version)===Number(e?.publishedVersion);
+    return `<div class="cs-history-row"><strong>v${h.version}</strong><span class="mu">${esc(when)}${h.publisher_email?' · '+esc(h.publisher_email):''} · ${h.lesson_count} lessons · ${h.segment_count} segments${h.note?' · '+esc(h.note):''}</span>${active?'<span class="mu">active</span>':`<button type="button" class="btn" data-restore="${esc(h.version_id)}" data-restore-v="${h.version}">Restore</button>`}</div>`;
+  }).join(''):'<p class="mu">No published versions yet — the bundled curriculum is live for this subject.</p>');
+ }
+ $('#cs-history')?.addEventListener?.('click',e=>{
+  const btn=e.target.closest('[data-restore]');if(!btn)return;
+  const versionId=btn.dataset.restore,ver=btn.dataset.restoreV,client=remoteClientSafe(),entry=currentDraft();
+  if(!client||!entry)return;
+  ask(`<h3>Restore ${esc(state.subject)} v${esc(ver)}?</h3><p class="mu">This publishes that curriculum again as a new version (v${(entry.publishedVersion||0)+1}). History is kept and no student progress is changed.</p>`,'Restore version',async()=>{
+    entry.busy='Publishing…';refreshPubUI();
+    try{
+      const {data,error}=await client.rpc('curriculum_rollback',{p_subject:state.subject,p_version_id:versionId,p_note:null});
+      if(error)throw error;
+      entry.publishedVersion=Number(data.version);
+      const {data:pub}=await client.from('curriculum_published').select('payload,published_at').eq('subject',state.subject).maybeSingle();
+      entry.publishedAt=pub?.published_at||entry.publishedAt;
+      if(pub?.payload){if(typeof remoteApply==='function')remoteApply(state.subject,pub.payload,entry.publishedVersion);else if(typeof defineCourse==='function')defineCourse(pub.payload)}
+      out.innerHTML=`<p class="mu">✓ Restored ${esc(state.subject)} v${esc(ver)} as v${entry.publishedVersion}.</p>`;
+      renderHistory();
+    }catch(err){
+      out.innerHTML=`<p style="color:var(--bad,#e5534b);">Restore failed: ${esc(err.message||err).slice(0,300)}. The live version is unchanged.</p>`;
+    }finally{entry.busy=null;refreshPubUI()}
+  });
+ });
+ if(btnSave)btnSave.onclick=()=>{doSaveDraft()};
+ if(btnPublish)btnPublish.onclick=()=>{doPublish()};
+ if(btnHistory)btnHistory.onclick=()=>{
+  const box=$('#cs-history');if(!box)return;
+  if(box.hidden)renderHistory();else box.hidden=true;
+ };
  const titleInput=$('#cs-lesson-title-input'),objInput=$('#cs-objectives');
  titleInput?.addEventListener?.('input',()=>{syncMetadata();captureBuffer();markDirty(true);});
  titleInput?.addEventListener?.('change',()=>renderTree());
@@ -694,12 +896,14 @@ function mountCourseStudio(initialSubject=''){
    btnPrev.disabled=true;btnJson.disabled=true;btnCsv.disabled=true;
   }
   state.validated=payload;
+  state.validatedJson=cleanJson();
   btnFull.disabled=false;
   btnBatch.disabled=!state.batch.size;
   markDirty(false);
   out.innerHTML=!isCn&&ytId
    ?`<p class="mu">✓ Validated ${clean.length} segment(s) for ${esc(state.lessonId)} (${esc(ytId)}). Preview and per-lesson exports are ready; Export full course JSON includes the complete draft curriculum.</p>`
    :`<p class="mu">✓ Validated ${esc(state.lessonId)}${isCn?' (CN private-stream lesson; segment editing stays disabled)':' as a topic/resource lesson with no video'}. Export full course JSON to include it in the complete draft curriculum. This does not publish it.</p>`;
+  refreshPubUI();
   renderTree();
  };
  btnPrev.onclick=()=>{
@@ -733,4 +937,6 @@ function mountCourseStudio(initialSubject=''){
   saveFile(`${p.subject}-${p.lesson}.csv`,rows.join('\n'),'text/csv');
  };
  renderTree();
+ ensureRemoteDraft(state.subject);
+ refreshPubUI();
 }
