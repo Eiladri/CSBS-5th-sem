@@ -70,11 +70,30 @@
                 route='bank/'+defaultPyqSubject();
                 history.replaceState({r:route,d:depth},'','#'+route);
             }
-            const [p, v, focus] = route.split('/'), page = allowed(p) ? p : 'home', m = $('#main');
+            const [p, v, focus, subFocus] = route.split('/'), page = allowed(p) ? p : 'home', m = $('#main');
+            if(page==='subjects'&&v&&focus&&subFocus==='notes'){
+                route=`subjects/${v}/${focus}`;
+                history.replaceState({r:route,d:depth},'','#'+route);
+            }
             $('#nav').innerHTML = menu().map(([k, n]) => `<button data-go="${k}" title="${esc(n)}" aria-label="${esc(n)}" ${k === ({labs:'subjects',exams:'home'}[!account.isOwner && page] || page) ? 'aria-current="page"' : ''}>${navIcon(k)}<span class="nav-label">${n}</span></button>`).join('');
             const sx = $('.strip')?.scrollLeft;
             m.innerHTML = (page==='subjects' && v ? '<div class="subject-back"><button data-a="back">← Back</button><button data-go="subjects">All subjects</button></div>' : page === 'home' ? '' : '<button class="compact-back" data-a="back">← Back</button>') + V[page](v,focus);
             if(page==='library') mountStudyLibrary(m,v);
+            if(page==='subjects'&&v&&typeof subjectNotes!=='undefined'){
+                if(focus==='notes')subjectNotes.mountSubjectNotes(m,v);
+                else {
+                    subjectNotes.refresh(false);
+                    if(focus==='resources'){
+                        const panel=m.querySelector('.library-subject-panel');
+                        if(panel)panel.onclick=e=>{
+                            const rid=e.target.closest('[data-lib-note-read]')?.dataset.libNoteRead;
+                            if(rid){subjectNotes.openViewer(subjectNotes.byId(rid));return;}
+                            const did=e.target.closest('[data-lib-note-dl]')?.dataset.libNoteDl;
+                            if(did)subjectNotes.downloadNote(subjectNotes.byId(did));
+                        };
+                    }
+                }
+            }
             clearInterval(courseTimer); if(page==='subjects'&&courseView(v))mountCourse(courseView(v),focus);
             layoutPage(m,page);
             if(page==='home')revealNextExam();

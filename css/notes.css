@@ -1,0 +1,91 @@
+/* Universal Notes Manager, Subject Notes page & in-site PDF Viewer.
+   Reuses the existing Mission 9+ dark glass design tokens. */
+
+.notes-manager{display:grid;gap:16px}
+.notes-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.notes-toolbar label{display:grid;gap:5px;min-width:min(100%,280px);color:var(--mu);font-size:12px}
+.notes-toolbar select{width:100%}
+.notes-counts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.notes-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mu)}
+.notes-pill.is-published{border-color:rgba(52,211,153,.35);color:var(--m);background:rgba(52,211,153,.08)}
+.notes-pill.is-draft{border-color:rgba(255,174,136,.35);color:#ffb08a;background:rgba(255,174,136,.08)}
+
+.notes-dropzone{border:2px dashed var(--line);border-radius:14px;padding:24px 18px;text-align:center;background:rgba(255,255,255,.02);transition:border-color .15s ease,background .15s ease;cursor:pointer;display:grid;gap:8px;justify-items:center}
+.notes-dropzone:hover,.notes-dropzone:focus-visible,.notes-dropzone.is-dragover{border-color:var(--ac,#f2a679);background:rgba(242,166,121,.07);outline:none}
+.notes-dropzone strong{font-size:15px}
+.notes-dropzone small{color:var(--mu);font-size:12px}
+.notes-dropzone-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(242,166,121,.12);border:1px solid rgba(242,166,121,.28);color:#ffb08a}
+
+.notes-queue{display:grid;gap:10px;margin-top:12px}
+.notes-queue-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.025);display:grid;gap:10px}
+.notes-queue-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.notes-queue-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.notes-queue-grid label,.notes-queue-desc{display:grid;gap:4px;font-size:12px;color:var(--mu)}
+.notes-queue-grid input,.notes-queue-grid select,.notes-queue-desc textarea{width:100%;min-width:0}
+.notes-queue-desc textarea{min-height:56px;resize:vertical}
+.notes-queue-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.notes-progress-wrap{display:grid;gap:6px;margin-top:10px}
+.notes-progress-bar{width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.notes-progress-bar>i{display:block;height:100%;background:linear-gradient(90deg,#ffb08a,#9ef0b8);transition:width .18s ease}
+.notes-alert{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;line-height:1.5}
+.notes-alert.is-error{border-color:rgba(229,83,75,.45);background:rgba(229,83,75,.09);color:#ffb4ae}
+.notes-alert.is-success{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.09);color:var(--m)}
+.notes-alert.is-warn{border-color:rgba(255,174,136,.4);background:rgba(255,174,136,.08);color:#ffd2b9}
+
+.notes-list{display:grid;gap:10px;margin-top:10px}
+.notes-admin-row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);flex-wrap:wrap}
+.notes-admin-main{display:flex;gap:12px;align-items:flex-start;flex:1;min-width:min(100%,240px)}
+.notes-admin-info{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.notes-admin-info strong{font-size:15px}
+.notes-admin-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mu)}
+.notes-admin-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.notes-admin-actions button{font-size:12px;padding:6px 10px;min-height:32px}
+.notes-admin-actions .notes-danger{border-color:rgba(229,83,75,.45);color:#ffb4ae}
+.notes-admin-actions .notes-danger:hover{background:rgba(229,83,75,.14)}
+
+.notes-pdf-badge{display:grid;place-items:center;width:44px;height:54px;flex:none;border-radius:8px;border:1px solid rgba(255,174,136,.32);background:rgba(255,174,136,.09);color:#ffb08a;font-size:11px;font-weight:700;letter-spacing:.06em}
+.notes-pdf-badge.is-published{border-color:rgba(158,240,184,.28);background:rgba(158,240,184,.09);color:var(--m)}
+
+/* Student-facing subject Notes page */
+.notes-subject-wrap{display:grid;gap:16px}
+.notes-chapter-group{display:grid;gap:10px}
+.notes-chapter-group>h4{margin:0;font-size:14px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.notes-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.notes-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(255,255,255,.025);display:grid;gap:12px;align-content:space-between;min-width:0;overflow-wrap:anywhere}
+.notes-card-top{display:flex;gap:12px;align-items:flex-start}
+.notes-card-top>div{min-width:0;display:grid;gap:4px}
+.notes-card h3,.notes-card h4{margin:0;font-size:16px;line-height:1.35}
+.notes-card-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mu)}
+.notes-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.notes-card-actions button{font-size:13px;padding:8px 12px}
+.notes-empty-state{text-align:center;padding:34px 20px;border:1px dashed var(--line);border-radius:14px;display:grid;gap:10px;justify-items:center}
+.notes-empty-state h3{margin:0}
+.notes-empty-state p{margin:0;max-width:460px}
+
+/* In-site PDF viewer overlay */
+.notes-viewer{position:fixed;inset:0;z-index:1200;background:#070a10;display:flex;flex-direction:column;color:var(--ink,#eef2f6)}
+.notes-viewer[hidden]{display:none!important}
+.notes-viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:#0d121a;flex-wrap:wrap}
+.notes-viewer-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.notes-viewer-title{min-width:0}
+.notes-viewer-title strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notes-viewer-title small{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notes-viewer-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.notes-viewer-actions button,.notes-viewer-actions a.btn{font-size:13px;padding:7px 12px;min-height:36px;text-decoration:none}
+.notes-viewer-body{position:relative;flex:1;min-height:0;background:#0b0f17;display:grid;place-items:center}
+.notes-viewer-frame{width:100%;height:100%;border:0;background:#1a1f29}
+.notes-viewer-status{padding:24px;text-align:center;display:grid;gap:12px;justify-items:center;max-width:460px}
+.notes-viewer-fallback{padding:8px 16px;border-top:1px solid var(--line);background:#0d121a;font-size:12px;color:var(--mu);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Edit dialog form */
+.notes-edit-form{display:grid;gap:12px;margin:12px 0}
+.notes-edit-form label{display:grid;gap:5px;font-size:13px;color:var(--mu)}
+.notes-edit-form input,.notes-edit-form select,.notes-edit-form textarea{width:100%;min-width:0}
+.notes-edit-form textarea{min-height:80px;resize:vertical}
+
+@media(max-width:720px){
+  .notes-queue-grid{grid-template-columns:1fr}
+  .notes-admin-actions{width:100%;justify-content:flex-start}
+  .notes-viewer-bar{padding:8px 10px}
+  .notes-viewer-actions button,.notes-viewer-actions a.btn{font-size:12px;padding:6px 9px;min-height:32px}
+}

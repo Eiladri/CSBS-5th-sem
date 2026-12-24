@@ -1,5 +1,5 @@
 /* Owner tools. The database checks the owner role again on every request made here. */
-const CONSOLE_TABS=[['overview','Overview'],['students','Students'],['studio','Course Studio'],['diagnostics','Diagnostics']];
+const CONSOLE_TABS=[['overview','Overview'],['students','Students'],['studio','Course Studio'],['notes','Notes Manager'],['diagnostics','Diagnostics']];
 
 function renderConsole(tab='overview'){
  if(!account.isOwner)return '';
@@ -9,8 +9,9 @@ function renderConsole(tab='overview'){
  if(active==='overview')body=renderConsoleOverview();
  else if(active==='students')body=renderConsoleStudents();
  else if(active==='studio')body=renderConsoleStudio();
+ else if(active==='notes')body=typeof subjectNotes!=='undefined'?subjectNotes.renderManager():'';
  else body=renderConsoleDiagnostics();
- return head('Creator console','Manage courses, student access, and media diagnostics.')+tabs+body;
+ return head('Creator console','Manage courses, PDF notes, student access, and media diagnostics.')+tabs+body;
 }
 
 function renderConsoleOverview(){
@@ -29,6 +30,7 @@ function renderConsoleOverview(){
  <div class="glass student-section" style="margin-bottom:16px;"><h3>Quick actions</h3>
   <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-start;">
    <button class="cta" data-go="console/studio">Open Course Studio</button>
+   <button class="btn" data-go="console/notes">Manage notes</button>
    <button class="btn" data-go="console/students">Manage students</button>
    <button class="btn" data-go="console/diagnostics">Run diagnostics</button>
    <button class="btn" data-a="previewStudent">Preview as student</button>
@@ -142,6 +144,7 @@ async function mountConsole(tab='overview'){
   return;
  }
  if(active==='studio')mountCourseStudio();
+ if(active==='notes'&&typeof subjectNotes!=='undefined')subjectNotes.mountManager();
 }
 
 function mountCourseStudio(){
