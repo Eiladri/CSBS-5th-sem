@@ -74,3 +74,41 @@ A full lecture: `{start: 120, end: 720}`. The same part cut into its own file: `
 - Question: `{id, unit, kind, marks, q, a}`. `kind: "related"` marks a real past question and needs `source`, `year` and `ref`. Your own questions are `Expected` or `Numerical`.
 - Mock: `{id, title, minutes, pass, groups: [{title, choose, marks, questions: [{id, q, a}]}]}`.
 - Practice prompts with a solution, and recall questions, join the question bank by themselves.
+
+## Course Studio drafts (dynamic curriculum authoring)
+
+The owner-only Course Studio (Creator Console) edits a **draft clone** of the built course;
+the published course object and saved student progress are never mutated in the browser.
+Everything below applies identically to all seven subjects — there is no per-subject engine.
+
+- **Add lesson block** (in any chapter, including an empty one) creates a normal lesson in the
+  same schema and editor: title, learning objective (first topic), optional notice, and — except
+  for CN, whose private-stream playback stays protected — YouTube URL + segments. The new lesson
+  ID continues the subject sequence (`<course>-lNN`) and is recorded in a per-subject used-ID set
+  kept for the whole Studio session, so a deleted ID is **never reused**.
+- **Delete lesson** asks for confirmation first (cancel changes nothing). It removes only the
+  lesson and its owned content (segments, topics, practice) from the draft. Shared media,
+  published notes, PYQ rows, assessment questions and student progress records are never deleted;
+  references that pointed at the lesson (questions by `lessonId`, syllabus items, session plan,
+  `pyqClips`, PYQ bank mappings) are listed before deletion and reported again by validation so
+  the creator can resolve them in the data files.
+- **Reorder** (↑/↓ within a chapter) changes array order only. Lesson IDs, segment IDs and
+  explicit `pyq` numbers never change, so saved progress for unchanged lessons stays valid;
+  previous/next navigation follows the new order.
+- **`pyq` numbering:** a lesson without `pyq` takes its 1-based position across the whole course
+  (both `buildCourse` and the validator default this way). Because the Studio draft is a clone of
+  the *built* course, every lesson already carries its number; exporting keeps the number explicit
+  whenever a reorder moved the lesson away from the position it would default to, so PYQ mappings
+  stay stable. Deleting a lesson leaves a gap in the numbers — that is valid, and any PYQ rows
+  still pointing at the gap are named by Studio validation.
+- **Draft persistence:** switching chapters or subjects keeps each subject's draft (including
+  unvalidated edits) in memory for the session. Nothing is published from the browser.
+- **Export full course JSON** writes the complete curriculum as a course definition (derived
+  fields such as flattened lessons/tests, unit numbers and derived `minutes` are stripped;
+  YouTube asset/source IDs are lowercased slugs while the case-sensitive video ID stays in
+  `ref`). Import it with `node tools/courses/import.cjs <file> --dry-run`, review the written
+  draft under `drafts/courses/`, then publish through the existing registry/deploy workflow.
+  Per-lesson JSON, CSV and batch exports are unchanged. Exporting never publishes.
+
+No migration is needed for existing data: published course files are untouched by this feature,
+and any exported definition validates with `tools/courses/validate.cjs`.

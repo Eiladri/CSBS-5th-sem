@@ -94,8 +94,16 @@ function renderConsoleStudio(){
     <div><div class="k" id="cs-crumb">Select a lesson</div><h3 id="cs-lesson-title" style="margin:2px 0 0;">Course Studio</h3></div>
     <span id="cs-dirty" class="mu"></span>
    </div>
-   <details style="margin-bottom:12px;"><summary class="mu">Publishing workflow</summary><p class="mu" style="margin-top:6px;">Configure → Validate → Preview → Export JSON/CSV → <code>node tools/courses/import.cjs &lt;file&gt; --dry-run</code> → Commit &amp; deploy. Browser exports do not modify deployed files.</p></details>
-   <div id="cs-cn-guard" class="mu" style="display:none;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;">CN uses private-stream HTML5 playback. YouTube edits are disabled for CN to protect existing student progress.</div>
+   <details style="margin-bottom:12px;"><summary class="mu">Publishing workflow</summary><p class="mu" style="margin-top:6px;">Configure → Validate → Preview → Export JSON/CSV or Export full course JSON → <code>node tools/courses/import.cjs &lt;file&gt; --dry-run</code> → Commit &amp; deploy. Browser exports do not modify deployed files or publish anything.</p></details>
+   <div class="studio-meta" id="cs-meta">
+    <label>Lesson title <input id="cs-lesson-title-input" type="text" placeholder="Lesson title"></label>
+    <label>Learning objectives <textarea id="cs-objectives" rows="3" placeholder="What should the student be able to explain or do after this lesson?"></textarea></label>
+   </div>
+   <div class="row studio-action-row" id="cs-curriculum-actions">
+    <button type="button" class="cta" id="cs-validate">Validate</button>
+    <button type="button" class="btn" id="cs-export-full" disabled>Export full course JSON</button>
+   </div>
+   <div id="cs-cn-guard" class="mu" style="display:none;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;">CN uses private-stream HTML5 playback. YouTube segment edits are disabled for CN to protect existing student progress. Curriculum order and lesson title/objective edits apply only to the Studio draft until exported and imported.</div>
    <div id="cs-form-area" style="display:grid;gap:12px;">
     <label>YouTube Video URL <input id="cs-yt" type="url" style="width:100%;" placeholder="https://www.youtube.com/watch?v=..."></label>
     <div>
@@ -107,7 +115,6 @@ function renderConsoleStudio(){
      <button type="button" class="btn" id="cs-apply-bulk" style="margin-top:6px;">Parse &amp; load segments</button>
     </details>
     <div class="row studio-action-row">
-     <button type="button" class="cta" id="cs-validate">Validate</button>
      <button type="button" class="btn" id="cs-preview-btn" disabled>Preview in player</button>
      <button type="button" class="btn" id="cs-export-json" disabled>Export JSON</button>
     </div>
@@ -172,13 +179,169 @@ async function mountConsole(tab='overview',param=''){
  if(active==='notes'&&typeof subjectNotes!=='undefined')subjectNotes.mountManager();
 }
 
+/* Dynamic curriculum draft helpers (pure; used by mountCourseStudio and unit tests).
+   A draft is a deep clone of the built course for one subject. Mutating it never touches the
+   published loadedCourses object or any saved student progress (keyed by stable lesson IDs). */
+function studioCloneCourse(k){return k?JSON.parse(JSON.stringify(k)):null}
+function studioSyncCourse(k){
+ if(!k||!Array.isArray(k.units))return k;
+ k.units.forEach((u,ui)=>{
+  u.number=ui+1;
+  if(!Array.isArray(u.lessons))u.lessons=[];
+  u.lessons.forEach(l=>{l.unit=u.number;if(!Array.isArray(l.clips))l.clips=[];if(!Array.isArray(l.topics))l.topics=[];if(!Array.isArray(l.resources))l.resources=[]});
+ });
+ k.lessons=k.units.flatMap(u=>u.lessons);
+ return k;
+}
+function studioFindLesson(k,id){
+ if(!k||!Array.isArray(k.units))return null;
+ for(const unit of k.units){const index=(unit.lessons||[]).findIndex(l=>l.id===id);if(index>=0)return{unit,index,lesson:unit.lessons[index]}}
+ return null;
+}
+function studioLessonIdPrefix(k){
+ const raw=String(k?.id||k?.subject||'course').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+ return raw||'course';
+}
+function studioNextLessonId(k,usedIds,reservedIds){
+ const prefix=studioLessonIdPrefix(k)+'-l';
+ const taken=new Set([...(usedIds||[]),...(reservedIds||[]),...((k?.lessons)||[]).map(l=>l.id)]);
+ let max=0;
+ for(const id of taken){const s=String(id);if(!s.startsWith(prefix))continue;const rest=s.slice(prefix.length);if(/^\d+$/.test(rest))max=Math.max(max,Number(rest))}
+ let candidate='';
+ do{max++;candidate=prefix+String(max).padStart(2,'0')}while(taken.has(candidate));
+ return candidate;
+}
+function studioAddLesson(k,unitNumber,usedIds,reservedIds){
+ const unit=(k?.units||[]).find(u=>u.number===unitNumber);
+ if(!unit)return null;
+ const id=studioNextLessonId(k,usedIds,reservedIds);
+ usedIds?.add?.(id);
+ const num=Number(id.slice(studioLessonIdPrefix(k).length+2))||1;
+ const title=`New lesson ${num}`;
+ const maxPyq=Math.max(0,...(k.lessons||[]).map(l=>Number(l.pyq)||0));
+ const lesson={id,title,topics:[{id:`${id}-t1`,title,objective:''}],clips:[],resources:[],notice:'Video resource pending. Add a video or resource, or replace this notice in the course file.',pyq:maxPyq+1};
+ unit.lessons.push(lesson);
+ studioSyncCourse(k);
+ return lesson;
+}
+function studioDependents(k,lesson,pyqRowsList){
+ const dependents=[],segmentIds=new Set((lesson?.clips||[]).map(c=>c.id));
+ (k?.questions||[]).filter(q=>q.lessonId===lesson?.id).forEach(q=>dependents.push(`Question ${q.id} is linked to this lesson`));
+ (k?.syllabus?.items||[]).forEach((item,i)=>{if((item.lessons||[]).includes(lesson?.id))dependents.push(`Syllabus item "${item.title||i+1}" includes this lesson`)});
+ (k?.sessions||[]).forEach((x,i)=>{if(x===lesson?.id)dependents.push(`Session plan entry ${i+1} uses this lesson`)});
+ Object.entries(k?.pyqClips||{}).forEach(([q,clip])=>{if(segmentIds.has(clip))dependents.push(`PYQ ${q} plays segment ${clip} from this lesson`)});
+ (pyqRowsList||[]).filter(q=>q.lesson===lesson?.pyq).forEach(q=>dependents.push(`PYQ ${q.id} is mapped to this lesson number`));
+ return dependents;
+}
+function studioDeleteLesson(k,id,pyqRowsList){
+ const found=studioFindLesson(k,id);
+ if(!found)return null;
+ const dependents=studioDependents(k,found.lesson,pyqRowsList);
+ const segmentIds=(found.lesson.clips||[]).map(c=>c.id);
+ const [lesson]=found.unit.lessons.splice(found.index,1);
+ studioSyncCourse(k);
+ const remaining=found.unit.lessons;
+ const selected=remaining[Math.min(found.index,remaining.length-1)]||null;
+ return{lesson,unit:found.unit,index:found.index,dependents,segmentIds,selectedId:selected?.id||'',selectedChapter:found.unit.number};
+}
+function studioMoveLesson(k,id,dir){
+ const found=studioFindLesson(k,id);
+ if(!found)return false;
+ const ni=found.index+dir;
+ if(ni<0||ni>=found.unit.lessons.length)return false;
+ const [lesson]=found.unit.lessons.splice(found.index,1);
+ found.unit.lessons.splice(ni,0,lesson);
+ studioSyncCourse(k);
+ return true;
+}
+function studioDraftIssues(k,pyqRowsList){
+ const issues=[];
+ if(!k||!Array.isArray(k.units))return['No course is loaded for this subject.'];
+ const lessons=k.lessons||k.units.flatMap(u=>u.lessons||[]);
+ const lessonIds=new Set(),segmentIds=new Set(),topicIds=new Set();
+ const lessonIdRe=/^[a-z0-9]+(-[a-z0-9]+)*$/;
+ for(const l of lessons){
+  if(!lessonIdRe.test(l.id||''))issues.push(`Lesson "${l.id||'?'}" has an invalid ID.`);
+  if(lessonIds.has(l.id))issues.push(`Lesson ID ${l.id} is used more than once.`);else lessonIds.add(l.id);
+  if(!String(l.title||'').trim())issues.push(`Lesson ${l.id}: title is required.`);
+  if(!(l.clips||[]).length&&!(l.resources||[]).length&&!(l.topics||[]).some(t=>t?.resources?.length)&&!String(l.notice||'').trim())issues.push(`Lesson ${l.id}: has no video, resource or notice, so there is nothing to study.`);
+  for(const c of l.clips||[]){if(segmentIds.has(c.id))issues.push(`Segment ID ${c.id} is used more than once.`);else segmentIds.add(c.id)}
+  for(const t of l.topics||[]){if(t?.id){if(topicIds.has(t.id))issues.push(`Topic ID ${t.id} is used more than once.`);else topicIds.add(t.id)}}
+ }
+ (k.questions||[]).forEach(q=>{if(q.lessonId&&!lessonIds.has(q.lessonId))issues.push(`Question ${q.id}: linked lesson "${q.lessonId}" is not in the draft curriculum.`)});
+ (k.syllabus?.items||[]).forEach((item,i)=>{(item.lessons||[]).forEach(id=>{if(!lessonIds.has(id))issues.push(`Syllabus item "${item.title||i+1}": lesson "${id}" is not in the draft curriculum.`)})});
+ (k.sessions||[]).forEach((x,i)=>{if(x!==null&&x!==undefined&&!lessonIds.has(x))issues.push(`Session plan entry ${i+1}: lesson "${x}" is not in the draft curriculum.`)});
+ Object.entries(k.pyqClips||{}).forEach(([q,clip])=>{if(!segmentIds.has(clip))issues.push(`PYQ ${q}: segment "${clip}" is not in the draft curriculum.`)});
+ const pyqNums=new Set(lessons.map(l=>l.pyq).filter(n=>Number.isInteger(n)));
+ const orphanPyq=new Map();
+ (pyqRowsList||[]).forEach(q=>{if(q.lesson&&!pyqNums.has(q.lesson))orphanPyq.set(q.lesson,(orphanPyq.get(q.lesson)||0)+1)});
+ orphanPyq.forEach((count,n)=>issues.push(`PYQ data: ${count} question(s) mapped to missing lesson number ${n}. Resolve in data/pyq.js or restore a lesson with that number.`));
+ return issues;
+}
+function studioApplyLessonMetadata(k,id,title,objective){
+ const found=studioFindLesson(k,id);
+ if(!found)return null;
+ const lesson=found.lesson,text=String(title||'').trim();
+ if(text)lesson.title=text;
+ if(!Array.isArray(lesson.topics)||!lesson.topics.length)lesson.topics=[{id:`${id}-t1`,title:lesson.title,objective:String(objective||'')}];
+ else{
+  if(lesson.topics.length===1&&text)lesson.topics[0].title=text;
+  if(objective!==undefined)lesson.topics[0].objective=String(objective||'');
+ }
+ if(!(lesson.clips||[]).length&&!(lesson.resources||[]).length&&!String(lesson.notice||'').trim())lesson.notice='Video resource pending. Add a video or resource, or replace this notice in the course file.';
+ studioSyncCourse(k);
+ return lesson;
+}
+function studioApplyLessonVideo(k,id,ytId,segments,title){
+ const found=studioFindLesson(k,id);
+ if(!found)return null;
+ const lesson=found.lesson,base=String(k.id||k.subject||'course').toLowerCase();
+ /* Course IDs must be lowercase-hyphenated (validator), but YouTube IDs are case-sensitive:
+    slug the ID for asset/source keys and keep the original-case ref for playback. */
+ const slugId=String(ytId).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'video';
+ let srcId=`${base}-yt-${slugId}`,suffix=1;
+ const existingSrc=(k.sources||[]).find(s=>s.id===srcId);
+ if(existingSrc&&existingSrc.ref!==ytId){do{suffix++;srcId=`${base}-yt-${slugId}-${suffix}`}while((k.sources||[]).some(s=>s.id===srcId&&s.ref!==ytId))}
+ const assetId=srcId;
+ k.sources=k.sources||[];
+ if(!k.sources.some(s=>s.id===srcId))k.sources.push({id:srcId,kind:'youtube',ref:ytId,title:title||lesson.title});
+ k.media=k.media||{};
+ if(!k.media[assetId])k.media[assetId]={title:title||lesson.title,source:srcId,provider:'youtube'};
+ lesson.clips=(segments||[]).map((s,i)=>({id:`${id}-${i}`,title:s.title,asset:assetId,start:s.startSec,end:s.endSec}));
+ delete lesson.notice;
+ studioSyncCourse(k);
+ return{assetId,sourceId:srcId};
+}
+function studioCleanExportDef(k){
+ const def=studioCloneCourse(k);
+ if(!def)return def;
+ studioSyncCourse(def);
+ delete def.lessons;
+ delete def.tests;
+ let globalIndex=0;
+ def.units.forEach(u=>{
+  delete u.number;
+  (u.lessons||[]).forEach(l=>{
+   const pos=globalIndex++;
+   delete l.unit;
+   delete l.quiz;
+   const secs=(l.clips||[]).reduce((s,c)=>s+(Number.isFinite(c.end)&&Number.isFinite(c.start)?c.end-c.start:0),0);
+   if(l.minutes==null||(secs>0&&l.minutes===Math.ceil(secs/60)))delete l.minutes;
+   if(l.pyq===pos+1)delete l.pyq;
+  });
+  if(u.test){delete u.test.unit;delete u.test.unitTitle;delete u.test.total;if(u.test.key===u.test.id)delete u.test.key}
+ });
+ (def.mocks||[]).forEach(m=>delete m.total);
+ return def;
+}
+
 function mountCourseStudio(initialSubject=''){
  const root=$('#course-studio');
  if(!root||!account.isOwner)return;
  const subSel=$('#cs-subject'),tree=$('#cs-tree'),ytInput=$('#cs-yt'),segList=$('#cs-seg-list');
  if(initialSubject&&THEORY.includes(initialSubject))subSel.value=initialSubject;
  const out=$('#cs-output'),dirtyEl=$('#cs-dirty'),cnGuard=$('#cs-cn-guard'),formArea=$('#cs-form-area');
- const btnVal=$('#cs-validate'),btnPrev=$('#cs-preview-btn'),btnJson=$('#cs-export-json'),btnCsv=$('#cs-export-csv'),btnBatch=$('#cs-export-batch');
+ const btnVal=$('#cs-validate'),btnPrev=$('#cs-preview-btn'),btnJson=$('#cs-export-json'),btnCsv=$('#cs-export-csv'),btnBatch=$('#cs-export-batch'),btnFull=$('#cs-export-full');
  const getCourse=c=>courseView(c)||loadedCourses.get(c);
  const parseTime=v=>{
   const s=String(v||'').trim();
@@ -186,43 +349,114 @@ function mountCourseStudio(initialSubject=''){
   const m=s.match(/^(?:(\d+):)?([0-5]?\d):([0-5]?\d(?:\.\d+)?)$/);
   return m?Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]):NaN;
  };
- let state={subject:subSel.value,chapter:1,lessonId:'',segments:[],dirty:false,validated:null,batch:new Map(),previewYt:null};
+ /* Per-subject Studio drafts: clones of the built course. Switching subject/lesson keeps them;
+    the published loadedCourses object and saved student progress are never mutated here. */
+ const drafts=new Map();
+ function reservedProgressIds(c){
+  const ids=new Set();
+  try{
+   if(typeof courseState!=='function')return ids;
+   const s=courseState(c);
+   Object.keys(s.lessons||{}).forEach(id=>ids.add(id));
+   Object.keys(s.playback||{}).forEach(id=>ids.add(String(id).replace(/-\d+$/,'')));
+   Object.keys(s.revision||{}).forEach(id=>ids.add(String(id).replace(/-(1|3|7)$/,'')));
+  }catch{}
+  return ids;
+ }
+ function draftFor(c){
+  if(!drafts.has(c)){
+   const src=getCourse(c);
+   if(!src)return null;
+   const course=studioSyncCourse(studioCloneCourse(src));
+   drafts.set(c,{course,buffers:new Map(),batch:new Map(),usedIds:new Set(course.lessons.map(l=>l.id)),dirty:false});
+  }
+  return drafts.get(c);
+ }
+ const currentDraft=()=>drafts.get(state.subject);
+ const draftCourse=()=>currentDraft()?.course||getCourse(state.subject);
+ const safePyqRows=()=>{try{return typeof pyqRows==='function'?(pyqRows(state.subject)||[]):[]}catch{return[]}};
+ let state={subject:subSel.value,chapter:1,lessonId:'',segments:[],dirty:false,validated:null,batch:new Map(),buffers:new Map(),usedIds:new Set(),openChapters:new Set(),noSelection:false,previewYt:null};
+ const initialDraft=draftFor(state.subject);
+ if(initialDraft){state.batch=initialDraft.batch;state.buffers=initialDraft.buffers;state.usedIds=initialDraft.usedIds}
 
- function markDirty(v=true){state.dirty=v;dirtyEl.textContent=v?'Unsaved draft changes':'';}
+ function invalidateValidation(){
+  if(state.lessonId&&state.batch.has(state.lessonId))state.batch.delete(state.lessonId);
+  state.validated=null;
+  btnPrev.disabled=true;btnJson.disabled=true;btnCsv.disabled=true;btnFull.disabled=true;
+  btnBatch.disabled=!state.batch.size;
+ }
+ function markDirty(v=true){
+  state.dirty=v;
+  const d=currentDraft();if(d)d.dirty=v;
+  dirtyEl.textContent=v?'Unsaved draft changes':'';
+  if(v)invalidateValidation();
+ }
+ function captureBuffer(){
+  const id=state.lessonId;
+  if(!id||!draftCourse()?.lessons.some(l=>l.id===id))return;
+  const isCn=state.subject==='CN';
+  state.buffers.set(id,{
+   title:$('#cs-lesson-title-input')?.value||'',
+   objective:$('#cs-objectives')?.value||'',
+   yt:isCn?'':ytInput.value,
+   segments:isCn?[]:state.segments.map(s=>({...s}))
+  });
+ }
+ function syncMetadata(){
+  const id=state.lessonId;
+  if(!id)return;
+  const title=$('#cs-lesson-title-input')?.value||'',objective=$('#cs-objectives')?.value||'';
+  studioApplyLessonMetadata(draftCourse(),id,title,objective);
+  const h=$('#cs-lesson-title');if(h)h.textContent=title||id;
+ }
  function renderTree(){
-  const k=getCourse(state.subject);
+  const k=draftCourse();
   if(!k){tree.innerHTML='<p class="mu">No course loaded.</p>';return;}
-  if(!state.lessonId||!k.lessons.some(l=>l.id===state.lessonId)){
-   state.chapter=k.units[0]?.number||1;
-   state.lessonId=k.units[0]?.lessons[0]?.id||'';
+  if(!state.lessonId&&!state.noSelection){
+   const firstUnit=k.units.find(u=>u.lessons.length)||k.units[0];
+   state.chapter=firstUnit?.number||1;
+   state.lessonId=firstUnit?.lessons[0]?.id||'';
    loadLesson(state.chapter,state.lessonId,true);
+   if(!state.lessonId)return;
   }
   const q=($('#cs-search')?.value||'').trim().toLowerCase();
   tree.innerHTML=k.units.map(u=>{
    const ls=u.lessons.filter(l=>!q||l.title.toLowerCase().includes(q)||l.id.toLowerCase().includes(q));
    if(q&&!ls.length)return '';
-   return `<details ${u.number===state.chapter||q?'open':''}><summary><strong>Ch ${u.number}</strong> · ${esc(u.title)}</summary>
-   <div style="display:grid;gap:4px;margin-top:6px;">${ls.map(l=>{
+   const open=u.number===state.chapter||state.openChapters.has(u.number)||q;
+   return `<details data-chapter="${u.number}" ${open?'open':''}><summary><strong>Ch ${u.number}</strong> · ${esc(u.title)}</summary>
+   <div class="studio-tree-body">${ls.map(l=>{
     const has=l.clips?.length>0||state.batch.has(l.id);
-    return `<button type="button" class="studio-lesson-btn" data-ch="${u.number}" data-lid="${esc(l.id)}" aria-current="${l.id===state.lessonId?'true':'false'}"><span>${esc(l.title)}</span><small class="mu">${has?'Ready':'Pending'}</small></button>`;
-   }).join('')}</div></details>`;
+    const pos=u.lessons.findIndex(x=>x.id===l.id);
+    return `<div class="studio-lesson-row"><button type="button" class="studio-lesson-btn" data-ch="${u.number}" data-lid="${esc(l.id)}" aria-current="${l.id===state.lessonId?'true':'false'}"><span>${esc(l.title)}</span><small class="mu">${has?'Ready':'Pending'}</small></button><span class="studio-lesson-actions"><button type="button" class="btn studio-row-btn" data-move-lesson="-1" data-lid="${esc(l.id)}" ${pos===0?'disabled':''} aria-label="Move ${esc(l.title)} up">↑</button><button type="button" class="btn studio-row-btn" data-move-lesson="1" data-lid="${esc(l.id)}" ${pos===u.lessons.length-1?'disabled':''} aria-label="Move ${esc(l.title)} down">↓</button><button type="button" class="btn studio-row-btn studio-delete-btn" data-delete-lesson="${esc(l.id)}" aria-label="Delete lesson ${esc(l.title)}">✕</button></span></div>`;
+   }).join('')}${!u.lessons.length?'<p class="mu studio-tree-empty">No lessons yet in this chapter.</p>':''}<button type="button" class="btn studio-add-lesson" data-add-lesson="${u.number}">+ Add lesson block</button></div></details>`;
   }).join('')||'<p class="mu">No matching lessons.</p>';
  }
  function loadLesson(ch,lid,force=false){
-  if(!force&&state.dirty&&!confirm('Discard unsaved changes for the current lesson?'))return;
-  state.chapter=ch;state.lessonId=lid;state.validated=null;markDirty(false);
-  btnPrev.disabled=true;btnJson.disabled=true;btnCsv.disabled=true;out.innerHTML='';
+  if(lid!==state.lessonId)captureBuffer();
+  state.chapter=ch;state.lessonId=lid||'';state.noSelection=!lid;
+  state.openChapters.add(ch);
+  state.validated=null;markDirty(false);
+  btnPrev.disabled=true;btnJson.disabled=true;btnCsv.disabled=true;btnFull.disabled=true;out.innerHTML='';
   $('#cs-preview-wrap').style.display='none';
   try{state.previewYt?.destroy?.()}catch{} state.previewYt=null;
-  const k=getCourse(state.subject),l=k?.lessons.find(x=>x.id===lid);
-  $('#cs-crumb').textContent=`${state.subject} · Chapter ${ch} · ${lid}`;
-  $('#cs-lesson-title').textContent=l?.title||lid;
+  const k=draftCourse(),l=lid?k?.lessons.find(x=>x.id===lid):null;
+  $('#cs-crumb').textContent=lid?`${state.subject} · Chapter ${ch} · ${lid}`:`${state.subject} · Chapter ${ch} · No lessons`;
+  $('#cs-lesson-title').textContent=l?.title||(lid||'No lessons in this chapter');
+  const titleInput=$('#cs-lesson-title-input'),objInput=$('#cs-objectives');
+  if(titleInput){titleInput.value=l?.title||'';titleInput.disabled=!l}
+  if(objInput){objInput.value=l?.topics?.[0]?.objective||'';objInput.disabled=!l}
   const isCn=state.subject==='CN';
   cnGuard.style.display=isCn?'block':'none';
-  formArea.style.display=isCn?'none':'grid';
-  if(isCn)return;
-  const saved=state.batch.get(lid);
-  if(saved){
+  formArea.style.display=(!l||isCn)?'none':'grid';
+  if(!l){out.innerHTML='<p class="mu">This chapter has no lessons yet. Use “Add lesson block” in the chapter to create one.</p>';renderTree();return;}
+  if(isCn){state.segments=[];ytInput.value='';renderTree();return;}
+  const buffer=state.buffers.get(lid),saved=state.batch.get(lid);
+  if(buffer){
+   ytInput.value=buffer.yt||'';
+   state.segments=(buffer.segments||[]).map(s=>({...s}));
+   if(!state.segments.length)state.segments.push({title:l.title,start:'00:00:00',end:'00:05:00'});
+  }else if(saved){
    ytInput.value=saved.videoUrl;
    state.segments=saved.segments.map(s=>({...s}));
   }else{
@@ -230,7 +464,7 @@ function mountCourseStudio(initialSubject=''){
    const src=firstClip&&mediaSource(k,firstClip);
    ytInput.value=src?.provider==='youtube'?src.url:'';
    state.segments=(l?.clips||[]).map(c=>({title:c.title||l.title,start:clockTime(c.start),end:clockTime(c.end)}));
-   if(!state.segments.length)state.segments.push({title:l?.title||'Segment 1',start:'00:00:00',end:'00:05:00'});
+   if(!state.segments.length)state.segments.push({title:l.title||'Segment 1',start:'00:00:00',end:'00:05:00'});
   }
   renderSegments();
   renderTree();
@@ -249,30 +483,102 @@ function mountCourseStudio(initialSubject=''){
   }).join('');
  }
 
- subSel.onchange=()=>{state.subject=subSel.value;state.lessonId='';renderTree();};
+ subSel.onchange=()=>{
+  captureBuffer();
+  const prev=currentDraft();if(prev)prev.dirty=state.dirty;
+  state.subject=subSel.value;
+  const d=draftFor(state.subject);
+  if(d){state.batch=d.batch;state.buffers=d.buffers;state.usedIds=d.usedIds}
+  state.lessonId='';state.noSelection=false;state.validated=null;state.openChapters=new Set();state.chapter=1;
+  markDirty(!!d?.dirty);
+  renderTree();
+ };
  if($('#cs-search'))$('#cs-search').oninput=()=>renderTree();
+ tree.addEventListener?.('toggle',e=>{
+  const d=e.target?.closest?.('details[data-chapter]');
+  if(!d)return;
+  const n=Number(d.dataset.chapter);
+  if(d.open)state.openChapters.add(n);else state.openChapters.delete(n);
+ },true);
+ function addLesson(ch){
+  captureBuffer();
+  const k=draftCourse();
+  if(!k)return;
+  const lesson=studioAddLesson(k,ch,state.usedIds,reservedProgressIds(state.subject));
+  if(!lesson)return;
+  state.usedIds.add(lesson.id);
+  state.noSelection=false;
+  loadLesson(ch,lesson.id,true);
+  markDirty(true);
+  out.innerHTML=`<p class="mu">Added ${esc(lesson.id)} to the Studio draft. It is not published until the full course JSON is exported, imported and committed.</p>`;
+  const ti=$('#cs-lesson-title-input');ti?.focus?.();ti?.select?.();
+ }
+ function deleteLessonUI(id){
+  const k=draftCourse(),found=studioFindLesson(k,id);
+  if(!k||!found)return;
+  captureBuffer();
+  const lesson=found.lesson,dependents=studioDependents(k,lesson,safePyqRows());
+  const wasActive=state.lessonId===id;
+  const html=`<h3>Delete lesson ${esc(lesson.title)}?</h3><p class="mu">This removes <b>${esc(id)}</b> and its owned draft content (segments, topics and practice in this lesson) from the Studio draft. Shared media assets, published notes, PYQs, assessment questions and student progress records are not deleted.</p>${dependents.length?`<p class="mu">References needing attention after deletion:</p><ul class="mu">${dependents.slice(0,8).map(d=>`<li>${esc(d)}</li>`).join('')}</ul>${dependents.length>8?`<p class="mu">…and ${dependents.length-8} more.</p>`:''}`:'<p class="mu">No dependent references were detected.</p>'}`;
+  const doDelete=()=>{
+   if(wasActive){state.buffers.delete(id);state.lessonId='';state.noSelection=false}
+   const res=studioDeleteLesson(k,id,safePyqRows());
+   state.batch.delete(id);state.buffers.delete(id);
+   if(state.validated?.lesson===id)state.validated=null;
+   if(wasActive){
+    if(res.selectedId)loadLesson(res.selectedChapter,res.selectedId,true);
+    else loadLesson(res.selectedChapter,'',true);
+    markDirty(true);
+    out.innerHTML=`<p class="mu">Deleted ${esc(id)} from the Studio draft. ${dependents.length?'Resolve the references listed above in Validate before exporting.':'No dependent references were detected.'}</p>`;
+   }else{
+    markDirty(true);
+    renderTree();
+   }
+  };
+  if(typeof ask==='function')ask(html,'Delete lesson',doDelete);
+  else if(confirm(`Delete lesson ${lesson.title} (${id}) from the Studio draft?`))doDelete();
+ }
+ function moveLessonUI(id,dir){
+  captureBuffer();
+  const k=draftCourse();
+  if(!k||!studioMoveLesson(k,id,dir))return;
+  markDirty(true);
+  renderTree();
+  const found=studioFindLesson(k,id);
+  out.innerHTML=`<p class="mu">Moved ${esc(id)} ${dir<0?'up':'down'} within Chapter ${found?.unit.number||''}. Its lesson ID is unchanged; previous/next navigation follows the new order.</p>`;
+ }
  tree.onclick=e=>{
+  const add=e.target.closest('[data-add-lesson]');
+  if(add){addLesson(Number(add.dataset.addLesson));return;}
+  const del=e.target.closest('[data-delete-lesson]');
+  if(del){deleteLessonUI(del.dataset.deleteLesson);return;}
+  const mv=e.target.closest('[data-move-lesson]');
+  if(mv){moveLessonUI(mv.dataset.lid,Number(mv.dataset.moveLesson));return;}
   const b=e.target.closest('[data-lid]');
   if(b)loadLesson(Number(b.dataset.ch),b.dataset.lid);
  };
- ytInput.oninput=()=>markDirty(true);
+ const titleInput=$('#cs-lesson-title-input'),objInput=$('#cs-objectives');
+ titleInput?.addEventListener?.('input',()=>{syncMetadata();captureBuffer();markDirty(true);});
+ titleInput?.addEventListener?.('change',()=>renderTree());
+ objInput?.addEventListener?.('input',()=>{syncMetadata();captureBuffer();markDirty(true);});
+ ytInput.oninput=()=>{captureBuffer();markDirty(true);};
  segList.oninput=e=>{
   const row=e.target.closest('.studio-seg-row'),f=e.target.dataset.f;
   if(!row||!f)return;
   state.segments[Number(row.dataset.idx)][f]=e.target.value;
-  markDirty(true);
+  captureBuffer();markDirty(true);
  };
  segList.onclick=e=>{
   const row=e.target.closest('.studio-seg-row');
   if(!row)return;
   const idx=Number(row.dataset.idx);
-  if(e.target.closest('[data-rm]')){state.segments.splice(idx,1);markDirty(true);renderSegments();}
+  if(e.target.closest('[data-rm]')){state.segments.splice(idx,1);captureBuffer();markDirty(true);renderSegments();}
   else if(e.target.closest('[data-mv]')){
    const dir=Number(e.target.closest('[data-mv]').dataset.mv),ni=idx+dir;
-   if(ni>=0&&ni<state.segments.length){[state.segments[idx],state.segments[ni]]=[state.segments[ni],state.segments[idx]];markDirty(true);renderSegments();}
+   if(ni>=0&&ni<state.segments.length){[state.segments[idx],state.segments[ni]]=[state.segments[ni],state.segments[idx]];captureBuffer();markDirty(true);renderSegments();}
   }
  };
- $('#cs-add-seg').onclick=()=>{state.segments.push({title:`Segment ${state.segments.length+1}`,start:'00:00:00',end:'00:05:00'});markDirty(true);renderSegments();};
+ $('#cs-add-seg').onclick=()=>{state.segments.push({title:`Segment ${state.segments.length+1}`,start:'00:00:00',end:'00:05:00'});captureBuffer();markDirty(true);renderSegments();};
  $('#cs-apply-bulk').onclick=()=>{
   const lines=$('#cs-bulk').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   if(!lines.length)return;
@@ -280,34 +586,61 @@ function mountCourseStudio(initialSubject=''){
    const parts=line.split('|'),range=(parts[0]||'').split(/\s*[-–]\s*/);
    return {title:(parts[1]||`Segment ${i+1}`).trim(),start:(range[0]||'').trim(),end:(range[1]||'').trim()};
   });
-  markDirty(true);renderSegments();
+  captureBuffer();markDirty(true);renderSegments();
  };
  btnVal.onclick=()=>{
-  const ytId=extractYouTubeId(ytInput.value.trim()),errors=[];
-  if(!ytId)errors.push('Invalid YouTube URL or video ID.');
-  if(!state.segments.length)errors.push('Add at least one segment.');
-  const clean=state.segments.map((s,i)=>{
-   const st=parseTime(s.start),en=parseTime(s.end);
-   if(!s.title.trim())errors.push(`Segment ${i+1}: title is required.`);
-   if(Number.isNaN(st)||st<0)errors.push(`Segment ${i+1}: invalid start time.`);
-   if(Number.isNaN(en)||en<=st)errors.push(`Segment ${i+1}: end time must be greater than start time.`);
-   return {title:s.title.trim(),start:s.start.trim(),end:s.end.trim(),startSec:st,endSec:en};
-  });
+  if(!state.lessonId){out.innerHTML='<p class="mu">Select or add a lesson first.</p>';return;}
+  captureBuffer();syncMetadata();
+  const k=draftCourse(),lesson=studioFindLesson(k,state.lessonId)?.lesson;
+  if(!lesson){out.innerHTML='<p class="mu">Select or add a lesson first.</p>';return;}
+  const errors=[...studioDraftIssues(k,safePyqRows())];
+  const title=String($('#cs-lesson-title-input')?.value||lesson.title||'').trim();
+  if(!title)errors.push('Lesson title is required.');
+  const isCn=state.subject==='CN',ytRaw=isCn?'':ytInput.value.trim();
+  const ytId=ytRaw?extractYouTubeId(ytRaw):'';
+  let clean=[],payload=null;
+  if(!isCn){
+   if(ytRaw&&!ytId)errors.push('Invalid YouTube URL or video ID.');
+   if(ytId){
+    if(!state.segments.length)errors.push('Add at least one segment.');
+    clean=state.segments.map((s,i)=>{
+     const st=parseTime(s.start),en=parseTime(s.end);
+     if(!String(s.title||'').trim())errors.push(`Segment ${i+1}: title is required.`);
+     if(Number.isNaN(st)||st<0)errors.push(`Segment ${i+1}: invalid start time.`);
+     if(Number.isNaN(en)||en<=st)errors.push(`Segment ${i+1}: end time must be greater than start time.`);
+     return {title:String(s.title||'').trim(),start:String(s.start||'').trim(),end:String(s.end||'').trim(),startSec:st,endSec:en};
+    });
+   }else if((lesson.clips||[]).length){
+    errors.push('YouTube URL is required to validate existing video segments.');
+   }
+  }
   if(errors.length){
-   state.validated=null;btnPrev.disabled=true;btnJson.disabled=true;btnCsv.disabled=true;
-   out.innerHTML=`<p class="mu" style="color:var(--bad,#e5534b);">${errors.map(esc).join('<br>')}</p>`;
+   state.validated=null;btnPrev.disabled=true;btnJson.disabled=true;btnCsv.disabled=true;btnFull.disabled=true;
+   out.innerHTML=`<p style="color:var(--bad,#e5534b);">${errors.map(esc).join('<br>')}</p>`;
    return;
   }
-  const payload={subject:state.subject,chapter:state.chapter,lesson:state.lessonId,videoUrl:`https://www.youtube.com/watch?v=${ytId}`,videoId:ytId,segments:clean.map(({title,start,end})=>({title,start,end})),preview:{startSec:clean[0].startSec,endSec:clean[0].endSec}};
+  if(!isCn&&ytId){
+   studioApplyLessonMetadata(k,state.lessonId,title,$('#cs-objectives')?.value||'');
+   studioApplyLessonVideo(k,state.lessonId,ytId,clean,title);
+   payload={subject:state.subject,chapter:state.chapter,lesson:state.lessonId,videoUrl:`https://www.youtube.com/watch?v=${ytId}`,videoId:ytId,segments:clean.map(({title,start,end})=>({title,start,end})),preview:{startSec:clean[0].startSec,endSec:clean[0].endSec}};
+   state.batch.set(state.lessonId,payload);
+   btnPrev.disabled=false;btnJson.disabled=false;btnCsv.disabled=false;
+  }else{
+   studioApplyLessonMetadata(k,state.lessonId,title,$('#cs-objectives')?.value||'');
+   payload={subject:state.subject,chapter:state.chapter,lesson:state.lessonId,videoUrl:'',videoId:'',segments:[],preview:null,topicOnly:true,cn:isCn};
+   btnPrev.disabled=true;btnJson.disabled=true;btnCsv.disabled=true;
+  }
   state.validated=payload;
-  state.batch.set(state.lessonId,payload);
+  btnFull.disabled=false;
+  btnBatch.disabled=!state.batch.size;
   markDirty(false);
-  btnPrev.disabled=false;btnJson.disabled=false;btnCsv.disabled=false;btnBatch.disabled=false;
-  out.innerHTML=`<p class="mu">✓ Validated ${clean.length} segment(s) for ${esc(state.lessonId)} (${esc(ytId)}).</p>`;
+  out.innerHTML=!isCn&&ytId
+   ?`<p class="mu">✓ Validated ${clean.length} segment(s) for ${esc(state.lessonId)} (${esc(ytId)}). Preview and per-lesson exports are ready; Export full course JSON includes the complete draft curriculum.</p>`
+   :`<p class="mu">✓ Validated ${esc(state.lessonId)}${isCn?' (CN private-stream lesson; segment editing stays disabled)':' as a topic/resource lesson with no video'}. Export full course JSON to include it in the complete draft curriculum. This does not publish it.</p>`;
   renderTree();
  };
  btnPrev.onclick=()=>{
-  if(!state.validated)return;
+  if(!state.validated?.preview)return;
   $('#cs-preview-wrap').style.display='block';
   try{state.previewYt?.destroy?.()}catch{}
   loadYouTubeAPI().then(YT=>{
@@ -320,11 +653,18 @@ function mountCourseStudio(initialSubject=''){
   a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
- btnJson.onclick=()=>{if(state.validated){const {preview,...p}=state.validated;saveFile(`${p.subject}-${p.lesson}.json`,JSON.stringify(p,null,2),'application/json');}};
+ btnJson.onclick=()=>{if(state.validated?.preview){const {preview,...p}=state.validated;saveFile(`${p.subject}-${p.lesson}.json`,JSON.stringify(p,null,2),'application/json');}};
  btnBatch.onclick=()=>{if(state.batch.size){const list=[...state.batch.values()].map(({preview,...p})=>p);saveFile(`${state.subject}-batch.json`,JSON.stringify(list,null,2),'application/json');}};
+ btnFull.onclick=()=>{
+  if(!state.validated)return;
+  const def=studioCleanExportDef(draftCourse());
+  const lessonCount=def.units.flatMap(u=>u.lessons||[]).length;
+  saveFile(`${state.subject.toLowerCase()}-course.json`,JSON.stringify(def,null,2),'application/json');
+  out.innerHTML=`<p class="mu">Exported complete ${esc(state.subject)} curriculum draft (${def.units.length} chapters, ${lessonCount} lessons) as ${esc(state.subject.toLowerCase())}-course.json. This does not publish it: run <code>node tools/courses/import.cjs ${esc(state.subject.toLowerCase())}-course.json --dry-run</code>, review the draft, then commit and deploy through the existing workflow.</p>`;
+ };
  btnCsv.onclick=()=>{
   if(!state.validated)return;
-  const p=state.validated,k=getCourse(p.subject),u=k?.units.find(x=>x.number===p.chapter),l=u?.lessons.find(x=>x.id===p.lesson);
+  const p=state.validated,k=draftCourse(),u=k?.units.find(x=>x.number===p.chapter),l=u?.lessons.find(x=>x.id===p.lesson);
   const rows=[['course_id','subject','course_title','unit_number','unit_title','lesson_id','lesson_title','segment_number','segment_title','asset_id','source_type','source_ref','source_title','playback_start','playback_end'].join(',')];
   p.segments.forEach((seg,i)=>rows.push([k?.id||p.subject.toLowerCase(),p.subject,`"${k?.title||p.subject}"`,p.chapter,`"${u?.title||'Unit '+p.chapter}"`,p.lesson,`"${l?.title||p.lesson}"`,i+1,`"${seg.title}"`,`${p.subject.toLowerCase()}-yt-${p.videoId}`,'youtube',p.videoId,`"${l?.title||seg.title}"`,seg.start,seg.end].join(',')));
   saveFile(`${p.subject}-${p.lesson}.csv`,rows.join('\n'),'text/csv');
