@@ -192,37 +192,41 @@ function courseLesson(k,l){
  const c=k.subject,r=courseState(c).lessons[l.id]||{},index=k.lessons.indexOf(l),steps=lessonSteps(l),last=steps.at(-1)[0];
  const step=steps.find(([key])=>key===route.split('/')[3])?.[0]||'learn',visible=key=>key===step?'':' hidden';
  const number=key=>steps.findIndex(([x])=>x===key)+1;
+ const finishRow=disabled=>`<div class="lesson-quick-nav">
+  <button class="cta" data-course-finish ${disabled?'disabled':''}>${r.completed?'Completed':'Mark complete'}</button>
+  <span class="lesson-quick-links">${courseLink(c,k.lessons[index-1]?.id||'overview','← Prev')}${courseLink(c,'chapters','Curriculum')}${courseLink(c,k.lessons[index+1]?.id||'assessments',index+1<k.lessons.length?'Next →':'Assessments →')}</span>
+ </div>`;
+ const notesLink=typeof subjectNotes!=='undefined'&&subjectNotes.hasPublished(c)?`<div class="lesson-notes-hint"><button type="button" class="text-link" data-go="subjects/${c}/notes">Subject notes &amp; PDFs →</button></div>`:'';
  const useFourTabs=(k.questions||[]).some(q=>q.lessonId);
  if(useFourTabs){
   const mcqs=lessonMcqs(k,l),pyqs=lessonPyqs(k,l);
   const recent=latestClip(k,[l]),sel=recent?.index??0;
-  const objHtml=l.topics.length?'<ul>'+l.topics.map(t=>'<li><strong>'+esc(t.title)+'</strong>'+(t.objective?' — '+esc(t.objective):'')+'</li>').join('')+'</ul>':'';
+  const objHtml=l.topics.length?'<ul class="lesson-obj-list">'+l.topics.map(t=>'<li><strong>'+esc(t.title)+'</strong>'+(t.objective?' — '+esc(t.objective):'')+'</li>').join('')+'</ul>':'';
   const playerBlock=renderIdleDeck(k,l,sel);
   const segListHtml=renderSegmentList(k,l);
-  return `<section class="glass course-learn-header"><div class="k">CHAPTER ${l.unit} · ${esc(l.id)} · ${index+1}/${k.lessons.length}</div><h2>${esc(l.title)}</h2></section>`+
-  `<section class="glass course-video-section">${playerBlock}`+
+  return `<section class="course-learn-header-compact"><div class="k">CH ${l.unit} · ${esc(l.id)} · ${index+1}/${k.lessons.length}</div><h2>${esc(l.title)}</h2></section>`+
+  `<section class="glass course-video-section">${playerBlock}${finishRow(r.completed)}`+
   `<div class="lesson-tabs" role="tablist" aria-label="Lesson content">`+
    `<button type="button" role="tab" id="ltab-overview" aria-controls="ltab-panel-overview" tabindex="0" data-ltab="overview" aria-selected="true">Overview</button>`+
    `<button type="button" role="tab" id="ltab-practice" aria-controls="ltab-panel-practice" tabindex="-1" data-ltab="practice" aria-selected="false">Practice (${mcqs.length})</button>`+
    `<button type="button" role="tab" id="ltab-pyqs" aria-controls="ltab-panel-pyqs" tabindex="-1" data-ltab="pyqs" aria-selected="false">PYQs (${pyqs.length})</button>`+
   `</div>`+
-  `<div class="lesson-tab-panel" role="tabpanel" id="ltab-panel-overview" aria-labelledby="ltab-overview" data-ltab-panel="overview">${objHtml}${segListHtml}</div>`+
+  `<div class="lesson-tab-panel" role="tabpanel" id="ltab-panel-overview" aria-labelledby="ltab-overview" data-ltab-panel="overview">${objHtml}${notesLink}${segListHtml}</div>`+
   `<div class="lesson-tab-panel" role="tabpanel" id="ltab-panel-practice" aria-labelledby="ltab-practice" data-ltab-panel="practice" hidden>${renderLessonPractice(mcqs,r.mcqAnswers||{})}</div>`+
   `<div class="lesson-tab-panel" role="tabpanel" id="ltab-panel-pyqs" aria-labelledby="ltab-pyqs" data-ltab-panel="pyqs" hidden>${renderLessonPyqs(pyqs)}</div>`+
-  `</section>`+
-  `<section class="glass"><div class="row"><div><h3>${r.completed?'Lesson completed':'Finish the lesson'}</h3><p class="mu">${r.completed?'Revision scheduled from '+esc(r.completedDate||'today'):'Mark once studied. Records coverage, not mastery.'}</p></div><button class="cta" data-course-finish ${r.completed?'disabled':''}>${r.completed?'Completed':'Mark complete'}</button></div><div class="row">${courseLink(c,k.lessons[index-1]?.id||'overview','Previous')}${courseLink(c,'chapters','Curriculum')}${courseLink(c,k.lessons[index+1]?.id||'assessments',index+1<k.lessons.length?'Next lesson':'Assessments')}</div></section>`;
+  `</section>`;
  }
  const controls=steps.map(([key,label],i)=>`<button data-go="${coursePath(c,l.id+'/'+key)}" data-course-step="${key}" ${step===key?'aria-current="step"':''}>${i+1} · ${label}</button>`).join('');
- const after=steps[1]&&courseLink(c,l.id+'/'+steps[1][0],steps[1][0]==='write'?'Continue to practice →':'Continue to recall →','cta');
+ const after=steps[1]&&courseLink(c,l.id+'/'+steps[1][0],steps[1][0]==='write'?'Continue to practice →':'Continue to recall →','btn');
  const todo=[l.practice?'complete written practice':'',l.quiz.length?'pass all recall items':''].filter(Boolean).join(' and ');
- const objectives=l.topics.length?'<details><summary>Study objectives</summary><ul>'+l.topics.map(t=>'<li><strong>'+esc(t.title)+'</strong>'+(t.objective?' — '+esc(t.objective):'')+'</li>').join('')+'</ul></details>':'';
+ const objectives=l.topics.length?'<ul class="lesson-obj-list">'+l.topics.map(t=>'<li><strong>'+esc(t.title)+'</strong>'+(t.objective?' — '+esc(t.objective):'')+'</li>').join('')+'</ul>':'';
  return (steps.length>1?`<div class="lesson-steps" role="navigation" aria-label="Lesson steps">${controls}</div>`:'')+
- '<section class="glass course-learn-header"><div class="k">CHAPTER '+l.unit+' · '+(index+1)+'/'+k.lessons.length+(l.minutes?' · '+l.minutes+' MIN EST.':'')+'</div><h2>'+esc(l.title)+'</h2><div'+visible('learn')+' data-course-step="learn">'+objectives+'<div class="row">'+l.resources.map(x=>resourceLink(k,x)).join(' ')+'</div></div></section>'+
+ '<section class="course-learn-header-compact"><div class="k">CH '+l.unit+' · '+(index+1)+'/'+k.lessons.length+(l.minutes?' · '+l.minutes+' MIN EST.':'')+'</div><h2>'+esc(l.title)+'</h2><div'+visible('learn')+' data-course-step="learn">'+objectives+(l.resources.length?'<div class="row lesson-res-row">'+l.resources.map(x=>resourceLink(k,x)).join(' ')+'</div>':'')+notesLink+'</div></section>'+
  '<section class="glass course-video-section"'+visible('learn')+' data-course-step="learn">'+
- (l.clips.length?courseSegments(k,l):renderIdleDeck(k,l,0))+topicReferences(k,l)+(after||'')+'</section>'+
+ (l.clips.length?courseSegments(k,l):renderIdleDeck(k,l,0))+finishRow(!lessonReady(l,r)||r.completed)+topicReferences(k,l)+(after||'')+'</section>'+
  (l.practice?'<section class="glass"'+visible('write')+' data-course-step="write"><h3>'+number('write')+'. Exam practice</h3><p>'+esc(l.practice.prompt)+'</p><textarea data-course-draft rows="4" placeholder="Write your answer here, or solve on paper and record errors.">'+esc(r.draft||'')+'</textarea>'+(l.practice.solution?'<details><summary>Reveal model answer and compare</summary><p>'+esc(l.practice.solution)+'</p></details>':'')+'<label class="ck"><input type="checkbox" id="course-written" '+(r.written?'checked':'')+'><span>'+(l.practice.solution?'I wrote/solved this independently and checked my answer against the model.':'I wrote/solved this independently and checked it against my notes.')+'</span></label>'+(l.quiz.length?courseLink(c,l.id+'/recall','Continue to recall →','cta'):'')+'</section>':'')+
  (l.quiz.length?'<section class="glass"'+visible('recall')+' data-course-step="recall"><h3>'+number('recall')+'. Closed-book recall</h3><p class="mu">Answer every question without reading. Correct all errors before marking the lesson complete.</p>'+courseQuiz(l,r)+'</section>':'')+
- '<section class="glass"><div class="row"'+visible(last)+' data-course-step="'+last+'"><div><h3>'+(r.completed?'Lesson completed':'Finish the lesson')+'</h3><p class="mu">'+(r.completed?'Revision checkpoints scheduled from '+esc(r.completedDate||'today'):todo?todo[0].toUpperCase()+todo.slice(1)+'.':'Mark it once you have studied it. This records coverage, not mastery.')+'</p></div><button class="cta" data-course-finish '+(!lessonReady(l,r)||r.completed?'disabled':'')+'>'+(r.completed?'Completed':'Mark complete')+'</button></div><div class="row">'+courseLink(c,k.lessons[index-1]?.id||'overview','Previous')+courseLink(c,'chapters','Curriculum')+courseLink(c,k.lessons[index+1]?.id||'assessments',index+1<k.lessons.length?'Next lesson':'Assessments')+'</div></section>';
+ '<section class="glass"'+visible(last)+' data-course-step="'+last+'"><div class="row"><div><h3>'+(r.completed?'Lesson completed':'Finish the lesson')+'</h3><p class="mu">'+(r.completed?'Revision checkpoints scheduled from '+esc(r.completedDate||'today'):todo?todo[0].toUpperCase()+todo.slice(1)+'.':'Mark it once you have studied it. This records coverage, not mastery.')+'</p></div><button class="cta" data-course-finish '+(!lessonReady(l,r)||r.completed?'disabled':'')+'>'+(r.completed?'Completed':'Mark complete')+'</button></div><div class="row">'+courseLink(c,k.lessons[index-1]?.id||'overview','Previous')+courseLink(c,'chapters','Curriculum')+courseLink(c,k.lessons[index+1]?.id||'assessments',index+1<k.lessons.length?'Next lesson':'Assessments')+'</div></section>';
 }
 
 /* Practice prompts and recall questions join the bank automatically. */
