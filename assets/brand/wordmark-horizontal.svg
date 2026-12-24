@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 48" width="360" height="48" role="img" aria-label="CSBS – 5th Sem">
+  <defs>
+    <linearGradient id="warmGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFAE88"/>
+      <stop offset="50%" stop-color="#F49265"/>
+      <stop offset="100%" stop-color="#E55A38"/>
+    </linearGradient>
+  </defs>
+  <text x="4" y="34" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.02em" fill="#F1F5F9">CSBS</text>
+  <text x="88" y="34" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.01em" fill="url(#warmGrad)">– 5th Sem</text>
+</svg>

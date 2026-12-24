@@ -38,7 +38,7 @@ const account = (() => {
     return p.photo?'<img alt="" referrerpolicy="no-referrer" src="'+esc(p.photo)+'">':esc(initials||'S');
   }
   function bindAvatars() {
-    $id('brand-avatar').innerHTML=avatar()+'<b>9+</b>';
+    $id('brand-avatar').innerHTML=avatar()+'<b>5</b>';
     $id('brand-avatar').setAttribute('aria-label',profile().name);
     document.querySelectorAll('.account-avatar img,.em img').forEach(img=>img.addEventListener('error',()=>{
       img.replaceWith(document.createTextNode(profile().name.split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase()));
@@ -59,7 +59,7 @@ const account = (() => {
     document.querySelector('.study-checkpoint')?.remove();$id('tools').replaceChildren();$id('preview-bar').hidden=true;
     for(const k of Object.keys(courseFilters))delete courseFilters[k];draftStates.clear();resetMedia();query='';filter='ALL';
     clearInterval(courseTimer);$id('app-sidebar').hidden=$id('app-workspace').hidden=true;
-    $id('main').replaceChildren(); $id('nav').replaceChildren(); $id('brand-avatar').innerHTML='<b>9+</b>';
+    $id('main').replaceChildren(); $id('nav').replaceChildren(); $id('brand-avatar').innerHTML='<b>5</b>';
     const dialog=$id('dlg');if(dialog.open)dialog.close();dialog.replaceChildren();
   }
   async function load(session, force=false) {
@@ -217,7 +217,7 @@ const account = (() => {
         if(token!==epoch||!ready)return false;
         st={...data,profile:st.profile};save();render();toast('Backup restored');
       });
-    }catch{toast('Invalid backup. Only restore your own trusted Mission 9+ export.');}
+    }catch{toast('Invalid backup. Only restore your own trusted CSBS – 5th Sem export.');}
   }
   /* Interface only. A student who forced this on would still be refused by the database. */
   async function preview(on){
