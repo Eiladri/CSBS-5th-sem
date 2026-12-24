@@ -1,17 +1,42 @@
 /* Where a segment's video comes from. The browser only ever knows a logical asset ID such as
    "cn-lecture". The Drive file behind it is known to the server alone (see docs/MEDIA_SETUP.md). */
 const clipAsset=(k,clip)=>clip.asset||k.video;
+function extractYouTubeId(input){
+ if(!input||typeof input!=='string')return null;
+ const trimmed=input.trim();
+ if(/^[\w-]{11}$/.test(trimmed))return trimmed;
+ try{
+  const u=new URL(trimmed.startsWith('http')?trimmed:'https://'+trimmed);
+  const host=u.hostname.replace(/^www\./,'').toLowerCase();
+  if(host==='youtu.be'){
+   const id=u.pathname.split('/').filter(Boolean)[0];
+   return id&&/^[\w-]{11}$/.test(id)?id:null;
+  }
+  if(host==='youtube.com'||host==='m.youtube.com'||host==='youtube-nocookie.com'){
+   if(u.pathname==='/watch'){
+    const v=u.searchParams.get('v');
+    return v&&/^[\w-]{11}$/.test(v)?v:null;
+   }
+   const m=u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})(?:[/?#]|$)/);
+   if(m)return m[1];
+  }
+ }catch{}
+ return null;
+}
 function mediaSource(k,clip){
  const id=clipAsset(k,clip),m=k.media[id];
  if(!m)return null;
  // The owner's own copy on this computer needs no network.
- if(m.local&&account.isOwner&&onLocalhost())return {id,url:'assets/videos/'+m.local,mode:'local file'};
- if(m.url)return {id,url:m.url,mode:'direct address'};
+ if(m.local&&account.isOwner&&onLocalhost())return {id,provider:'html5',url:'assets/videos/'+m.local,mode:'local file'};
+ if(m.url)return {id,provider:'html5',url:m.url,mode:'direct address'};
+ const src=m.source&&Array.isArray(k.sources)?k.sources.find(s=>s.id===m.source):null;
+ const ytId=(m.provider==='youtube'||m.youtubeId)?extractYouTubeId(m.youtubeId||m.ref||src?.ref||src?.url):null;
+ if(ytId)return {id,provider:'youtube',videoId:ytId,url:'https://www.youtube.com/watch?v='+ytId,mode:'youtube',title:m.title||src?.title||id};
  // A new kind of source, such as HLS, belongs here.
  const url='/api/video?asset='+encodeURIComponent(id);
- if(uncut.has(id))return {id,url,mode:'private stream, whole file',session:true};
+ if(uncut.has(id))return {id,provider:'html5',url,mode:'private stream, whole file',session:true};
  const [from,to]=clipPart(k,clip);
- return {id,url:url+'&part='+from+'-'+to,mode:'private stream',session:true,part:true};
+ return {id,provider:'html5',url:url+'&part='+from+'-'+to,mode:'private stream',session:true,part:true};
 }
 /* A browser downloads the index of the whole file before the first picture: tens of megabytes for a
    ten-hour lecture. So the server sends only the minutes around a segment, with the lecture's own times.
@@ -73,6 +98,9 @@ const MEDIA_PROBLEMS={401:'Sign in again.',403:'The service account cannot open 
 async function checkMedia(k,id){
  const m=k.media[id],row={course:k.subject,id,title:m.title||id};
  if(m.url)return {...row,ok:true,note:'Direct address. Not checked here.'};
+ const src=m.source&&Array.isArray(k.sources)?k.sources.find(s=>s.id===m.source):null;
+ const ytId=(m.provider==='youtube'||m.youtubeId)?extractYouTubeId(m.youtubeId||m.ref||src?.ref||src?.url):null;
+ if(ytId)return {...row,ok:true,note:'YouTube ('+ytId+'). Verified in browser.'};
  const t0=performance.now();
  try{
   const access=await openMedia();

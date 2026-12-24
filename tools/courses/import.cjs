@@ -70,7 +70,7 @@ function importCsv(text){
    if(!r.lesson_id)notes.push('Row '+line+': "'+r.lesson_title+'" got the ID '+id+'. Copy it into lesson_id before publishing, so reordering rows never changes it.');
    u.lessons.push(l);
   }else if(l.unit!==n)throw Error(at('unit_number')+': lesson '+l.id+' is already in unit '+l.unit+'.');
-  for(const t of r.topics.split('|').map(x=>x.trim()).filter(Boolean))if(!l.topics.some(x=>x.title===t))l.topics.push({id:l.id+'-t'+(l.topics.length+1),title:t});
+  for(const t of (r.topics||'').split('|').map(x=>x.trim()).filter(Boolean))if(!l.topics.some(x=>x.title===t))l.topics.push({id:l.id+'-t'+(l.topics.length+1),title:t});
   if(r.practice_prompt)l.practice={prompt:r.practice_prompt,...(r.practice_answer&&{solution:r.practice_answer})};
   if(r.notice)l.notice=r.notice;
   if(r.resource_title||r.resource_url){
@@ -97,6 +97,7 @@ function importCsv(text){
     const ref=r.source_ref.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1]||r.source_ref,sourceKey=r.source_type+'|'+(ref||r.source_title);
     if(!sources.has(sourceKey))sources.set(sourceKey,{id:slug(r.source_title)||'source-'+(sources.size+1),kind:r.source_type.toLowerCase()||'other',...(ref&&{ref}),...(r.educator&&{educator:educators.get(r.educator).id}),title:r.source_title});
     m.source=sources.get(sourceKey).id;
+    if(r.source_type.toLowerCase()==='youtube')m.provider='youtube';
    }
   }
   const number=r.segment_number?Number(r.segment_number):l.clips.length+1;
@@ -111,24 +112,60 @@ function importCsv(text){
  const {id,subject,title}=course;
  return {notes,def:{schema:1,id,subject,version:'0.1.0',title:title||subject,source:[...educators.values()].map(x=>x.name).join(', ')||'Guided course',educators:[...educators.values()],sources:[...sources.values()],media,resources,units:numbers.map(n=>({...units.get(n),lessons:units.get(n).lessons.map(tidy)}))}};
 }
+function importCanonicalJson(payload,existingDef){
+ const subject=String(payload.subject||'').toUpperCase();
+ if(!/^[A-Z]{2,4}$/.test(subject))throw Error('subject: invalid subject code.');
+ const ytId=String(payload.videoUrl||'').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)?.[1]||( /^[\w-]{11}$/.test(payload.videoUrl||'')?payload.videoUrl:null );
+ if(!ytId)throw Error('videoUrl: invalid YouTube URL or video ID.');
+ const def=JSON.parse(JSON.stringify(existingDef));
+ const chIdx=Number(payload.chapter)-1;
+ const unit=def.units?.[chIdx];
+ if(!unit)throw Error('chapter: chapter '+payload.chapter+' not found in '+subject+'.');
+ const lessonRef=String(payload.lesson||'');
+ const lesson=unit.lessons.find(l=>l.id===lessonRef||l.title.startsWith(lessonRef));
+ if(!lesson)throw Error('lesson: "'+lessonRef+'" not found in chapter '+payload.chapter+'.');
+ def.sources=def.sources||[];
+ def.media=def.media||{};
+ const srcId=`${def.id}-yt-${ytId}`,assetId=`${def.id}-yt-${ytId}`;
+ if(!def.sources.some(s=>s.id===srcId))def.sources.push({id:srcId,kind:'youtube',ref:ytId,title:lesson.title});
+ if(!def.media[assetId])def.media[assetId]={title:lesson.title,source:srcId,provider:'youtube'};
+ lesson.clips=(payload.segments||[]).map((seg,i)=>{
+  const start=seconds(String(seg.start),'segment['+i+'].start');
+  const end=seconds(String(seg.end),'segment['+i+'].end');
+  if(start===undefined||end===undefined||start<0||end<=start)throw Error('segment['+i+']: invalid start/end.');
+  return {id:`${lesson.id}-${i}`,...(seg.title&&{title:seg.title}),asset:assetId,start,end};
+ });
+ delete lesson.notice;
+ return {def,notes:[`Updated ${lesson.id} (${lesson.title}) with ${lesson.clips.length} YouTube segments (${ytId}).`]};
+}
 const courseFile=(def,from)=>'/* DRAFT made from '+from+'. Students cannot see it. Format: docs/COURSE_SCHEMA.md\n   Check with: node tools/courses/validate.cjs */\ndefineCourse('+JSON.stringify(def,null,1).replace(/</g,'\\u003c')+');\n';
-module.exports={importCsv,parseCsv,seconds,courseFile,COLUMNS};
+module.exports={importCsv,importCanonicalJson,parseCsv,seconds,courseFile,COLUMNS};
 if(require.main===module){
- const args=process.argv.slice(2),input=args.find(a=>!a.startsWith('--'));
+ const args=process.argv.slice(2),input=args.find(a=>!a.startsWith('--')),dryRun=args.includes('--dry-run');
  try{
-  if(!input)throw Error('Name the spreadsheet: node tools/courses/import.cjs my-course.csv');
-  const {def,notes}=importCsv(fs.readFileSync(input,'utf8'));
+  if(!input)throw Error('Name the spreadsheet or JSON: node tools/courses/import.cjs my-course.csv [--dry-run] [--force]');
+  const raw=fs.readFileSync(input,'utf8');
+  let parsed;
+  if(input.toLowerCase().endsWith('.json')){
+   const j=JSON.parse(raw);
+   if(j.segments&&j.chapter&&j.lesson){
+    const {readCourse}=require('./validate.cjs');
+    const existingPath=fs.existsSync(path.join(ROOT,'data/courses',j.subject+'.js'))?path.join(ROOT,'data/courses',j.subject+'.js'):path.join(ROOT,'drafts/courses',j.subject+'.js');
+    parsed=importCanonicalJson(j,readCourse(fs.readFileSync(existingPath,'utf8'),existingPath));
+   }else parsed={def:j,notes:[]};
+  }else parsed=importCsv(raw);
+  const {def,notes}=parsed;
   if(!/^[A-Z]{2,4}$/.test(def.subject))throw Error('subject: "'+def.subject+'" must be a subject code such as DB or SE.');
   const file=path.join(ROOT,'drafts/courses',def.subject+'.js');
-  if(fs.existsSync(file)&&!args.includes('--force'))throw Error('drafts/courses/'+def.subject+'.js already exists. Add --force to replace it.');
+  if(!dryRun&&fs.existsSync(file)&&!args.includes('--force'))throw Error('drafts/courses/'+def.subject+'.js already exists. Add --force to replace it.');
   const temp=file+'.new';
   fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(temp,courseFile(def,path.basename(input)));
   const found=validateFile(temp);
   for(const x of found)console.log((x.level==='error'?'ERROR   ':'warning ')+x.where+': '+x.message);
-  if(found.some(x=>x.level==='error')){fs.rmSync(temp);throw Error('Nothing was written. Fix the spreadsheet and run this again.')}
-  fs.renameSync(temp,file);
+  if(found.some(x=>x.level==='error')){fs.rmSync(temp);throw Error('Nothing was written. Fix the input and run this again.')}
+  if(dryRun){fs.rmSync(temp);}else{fs.renameSync(temp,file);}
   for(const x of notes)console.log('note    '+x);
   const all=def.units.flatMap(u=>u.lessons);
-  console.log('Wrote drafts/courses/'+def.subject+'.js: '+def.units.length+' units, '+all.length+' lessons, '+all.reduce((s,l)=>s+(l.clips?.length||0),0)+' segments.\nNext: set '+def.subject+' to status draft in data/courses/registry.js, with file drafts/courses/'+def.subject+'.js');
+  console.log((dryRun?'Dry run valid for ':'Wrote ')+'drafts/courses/'+def.subject+'.js: '+def.units.length+' units, '+all.length+' lessons, '+all.reduce((s,l)=>s+(l.clips?.length||0),0)+' segments.'+(dryRun?'':'\nNext: set '+def.subject+' to status draft in data/courses/registry.js, with file drafts/courses/'+def.subject+'.js'));
  }catch(e){console.error(e.message);process.exitCode=1}
 }

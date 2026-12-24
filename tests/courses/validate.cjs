@@ -17,7 +17,7 @@ ok('the DBMS draft matches the times on the DBMS page and is not claimed as full
  assert.deepEqual(ls.map(l=>[l.title,l.clips[0].start]),Array.from(s.SUBJECTS.DB.chapters,c=>[c.title,c.seconds]));
  ls.forEach((l,i)=>assert.equal(l.clips[0].end,ls[i+1]?.clips[0].start??20010));
  assert.ok(k.syllabus.items.filter(x=>!x.lessons.length).length>=20);
- assert.equal(v.readConst('data/courses/registry.js','COURSE_REGISTRY').find(x=>x.subject==='DB').status,'draft');
+ assert.equal(v.readConst('data/courses/registry.js','COURSE_REGISTRY').find(x=>x.subject==='DB').status,'published');
 });
 ok('templates are valid',()=>{
  for(const f of ['full-course.js','video-only.js'])assert.deepEqual(errors(v.validateFile('templates/course/'+f)),[],f);

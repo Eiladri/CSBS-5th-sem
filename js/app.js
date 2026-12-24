@@ -71,14 +71,14 @@
                 history.replaceState({r:route,d:depth},'','#'+route);
             }
             const [p, v, focus] = route.split('/'), page = allowed(p) ? p : 'home', m = $('#main');
-            $('#nav').innerHTML = menu().map(([k, n]) => `<button data-go="${k}" ${k === ({labs:'subjects',exams:'home'}[!account.isOwner && page] || page) ? 'aria-current="page"' : ''}>${n}</button>`).join('');
+            $('#nav').innerHTML = menu().map(([k, n]) => `<button data-go="${k}" title="${esc(n)}" ${k === ({labs:'subjects',exams:'home'}[!account.isOwner && page] || page) ? 'aria-current="page"' : ''}>${n}</button>`).join('');
             const sx = $('.strip')?.scrollLeft;
             m.innerHTML = (page==='subjects' && v ? '<div class="subject-back"><button data-a="back">← Back</button><button data-go="subjects">All subjects</button></div>' : page === 'home' ? '' : '<button class="compact-back" data-a="back">← Back</button>') + V[page](v,focus);
             if(page==='library') mountStudyLibrary(m,v);
             clearInterval(courseTimer); if(page==='subjects'&&courseView(v))mountCourse(courseView(v),focus);
             layoutPage(m,page);
             if(page==='home')revealNextExam();
-            if(page==='console'){mountConsole();mountMediaPanel()}
+            if(page==='console'){mountConsole(v);mountMediaPanel()}
             const s = $('.strip'); if (s) { if (sx != null) s.scrollLeft = sx; const c = s.querySelector('[aria-current]'); if (fresh) s.scrollLeft = c.offsetLeft - s.offsetLeft - s.clientWidth / 2 + 31 }
             if (fresh) { m.className = ''; void m.offsetWidth; m.className = 'enter'; scrollTo(0, 0); if(page==='subjects'&&focus) jumpPath(v+'/'+focus); } lastDay = istDay(); account.bindAvatars()
         }
@@ -126,6 +126,14 @@
         function tick() {
             $('#clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
             if (account.ready) refreshExams();
+        }
+        {
+            const KEY='csbs_sidebar_collapsed',btn=$('#sidebar-toggle'),mob=$('#mobile-nav-toggle');
+            const apply=c=>{document.body.classList.toggle('sidebar-collapsed',c);if(btn){btn.setAttribute('aria-expanded',String(!c));btn.title=c?'Expand sidebar':'Collapse sidebar';}};
+            try{apply(localStorage.getItem(KEY)==='1');}catch{}
+            if(btn)btn.onclick=()=>{const next=!document.body.classList.contains('sidebar-collapsed');apply(next);try{localStorage.setItem(KEY,next?'1':'0');}catch{}};
+            if(mob)mob.onclick=()=>{const open=!document.body.classList.toggle('sidebar-mobile-open');mob.setAttribute('aria-expanded',String(!open));};
+            document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('sidebar-mobile-open')){document.body.classList.remove('sidebar-mobile-open');mob?.setAttribute('aria-expanded','false');}});
         }
 
     

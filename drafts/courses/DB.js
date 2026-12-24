@@ -14,7 +14,7 @@ defineCourse({
  educators: [{ id: "kg", name: "KnowledgeGATE by Sanchit Sir" }],
  sources: [{ id: "kg-oneshot", kind: "youtube", ref: "YRnjGeQbsHQ", educator: "kg", title: "DBMS Semester One Shot" }],
  media: {
-  "db-lecture": { title: "DBMS Semester One Shot", source: "kg-oneshot", local: "db.mp4", duration: 20010 }
+  "db-lecture": { title: "DBMS Semester One Shot", source: "kg-oneshot", provider: "youtube", duration: 20010 }
  },
  video: "db-lecture",
  resources: {

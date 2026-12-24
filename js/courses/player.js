@@ -68,7 +68,8 @@ function setupVideoOverlay(box,video){
 function closeCourseClip(){
  if(!activeClip)return;
  activeClip.save();
- activeClip.video.pause();
+ if(activeClip.pause)activeClip.pause();
+ else activeClip.video?.pause?.();
  activeClip.dispose();
  activeClip=null;
 }
@@ -77,6 +78,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)activeClip?
 function playCourseClip(k,lesson,index,restart=false){
  let {clips}=lesson,clip=clips[index],{start,end}=clip,source=mediaSource(k,clip);
  closeCourseClip();
+ if(source?.provider==='youtube')return playYouTubeClip(k,lesson,index,restart,source);
  let wanted=restart?start:clipPosition(k,clip); // Where to begin once the file is ready.
  const player=$('#course-player');
  player.innerHTML=`<div class="course-local" tabindex="-1" role="group" aria-label="Lesson video" aria-keyshortcuts="Space F ArrowLeft ArrowRight">
@@ -453,4 +455,226 @@ function playCourseClip(k,lesson,index,restart=false){
   }
  }
  open();
+}
+
+let ytApiPromise=null;
+function loadYouTubeAPI(){
+ if(window.YT?.Player)return Promise.resolve(window.YT);
+ if(ytApiPromise)return ytApiPromise;
+ ytApiPromise=new Promise((resolve,reject)=>{
+  const prev=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=()=>{prev?.();resolve(window.YT)};
+  const s=document.createElement('script');
+  s.src='https://www.youtube.com/iframe_api';
+  s.async=true;
+  s.onerror=()=>{ytApiPromise=null;reject(new Error('Failed to load YouTube Player API'))};
+  document.head.appendChild(s);
+ });
+ return ytApiPromise;
+}
+
+function playYouTubeClip(k,lesson,index,restart,source){
+ const clip=lesson.clips[index],{start,end}=clip;
+ let wanted=restart?start:clipPosition(k,clip);
+ if(wanted<start||wanted>=end)wanted=start;
+ const player=$('#course-player');
+ const mountId='yt-mount-'+Date.now();
+ player.innerHTML=`<div class="course-local course-youtube" tabindex="-1" role="group" aria-label="Lesson video" aria-keyshortcuts="Space F ArrowLeft ArrowRight">
+  <div class="yt-frame-wrap" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:var(--r,12px);">
+   <div id="${mountId}" style="width:100%;height:100%;"></div>
+  </div>
+  <div class="course-panel" style="position:static;opacity:1;pointer-events:auto;">
+   <div class="clip-navigation">
+    ${['Segment','Lesson','Chapter'].map(level=>`<div>
+     <button data-level="${level}" data-step="-1" aria-label="Previous ${level.toLowerCase()}">‹</button>
+     <span></span>
+     <button data-level="${level}" data-step="1" aria-label="Next ${level.toLowerCase()}">›</button>
+    </div>`).join('')}
+   </div>
+   <div class="course-toolbar">
+    <button class="cta course-toggle">Play</button>
+    <button class="course-back" aria-label="Back ten seconds">−10s</button>
+    <button class="course-forward" aria-label="Forward ten seconds">+10s</button>
+    <button class="course-replay" aria-label="Replay segment">Replay</button>
+    <span class="course-time">${clockTime(Math.floor(wanted-start))} / ${clockTime(Math.floor(end-start))}</span>
+    <select aria-label="Playback speed">${[0.25,0.5,0.75,1,1.25,1.5,1.75,2].map(rate=>`<option value="${rate}" ${rate===1?'selected':''}>${rate}×</option>`).join('')}</select>
+    <button class="course-full" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
+   </div>
+   <div role="status">Loading YouTube player…</div>
+  </div>
+ </div>`;
+
+ const box=player.firstElementChild,find=s=>box.querySelector(s);
+ const status=find('[role=status]'),toggle=find('.course-toggle'),timeEl=find('.course-time');
+ const speedSelect=find('select');
+ let yt=null,disposed=false,ready=false,finished=false,playedSeconds=0,lastTick=0,pollTimer=null;
+ let trace=traceMedia(source,clip.id);
+
+ function currentPos(){
+  if(!yt||!ready||typeof yt.getCurrentTime!=='function')return wanted;
+  try{return yt.getCurrentTime()}catch{return wanted}
+ }
+ function remember(markWatched=false){
+  if(disposed||!ready)return;
+  const cur=currentPos();
+  const at=finished?start:Math.max(start,Math.min(end,cur));
+  const {playback}=courseState(k.subject),record={start,end,at,updated:Date.now()};
+  if(clip.sourceStart!==undefined)record.src=clip.sourceStart+at-start;
+  if(markWatched||playback[clip.id]?.watched)record.watched=true;
+  courseSave(k.subject,{playback:{...playback,[clip.id]:record}});
+  const row=document.querySelectorAll('.course-clip')[index];
+  if(row)row.querySelector('progress').value=Math.max(0,at-start);
+ }
+ function navTarget(level,step){
+  const li=k.lessons.findIndex(l=>l.id===lesson.id);
+  if(level==='Segment'){
+   const ni=index+step;
+   if(ni>=0&&ni<lesson.clips.length)return {lessonIndex:li,clipIndex:ni};
+   const nl=li+step;
+   if(nl>=0&&nl<k.lessons.length&&k.lessons[nl].clips.length)return {lessonIndex:nl,clipIndex:step>0?0:k.lessons[nl].clips.length-1};
+   return null;
+  }
+  if(level==='Lesson'){
+   const nl=li+step;
+   return nl>=0&&nl<k.lessons.length?{lessonIndex:nl,clipIndex:0}:null;
+  }
+  const u=k.units.findIndex(x=>x.number===lesson.unit),nu=u+step;
+  if(nu<0||nu>=k.units.length)return null;
+  const first=k.units[nu].lessons[0];
+  return first?{lessonIndex:k.lessons.findIndex(l=>l.id===first.id),clipIndex:0}:null;
+ }
+ function updateNav(){
+  for(const div of box.querySelectorAll('.clip-navigation > div')){
+   const level=div.querySelector('[data-level]').dataset.level;
+   const prev=navTarget(level,-1),next=navTarget(level,1);
+   div.querySelector('[data-step="-1"]').disabled=!prev;
+   div.querySelector('[data-step="1"]').disabled=!next;
+   div.querySelector('span').textContent=level==='Segment'?`${index+1}/${lesson.clips.length}`:level==='Lesson'?`${k.lessons.findIndex(l=>l.id===lesson.id)+1}/${k.lessons.length}`:`Ch ${lesson.unit}/${k.units.length}`;
+  }
+ }
+ updateNav();
+ box.querySelectorAll('.clip-navigation button').forEach(btn=>{
+  btn.onclick=()=>{
+   const t=navTarget(btn.dataset.level,Number(btn.dataset.step));
+   if(!t)return;
+   const targetLesson=k.lessons[t.lessonIndex];
+   if(targetLesson.id===lesson.id)playCourseClip(k,targetLesson,t.clipIndex,false);
+   else go(coursePath(k.subject,targetLesson.id));
+  };
+ });
+
+ function handleBoundary(){
+  if(disposed||!ready||!yt)return;
+  const state=yt.getPlayerState?.();
+  if(state!==window.YT?.PlayerState?.PLAYING)return;
+  const now=performance.now();
+  if(lastTick)playedSeconds+=(now-lastTick)/1000;
+  lastTick=now;
+  const pos=currentPos();
+  if(pos<start-1){yt.seekTo(start,true);return}
+  timeEl.textContent=`${clockTime(Math.max(0,Math.floor(pos-start)))} / ${clockTime(Math.floor(end-start))}`;
+  const row=document.querySelectorAll('.course-clip')[index];
+  if(row)row.querySelector('progress').value=Math.max(0,Math.min(end-start,pos-start));
+  if(pos>=end-0.35){
+   finished=true;
+   yt.pauseVideo?.();
+   const minWatch=Math.min(10,(end-start)*0.5);
+   const genuinelyWatched=playedSeconds>=minWatch;
+   remember(genuinelyWatched);
+   const next=navTarget('Segment',1);
+   if(next){
+    status.textContent='Segment complete. Loading next…';
+    const nextLesson=k.lessons[next.lessonIndex];
+    if(nextLesson.id===lesson.id)playCourseClip(k,nextLesson,next.clipIndex,true);
+    else go(coursePath(k.subject,nextLesson.id));
+   }else{
+    status.textContent='Segment complete.';
+    toggle.textContent='Replay';
+   }
+  }
+ }
+
+ toggle.onclick=()=>{
+  if(!ready||!yt)return;
+  if(finished){finished=false;yt.seekTo(start,true);yt.playVideo();return}
+  const s=yt.getPlayerState?.();
+  if(s===window.YT?.PlayerState?.PLAYING)yt.pauseVideo();
+  else yt.playVideo();
+ };
+ find('.course-back').onclick=()=>{if(ready&&yt)yt.seekTo(Math.max(start,currentPos()-10),true)};
+ find('.course-forward').onclick=()=>{if(ready&&yt)yt.seekTo(Math.min(end-0.5,currentPos()+10),true)};
+ find('.course-replay').onclick=()=>{if(ready&&yt){finished=false;yt.seekTo(start,true);yt.playVideo()}};
+ speedSelect.onchange=()=>{if(ready&&yt?.setPlaybackRate)yt.setPlaybackRate(Number(speedSelect.value))};
+ find('.course-full').onclick=async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await box.requestFullscreen()}
+  catch{status.textContent='Fullscreen is unavailable in this browser.'}
+ };
+
+ function showError(msg){
+  trace.fail(msg);
+  const ytUrl=`https://www.youtube.com/watch?v=${encodeURIComponent(source.videoId)}&t=${Math.floor(wanted)}s`;
+  status.innerHTML=`<span>${esc(msg)}</span> <button class="btn yt-retry">Retry</button> <a class="btn" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer">Open on YouTube</a>`;
+  status.querySelector('.yt-retry').onclick=()=>playCourseClip(k,lesson,index,restart);
+ }
+
+ const controller={
+  provider:'youtube',
+  save:()=>remember(false),
+  pause:()=>{try{yt?.pauseVideo?.()}catch{}},
+  dispose:()=>{
+   disposed=true;
+   clearInterval(pollTimer);
+   pollTimer=null;
+   const inst=yt;yt=null;ready=false;
+   try{inst?.destroy?.()}catch{}
+  }
+ };
+ activeClip=controller;
+
+ loadYouTubeAPI().then(YT=>{
+  if(disposed)return;
+  yt=new YT.Player(mountId,{
+   videoId:source.videoId,
+   playerVars:{
+    start:Math.floor(wanted),
+    end:Math.ceil(end),
+    rel:0,
+    modestbranding:1,
+    playsinline:1
+   },
+   events:{
+    onReady:()=>{
+     if(disposed)return;
+     ready=true;
+     trace.mark('playing');
+     status.textContent='Starting…';
+     pollTimer=setInterval(handleBoundary,250);
+     try{yt.playVideo()}catch{}
+    },
+    onStateChange:e=>{
+     if(disposed)return;
+     const S=YT.PlayerState;
+     if(e.data===S.PLAYING){lastTick=performance.now();toggle.textContent='Pause';status.textContent='Playing'}
+     else if(e.data===S.PAUSED){lastTick=0;toggle.textContent='Play';status.textContent='Paused';remember(false)}
+     else if(e.data===S.BUFFERING){lastTick=0;status.textContent='Buffering…'}
+     else if(e.data===S.ENDED){
+      lastTick=0;
+      if(!finished&&currentPos()>=end-1.5){
+       finished=true;
+       remember(playedSeconds>=Math.min(10,(end-start)*0.5));
+       toggle.textContent='Replay';
+       status.textContent='Segment complete.';
+      }
+     }
+    },
+    onError:e=>{
+     if(disposed)return;
+     const codes={2:'Invalid YouTube video ID.',5:'YouTube HTML5 player error.',100:'This YouTube video is unavailable or private.',101:'The video owner disallowed embedding.',150:'The video owner disallowed embedding.'};
+     showError(codes[e.data]||'YouTube playback failed (error '+e.data+').');
+    }
+   }
+  });
+ }).catch(err=>{
+  if(!disposed)showError(err.message||'Could not load YouTube player.');
+ });
 }

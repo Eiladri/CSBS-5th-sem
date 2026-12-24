@@ -35,7 +35,7 @@ function renderOverview(){
  const tools=[['library','Study library'],['bank','Practice bank'],['labs','Practicals']];
  return `<section class="workspace-banner">
    <div class="face account-avatar" role="img" aria-label="Your profile photo">${account.avatar()}</div>
-   <div class="workspace-identity"><div class="k">Mission 9+ · Semester 05</div>
+   <div class="workspace-identity"><div class="k">CSBS – 5th Sem · Semester 05</div>
      <h1>Exam workspace</h1>
      <p>${esc(account.profile().name)} <span>· CSBS${account.profile().college?' · '+esc(account.profile().college):''}</span></p></div>
    <div data-exams="banner">${examBanner()}</div>
