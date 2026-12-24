@@ -1,80 +1,64 @@
-// DB: edit this data file without changing the shared renderer.
+// DB: synchronized with data/courses/DB.js (v1.5.0, PCC-CSBS502).
 SUBJECTS.DB = {
   "primary": {
-    "title": "KnowledgeGATE · DBMS Semester One Shot",
-    "url": "https://www.youtube.com/watch?v=YRnjGeQbsHQ"
+    "title": "Riti Kumari \u00b7 Complete DBMS in one shot",
+    "url": "https://www.youtube.com/watch?v=scxc0FXp2rg"
   },
   "supplementary": [
     {
-      "title": "KnowledgeGATE · Detailed playlist",
-      "url": "https://www.youtube.com/playlist?list=PLmXKhU9FNesR1rSES7oLdJaNFgmuj0SYV"
+      "title": "KnowledgeGATE \u00b7 Relational algebra (db-l05 supplement)",
+      "url": "https://www.youtube.com/watch?v=YRnjGeQbsHQ&t=10148s"
+    },
+    {
+      "title": "KnowledgeGATE \u00b7 Tuple & domain relational calculus (db-l06 supplement)",
+      "url": "https://www.youtube.com/watch?v=YRnjGeQbsHQ&t=14874s"
+    },
+    {
+      "title": "KnowledgeGATE \u00b7 Optimistic/validation-based concurrency (db-l20 supplement)",
+      "url": "https://www.youtube.com/watch?v=YRnjGeQbsHQ&t=18062s"
     }
   ],
   "chapters": [
     {
-      "id": "ch1",
-      "title": "Basics",
-      "seconds": 140,
-      "topics": "Data and information; file systems vs DBMS; abstraction; independence; schemas; OLTP and OLAP; DBA; architecture"
+      "id": "db-u1",
+      "title": "Database Architecture and Data Models",
+      "seconds": 2130,
+      "topics": "1.1 Abstraction, independence, DDL and DML; 1.2 ER modelling; 1.3 Network, relational and object-oriented models; 1.4 Integrity and data operations"
     },
     {
-      "id": "ch2",
-      "title": "ER Model",
-      "seconds": 1316,
-      "topics": "Entities; attributes; relationships; cardinalities; weak entities; ER-to-relational conversion; specialization; aggregation"
+      "id": "db-u2",
+      "title": "Relational Languages, Design and Optimization",
+      "seconds": 35185,
+      "topics": "2.1 Relational algebra; 2.2 Tuple and domain calculus; 2.3 SQL3 and SQL operations; 2.4 MySQL, Oracle, DB2 and SQL Server; 2.5 Dependencies and Armstrong axioms; 2.6 Normalization; 2.7 Dependency preservation and lossless decomposition; 2.8 Query evaluation and equivalence; 2.9 Join methods and optimization algorithms"
     },
     {
-      "id": "ch3",
-      "title": "RDBMS & Functional Dependencies",
-      "seconds": 3008,
-      "topics": "Relational properties; anomalies; functional dependencies; closure; Armstrong axioms; minimal cover; keys"
+      "id": "db-u3",
+      "title": "Storage and Indexing",
+      "seconds": 65597,
+      "topics": "3.1 Indices; 3.2 B-trees; 3.3 Hashing"
     },
     {
-      "id": "ch4",
-      "title": "Normalization",
-      "seconds": 5908,
-      "topics": "Normal forms; multivalued dependencies; lossless join; dependency preservation"
+      "id": "db-u4",
+      "title": "Transaction Processing",
+      "seconds": 56802,
+      "topics": "4.1 ACID and schedules; 4.2 Serializability; 4.3 Locking and timestamp scheduling; 4.4 Multiversion and optimistic concurrency; 4.5 Recovery"
     },
     {
-      "id": "ch5",
-      "title": "Indexing",
-      "seconds": 8372,
-      "topics": "Primary, clustered and secondary indexing; B-trees"
+      "id": "db-u5",
+      "title": "Database Security",
+      "seconds": null,
+      "topics": "5.1 Authentication and authorization; 5.2 DAC, MAC and RBAC; 5.3 Intrusion detection and SQL injection"
     },
     {
-      "id": "ch6",
-      "title": "Relational Algebra",
-      "seconds": 10148,
-      "topics": "Selection, projection, set operations, product and derived operators"
-    },
-    {
-      "id": "ch7",
-      "title": "SQL",
-      "seconds": 11640,
-      "topics": "DDL, queries, joins, aggregates, grouping, triggers and SQL variants"
-    },
-    {
-      "id": "ch8",
-      "title": "Relational Calculus",
-      "seconds": 14874,
-      "topics": "Tuple and domain relational calculus"
-    },
-    {
-      "id": "ch9",
-      "title": "Transactions",
-      "seconds": 15748,
-      "topics": "ACID, schedules, serializability and recoverability"
-    },
-    {
-      "id": "ch10",
-      "title": "Recovery & Concurrency Control",
-      "seconds": 18062,
-      "topics": "Log recovery, shadow paging, timestamp ordering, locking and validation"
+      "id": "db-u6",
+      "title": "Advanced Databases",
+      "seconds": 70439,
+      "topics": "6.1 Object-oriented and object-relational databases; 6.2 Logical and web databases; 6.3 Distributed databases; 6.4 Warehousing and mining"
     }
   ],
   "lecture": {},
   "resume": null,
-  "next": "Start with the first chapter and work through the learning path.",
+  "next": "Start with Chapter 1 (Database Architecture and Data Models) and follow the guided 6-chapter, 28-lesson course.",
   "activity": [],
   "questions": []
 };

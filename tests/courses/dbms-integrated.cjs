@@ -109,4 +109,23 @@ for(const f of ['DBMS-COVERAGE.md','DBMS-VIDEO-MAP.csv','DBMS-STUDIO-IMPORT.md',
  assert.ok(fs.existsSync(path.join(ROOT,'docs/academic',f)),`Missing docs/academic/${f}`);
 }
 
-console.log('PASS: DBMS v1.5.0 Riti Kumari remapping (15 lessons, 38 non-overlapping clips), 98 MCQs (71+16 validated, 11 excluded), chapter quizzes, 70-mark mocks, Study Library & audit docs');
+// 7. Resource synchronization: Riti Kumari primary in subjects/DB.js & schedule.js; kg1 restricted to 3 supplements; no stale notes
+const subjCtx={SUBJECTS:{}};
+vm.runInNewContext(fs.readFileSync(path.join(ROOT,'data/subjects/DB.js'),'utf8'),subjCtx);
+const sdb=subjCtx.SUBJECTS.DB;
+assert.strictEqual(sdb.primary.url,'https://www.youtube.com/watch?v=scxc0FXp2rg','data/subjects/DB.js primary must be Riti Kumari');
+assert.ok(!JSON.stringify(sdb).includes('PLmXKhU9FNesR1rSES7oLdJaNFgmuj0SYV'),'Obsolete KG playlist must be removed from data/subjects/DB.js');
+assert.deepStrictEqual(Array.from(sdb.chapters,ch=>ch.id),db.units.map(u=>u.id),'data/subjects/DB.js must match 6 official chapters');
+const schedSrc=fs.readFileSync(path.join(ROOT,'data/schedule.js'),'utf8');
+assert.ok(schedSrc.includes("DB: ['Riti Kumari · Complete DBMS in one shot', 'https://www.youtube.com/watch?v=scxc0FXp2rg']"),'data/schedule.js RES.DB must point to Riti Kumari');
+const kgLessons=lessons.filter(l=>l.clips.some(c=>c.asset==='kg1')).map(l=>l.id).sort();
+assert.deepStrictEqual(kgLessons,['db-l05','db-l06','db-l20'],'kg1 must only appear in db-l05, db-l06, db-l20');
+for(const id of rkExpected){
+ for(const t of byLid[id].topics){
+  assert.ok(!/KG1|KG2|NS1|NS2|Gate Smashers|CodeLucky/i.test(t.notes||''),`Stale note on ${id}: ${t.notes}`);
+  assert.ok(/Riti Kumari/i.test(t.notes||''),`Missing Riti Kumari attribution in note on ${id}`);
+ }
+}
+assert.ok(!/Telusko/i.test(byLid['db-l08'].topics[0].notes||''),'Stale Telusko reference on db-l08');
+
+console.log('PASS: DBMS v1.5.0 Riti Kumari remapping (15 lessons, 38 non-overlapping clips), resource sync, 98 MCQs (71+16 validated, 11 excluded), chapter quizzes, 70-mark mocks, Study Library & audit docs');

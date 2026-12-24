@@ -11,12 +11,13 @@ ok('published CN IDs have not been renamed or removed',()=>{
  const now={units:k.units.map(u=>u.id),lessons:ls.map(l=>l.id),segments:ls.flatMap(l=>(l.clips||[]).map(c=>c.id)),topics:ls.flatMap(l=>l.topics.map(t=>t.id)),tests:k.units.map(u=>u.test.key),mocks:k.mocks.map(m=>m.id),questions:k.questions.map(q=>q.id)};
  for(const kind in old)assert.deepEqual(old[kind].filter(x=>!now[kind].includes(x)),[],kind);
 });
-ok('the DBMS draft matches the times on the DBMS page and is not claimed as full coverage',()=>{
- const k=v.readCourse(read('drafts/courses/DB.js')),ls=k.units.flatMap(u=>u.lessons).sort((a,b)=>a.pyq-b.pyq);
+ok('the DBMS subject config matches the published 6-chapter Riti Kumari course',()=>{
+ const pub=v.readCourse(read('data/courses/DB.js'));
  const s={SUBJECTS:{}};require('node:vm').runInNewContext(read('data/subjects/DB.js'),s);
- assert.deepEqual(ls.map(l=>[l.title,l.clips[0].start]),Array.from(s.SUBJECTS.DB.chapters,c=>[c.title,c.seconds]));
- ls.forEach((l,i)=>assert.equal(l.clips[0].end,ls[i+1]?.clips[0].start??20010));
- assert.ok(k.syllabus.items.filter(x=>!x.lessons.length).length>=20);
+ assert.equal(s.SUBJECTS.DB.primary.url,'https://www.youtube.com/watch?v=scxc0FXp2rg');
+ assert.ok(/Riti Kumari/i.test(s.SUBJECTS.DB.primary.title));
+ assert.deepEqual(Array.from(s.SUBJECTS.DB.chapters,c=>c.id),pub.units.map(u=>u.id));
+ assert.ok(!JSON.stringify(s.SUBJECTS.DB).includes('PLmXKhU9FNesR1rSES7oLdJaNFgmuj0SYV'));
  assert.equal(v.readConst('data/courses/registry.js','COURSE_REGISTRY').find(x=>x.subject==='DB').status,'published');
 });
 ok('templates are valid',()=>{

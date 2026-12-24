@@ -35,7 +35,7 @@ const login=id=>{session={user:{id,email:id+'@example.test',user_metadata:{name:
  assert.equal(run('lectureStat("DB").done'),0);
  assert.match(run('V.home()'),/Good \w+, Student/);
  assert.equal(dialog.label,'Save profile');
- run('st.profile={name:"Owner",college:"Test College",target:"9+",completed:true};st.notes.secret="private alpha";st.subjects.DB={lecture:{ch1:true}};save()');
+ run('st.profile={name:"Owner",college:"Test College",target:"9+",completed:true};st.notes.secret="private alpha";st.subjects.DB={lecture:{"db-u1":true}};save()');
  await until(()=>get('sync-status').textContent==='All changes saved');
  assert.equal(rows.get('a').state.notes.secret,'private alpha');
  login('b');await until(()=>run('account.ready')&&run('account.profile().name')==='Student b');
@@ -49,7 +49,7 @@ const login=id=>{session={user:{id,email:id+'@example.test',user_metadata:{name:
  await run('account.preview')(true);assert.equal(run('account.previewing'),false);
  login('owner');await until(()=>run('account.ready')&&run('account.isOwner'));
  run('st.profile={name:"Owner",target:"9+",completed:true};save()');
- const data={done:{},notes:{legacy:'owner backup'},lab:{},extra:{},hours:{},edits:{},subjects:{DB:{lecture:{ch1:true,ch2:true}},CN:{courseV2:{lessons:{},playback:{'x-0':{start:0,end:9,at:4}}}}},learning:{last:'CN'},pyq:{CN:{records:{[run('pyqRows("CN")[0].id')]:{rating:'Confident',answer:'kept'}}}},profile:{name:'Wrong name'}};
+ const data={done:{},notes:{legacy:'owner backup'},lab:{},extra:{},hours:{},edits:{},subjects:{DB:{lecture:{"db-u1":true,"db-u2":true}},CN:{courseV2:{lessons:{},playback:{'x-0':{start:0,end:9,at:4}}}}},learning:{last:'CN'},pyq:{CN:{records:{[run('pyqRows("CN")[0].id')]:{rating:'Confident',answer:'kept'}}}},profile:{name:'Wrong name'}};
  await run('account.restore')({size:500,text:async()=>JSON.stringify({version:1,data})});
  assert.equal(dialog.label,'Restore my progress');dialog.fn();
  assert.equal(run('account.profile().name'),'Owner');assert.equal(run('lectureStat("DB").done'),2);assert.equal(run('pyqRecord("CN",pyqRows("CN")[0]).answer'),'kept');
