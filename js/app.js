@@ -11,7 +11,7 @@
             return { id, i, j, c, off, topic: e.topic || topic, practice: e.practice || practice, mins: +e.mins || ((i >= 19 && d.length === 3 && j === 0) ? 240 : (i > 0 && i < 6) ? 90 : 120) }
         }
         const all = () => RAW.flatMap((d, i) => d.map((_, j) => ses(i, j)));
-        const bar = (p, c) => `<div class="bar"><i style="width:${p}%${c ? ';background:' + c : ''}"></i></div>`;
+        const bar = (p, c) => { const v = Math.max(0, Math.min(100, Math.round(Number(p) || 0))); return `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}"><i style="width:${v}%${c ? ';background:' + c : ''}"></i></div>`; };
         const tag = c => `<span class="tag" style="--c:${S[c][2]}">${c}</span>`;
         const ext = (u, t, cls = '') => `<a class="${cls}" href="${esc(safeUrl(u)||'#')}" target="_blank" rel="noopener noreferrer">${t}</a>`;
         const link = (c, off) => { if(courseOf(c))return courseLink(c,'overview',c+' guided course');const r=THEORY.includes(c)?subjectData(c).primary:null; return r?.url ? ext(r.url,esc(r.title)) : ext(RES[c][1] + (off ? '?t=' + off : ''),esc(RES[c][0])); };
@@ -101,7 +101,7 @@
             const s = $('.strip'); if (s) { if (sx != null) s.scrollLeft = sx; const c = s.querySelector('[aria-current]'); if (fresh) s.scrollLeft = c.offsetLeft - s.offsetLeft - s.clientWidth / 2 + 31 }
             if (fresh) { m.className = ''; void m.offsetWidth; m.className = 'enter'; scrollTo(0, 0); if(page==='subjects'&&focus) jumpPath(v+'/'+focus); } lastDay = istDay(); account.bindAvatars()
         }
-        function go(r) { if (r === route || !account.ready) return; const prevStep=courseLessonStep(route),nextStep=courseLessonStep(r); if(prevStep&&nextStep&&prevStep.id===nextStep.id){ rememberStudy(); route=r; depth++; try{history.pushState({r,d:depth},'','#'+r)}catch{}; showLessonStep(nextStep.step); window.scrollTo(0,0); return; } rememberStudy(); route = r; depth++; try { history.pushState({ r, d: depth }, '', '#' + r) } catch { } render(true) }
+        function go(r) { closeMobileDrawer(false); if (r === route || !account.ready) return; const prevStep=courseLessonStep(route),nextStep=courseLessonStep(r); if(prevStep&&nextStep&&prevStep.id===nextStep.id){ rememberStudy(); route=r; depth++; try{history.pushState({r,d:depth},'','#'+r)}catch{}; showLessonStep(nextStep.step); window.scrollTo(0,0); return; } rememberStudy(); route = r; depth++; try { history.pushState({ r, d: depth }, '', '#' + r) } catch { } render(true) }
         function read() { if (!account.ready) return; rememberStudy(); const newRoute=history.state?.r || location.hash.slice(1) || 'home'; const prevStep=courseLessonStep(route),nextStep=courseLessonStep(newRoute); if(prevStep&&nextStep&&prevStep.id===nextStep.id){ route=newRoute; depth=history.state?.d||0; showLessonStep(nextStep.step); return; } route=newRoute; depth=history.state?.d||0; render(true) }
         addEventListener('popstate', read);
 
@@ -118,7 +118,7 @@
             previewStudent: () => account.preview(true), openDraft, closeDraft,
             reset: () => ask('<h3>Reset all data?</h3><p class="mu">This erases your own ticks, notes, answers and subject updates. Your profile stays. Download a backup first if you want to keep them.</p>', 'Reset all data', () => { st = { ...clean(), profile: st.profile }; save(); render(); toast('All data reset') })
         };
-        document.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-a]'); if (!b || !account.ready || !account.isOwner && OWNER_ACTIONS.includes(b.dataset.a)) return; if(b.dataset.a==='pathJump')e.preventDefault(); b.dataset.go ? go(b.dataset.go) : A[b.dataset.a](b.dataset.v) });
+        document.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-a]'); if (!b || !account.ready || !account.isOwner && OWNER_ACTIONS.includes(b.dataset.a)) return; if (b.dataset.go && b.tagName === 'A') { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); } if(b.dataset.a==='pathJump')e.preventDefault(); b.dataset.go ? go(b.dataset.go) : A[b.dataset.a](b.dataset.v) });
         document.addEventListener('change', e => {
             if (!account.ready) return;
             const t = e.target, d = t.dataset;
@@ -163,13 +163,23 @@
             };
             return `<svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p[k]||p.resources}</svg>`;
         }
+        function closeMobileDrawer(returnFocus=false){
+            const mob=$('#mobile-nav-toggle');
+            if(!document.body.classList.contains('sidebar-mobile-open'))return;
+            document.body.classList.remove('sidebar-mobile-open');
+            mob?.setAttribute('aria-expanded','false');
+            if(returnFocus)mob?.focus({preventScroll:true});
+        }
         {
-            const KEY='csbs_sidebar_collapsed',btn=$('#sidebar-toggle'),mob=$('#mobile-nav-toggle');
+            const KEY='csbs_sidebar_collapsed',btn=$('#sidebar-toggle'),mob=$('#mobile-nav-toggle'),cls=$('#mobile-nav-close'),backdrop=$('#sidebar-backdrop');
             const apply=c=>{document.body.classList.toggle('sidebar-collapsed',c);if(btn){btn.setAttribute('aria-expanded',String(!c));btn.title=c?'Expand sidebar':'Collapse sidebar';}};
             try{apply(localStorage.getItem(KEY)==='1');}catch{}
             if(btn)btn.onclick=()=>{const next=!document.body.classList.contains('sidebar-collapsed');apply(next);try{localStorage.setItem(KEY,next?'1':'0');}catch{}};
-            if(mob)mob.onclick=()=>{const open=!document.body.classList.toggle('sidebar-mobile-open');mob.setAttribute('aria-expanded',String(!open));};
-            document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('sidebar-mobile-open')){document.body.classList.remove('sidebar-mobile-open');mob?.setAttribute('aria-expanded','false');}});
+            if(mob)mob.onclick=()=>{const isOpen=document.body.classList.toggle('sidebar-mobile-open');mob.setAttribute('aria-expanded',String(isOpen));if(isOpen)cls?.focus({preventScroll:true});};
+            if(cls)cls.onclick=()=>closeMobileDrawer(true);
+            if(backdrop)backdrop.onclick=()=>closeMobileDrawer(true);
+            $('#nav')?.addEventListener('click',e=>{if(e.target.closest('[data-go]'))closeMobileDrawer(false);});
+            document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileDrawer(true);});
         }
 
     
