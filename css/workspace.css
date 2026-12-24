@@ -1,22 +1,30 @@
 /* Shared header */
 .wrap>header{gap:14px;margin-bottom:20px}
-#tools .connector-dock{display:grid;grid-template-columns:repeat(5, minmax(0,1fr));gap:3px;padding:4px;height:auto;background:#101319bf;border:1px solid var(--line);border-radius:15px;box-shadow:none}
-#tools .connector-tile{display:flex;flex-direction:row;justify-content:center;gap:7px;border-radius:10px;padding:8px;color:#cbd1db;font-size:12px;font-weight:500}
+#tools .connector-dock{display:grid;grid-template-columns:repeat(7, minmax(0,1fr));gap:2px;padding:4px;height:auto;background:#101319bf;border:1px solid var(--line);border-radius:15px;box-shadow:none}
+#tools .connector-tile{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:7px 8px;color:#cbd1db;font-size:12px;font-weight:500;min-width:0}
 #tools .connector-tile:hover,#tools .connector-tile:focus-visible{background:#ffffff0d;color:var(--ink)}
-#tools .connector-icon{border:0;background:transparent;width:22px;height:22px;border-radius:5px}
-#tools .connector-icon img{width:21px;height:21px}
-#tools .backup-btn{height:42px;margin:0;padding:0 14px}
-#tools{gap:10px}
-.wrap>header>.k{line-height:1.5}
-@media(max-width:1190px){
- #tools .connector-tile{flex-direction:column;font-size:11px;gap:4px;padding:6px 9px}
+#tools .connector-tile:focus-visible{outline:2px solid var(--b,#ffb08a);outline-offset:-1px}
+#tools .connector-icon{border:0;background:transparent;width:22px;height:22px;border-radius:5px;flex:none;color:#e5e7eb}
+#tools .connector-icon img{width:20px;height:20px;object-fit:contain;display:block}
+#tools .connector-icon svg{width:19px;height:19px;display:block}
+#tools .backup-btn{height:42px;margin:0;padding:0 14px;flex:none}
+#tools{gap:10px;flex-wrap:nowrap}
+.wrap>header>.k{line-height:1.5;white-space:nowrap}
+@media(max-width:1380px){
+ #tools .connector-tile{flex-direction:column;font-size:11px;gap:3px;padding:6px 6px}
+ #tools .connector-label{line-height:1.15}
 }
 @media(max-width:960px){
  .wrap>header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
  #tools{display:contents}
  #tools .backup-btn{grid-column:2;grid-row:1;height:32px;font-size:12px}
- #tools .connector-dock{grid-column:1/-1;grid-row:2}
- #tools .connector-tile{padding:6px 0}
+ #tools .connector-dock{grid-column:1/-1;grid-row:2;width:100%}
+ #tools .connector-tile{padding:6px 2px}
+}
+@media(max-width:520px){
+ #tools .connector-dock{gap:1px;padding:4px 3px}
+ #tools .connector-tile{padding:7px 2px;font-size:10px}
+ #tools .connector-label{display:none}
 }
 
 /* Overview */
