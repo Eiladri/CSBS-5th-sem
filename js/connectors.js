@@ -1,5 +1,14 @@
-        const CONNECTORS = [{"label":"Drive","name":"Google Drive","url":"https://drive.google.com/drive/u/0/my-drive","logo":"assets/google-drive.png","fallback":"assets/google-drive.png"},{"label":"ChatGPT","name":"ChatGPT","url":"https://chatgpt.com/","logo":"assets/chatgpt.png","fallback":"assets/chatgpt.png"},{"label":"Claude","name":"Claude","url":"https://claude.ai/","logo":"assets/claude.png","fallback":"assets/claude.png"},{"label":"Sigma 12","name":"Sigma 12.0","url":"https://www.apnacollege.in/start","logo":"assets/sigma.png","fallback":"assets/sigma.png"},{"label":"YouTube","name":"YouTube","url":"https://www.youtube.com/","logo":"assets/youtube.png","fallback":"assets/youtube.png"}];
-        function renderTools() {
-        $('#tools').innerHTML = !account.isOwner ? '' : `<div class="connector-dock" role="group" aria-label="External applications">${CONNECTORS.map((c,i)=>`<a class="connector-tile" href="${c.url}" target="_blank" rel="noopener noreferrer" title="${esc(c.name)}" aria-label="Open ${esc(c.name)} in a new tab"><span class="connector-icon"><img src="${c.logo}" alt="" data-logo="${i}"></span><span>${esc(c.label)}</span></a>`).join('')}</div><button class="backup-btn" data-a="backup">↓ Backup</button>`;
-        $('#tools').querySelectorAll('img[data-logo]').forEach(img=>{const fallback=()=>{img.src=CONNECTORS[+img.dataset.logo].fallback;};img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback();});
-        }
+const CONNECTORS = [
+  { label: 'Drive', name: 'Google Drive', url: 'https://drive.google.com/drive/u/0/my-drive', logo: 'assets/google-drive.png' },
+  { label: 'ChatGPT', name: 'ChatGPT', url: 'https://chatgpt.com/', logo: 'assets/chatgpt.png' },
+  { label: 'Claude', name: 'Claude', url: 'https://claude.ai/', logo: 'assets/claude.png' },
+  { label: 'Sigma 12', name: 'Sigma 12.0', url: 'https://www.apnacollege.in/start', logo: 'assets/sigma.png' },
+  { label: 'YouTube', name: 'YouTube', url: 'https://www.youtube.com/', logo: 'assets/youtube.png' }
+];
+function renderTools() {
+  const box = $('#tools');
+  if (!box) return;
+  box.innerHTML = !account.isOwner
+    ? ''
+    : `<div class="connector-dock" role="group" aria-label="External applications">${CONNECTORS.map(c => `<a class="connector-tile" href="${c.url}" target="_blank" rel="noopener noreferrer" title="${esc(c.name)}" aria-label="Open ${esc(c.name)} in a new tab"><span class="connector-icon"><img src="${c.logo}" alt="" width="21" height="21" decoding="async"></span><span>${esc(c.label)}</span></a>`).join('')}</div><button class="backup-btn" data-a="backup">↓ Backup</button>`;
+}
