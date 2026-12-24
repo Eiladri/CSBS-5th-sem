@@ -60,3 +60,21 @@
 .console-dev-cta{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--accent,#ffb08a)}
 @media(max-width:660px){.console-dev-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.console-dev-card,.console-dev-card:hover{transition:none;transform:none}}
+/* Consolidated Progress Table (DESIGN_APPROVAL §22) */
+.progress-table-wrap{padding:0;overflow:hidden}
+.progress-table-el{width:100%;border-collapse:collapse;font-size:13.5px}
+.progress-table-el thead th{text-align:left;padding:12px 16px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);border-bottom:1px solid var(--line);font-weight:600}
+.progress-table-el tbody td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.progress-table-el tbody tr:last-child td{border-bottom:0}
+.progress-table-el tbody td .bar{margin-top:6px;max-width:160px}
+@media(max-width:720px){
+ .progress-table-el thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+ .progress-table-el,.progress-table-el tbody,.progress-table-el tr,.progress-table-el td{display:block;width:100%}
+ .progress-table-el tr{padding:12px 14px;border-bottom:1px solid var(--line)}
+ .progress-table-el tbody td{border:0;padding:4px 0}
+ .progress-table-el tbody td[data-label]:before{content:attr(data-label) ': ';color:var(--mu);font-size:12px}
+ .progress-table-el tbody td .bar{max-width:100%}
+}
+.pq-meta-strip{margin-bottom:12px}
+.rev-later-fold{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.rev-later-fold summary{cursor:pointer;color:var(--b);font-size:13px;font-weight:550;padding:4px 0}

@@ -82,12 +82,12 @@ function renderProgress(){
   if(Number.isFinite(s))results.push([k.subject,x.title,s,x.total,coursePath(k.subject,x.id)]);
  for(const c of THEORY)for(const h of pyqState(c).history||[])results.push([c,h.title,h.score,h.total,'bank/'+c+'/test']);
  return head('My progress','Completion shows what you have covered. Mastery shows what you can do without help. They are counted separately.')+
- `<div class="glass progress-table" role="table" aria-label="Progress by subject"><div class="progress-head" role="row"><span role="columnheader">Subject</span><span role="columnheader">Completion</span><span role="columnheader">Mastery</span><span role="columnheader">Previous-year questions</span></div>
+ `<div class="glass progress-table-wrap"><table class="progress-table-el" aria-label="Progress by subject"><thead><tr><th scope="col">Subject</th><th scope="col">Completion</th><th scope="col">Mastery</th><th scope="col">Previous-year questions</th></tr></thead><tbody>
  ${THEORY.map(c=>{const d=completion(c),m=mastery(c),q=pyqRows(c),sure=q.filter(x=>pyqRecord(c,x).rating==='Confident').length;
-  return `<div role="row"><span role="cell"><button data-go="subjects/${c}">${esc(S[c][0])}</button><small class="mu">${courseStatus(c)[0]}</small></span>
-  <span role="cell" data-label="Completion"><b>${d.p}%</b><small class="mu">${d.done}/${d.total} done</small>${bar(d.p,S[c][2])}</span>
-  <span role="cell" data-label="Mastery"><b>${m.p}%</b><small class="mu">${m.label}</small>${bar(m.p,'#72e4b3')}</span>
-  <span role="cell" data-label="Previous-year questions">${q.length?`<b>${sure}/${q.length}</b><small class="mu">confident</small>`:'<small class="mu">Not added yet</small>'}</span></div>`}).join('')}</div>
+  return `<tr><td><button class="text-link" data-go="subjects/${c}">${esc(S[c][0])}</button><small class="mu" style="display:block">${courseStatus(c)[0]}</small></td>
+  <td data-label="Completion"><b>${d.p}%</b> <small class="mu">${d.done}/${d.total} done</small>${bar(d.p,S[c][2])}</td>
+  <td data-label="Mastery"><b>${m.p}%</b> <small class="mu">${m.label}</small>${bar(m.p,'#72e4b3')}</td>
+  <td data-label="Previous-year questions">${q.length?`<b>${sure}/${q.length}</b> <small class="mu">confident</small>`:'<small class="mu">Not added yet</small>'}</td></tr>`}).join('')}</tbody></table></div>
  <div class="g g2 progress-foot"><section class="glass student-section"><h3>Results</h3>${results.map(([c,t,s,n,go])=>`<div class="review-row" style="--c:${S[c][2]}">${tag(c)}<div><strong>${esc(t)}</strong><small class="mu">Marked by you</small></div><b>${esc(s)}/${esc(n)}</b><button data-go="${esc(go)}">Open</button></div>`).join('')||'<p class="mu">Your latest test and mock scores appear here.</p>'}</section>
  <section class="glass student-section"><h3>Study days</h3><p><b class="big">${days}</b> ${days===1?'day':'days'} with recorded study.</p><p class="mu">Your progress saves to your account. You can also keep your own copy.</p><button data-a="backup">↓ Download a copy</button></section></div>`;
 }
