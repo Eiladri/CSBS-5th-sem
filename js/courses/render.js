@@ -166,7 +166,6 @@ function courseLesson(k,l){
    return `<div class="course-clip"><div><div class="k">Segment ${i+1}${doneSeg?' · Completed':''}</div><strong>${esc(clip.title||range)}</strong><small class="mu"> · ${range} · ${Math.ceil(length/60)} min</small><progress aria-label="Segment ${i+1} playback" max="${length}" value="${offset}"></progress></div><button data-course-clip="${i}">${clipButton(offset)}</button></div>`;
   }).join('');
   const objHtml=l.topics.length?'<ul>'+l.topics.map(t=>'<li><strong>'+esc(t.title)+'</strong>'+(t.objective?' — '+esc(t.objective):'')+'</li>').join('')+'</ul>':'';
-  const notesHtml=(l.resources.length?'<div class="row" style="margin-bottom:10px;">'+l.resources.map(x=>resourceLink(k,x)).join(' ')+'</div>':'')+l.topics.filter(t=>t.notes||t.coverage).map(t=>`<div class="course-question-card"><strong>${esc(t.title)}</strong>${t.coverage?` <span class="badge-review">${esc(COVERAGE[t.coverage]||t.coverage)}</span>`:''}${t.notes?`<p class="mu">${esc(t.notes)}</p>`:''}</div>`).join('')||'<p class="mu">No supplementary notes linked to this lesson.</p>';
   const playerBlock=l.clips.length
    ?(()=>{const recent=latestClip(k,[l]),sel=recent?.index??0,clip=l.clips[sel],len=clip.end-clip.start,from=clip.sourceStart??clip.start,rng=clockTime(from)+' – '+clockTime(clip.sourceEnd??from+len),lbl=recent?'Resume learning · '+recent.time:'Start learning';
      return `<div class="course-deck"><div class="k">CSBS · LESSON PLAYER</div><div id="course-player" class="course-player"><div class="course-cover"><button class="cta" data-course-clip="${sel}" aria-label="${esc(lbl)}">▶</button><div class="course-cover-meta"><span class="k">Segment ${sel+1} of ${l.clips.length}</span><strong>${esc(lbl)}</strong><span class="mu">${clockTime(len)} (${rng})</span></div></div></div></div>`;})()
@@ -175,12 +174,10 @@ function courseLesson(k,l){
   `<section class="glass course-video-section">${playerBlock}`+
   `<div class="lesson-tabs" role="tablist" aria-label="Lesson content">`+
    `<button type="button" role="tab" data-ltab="overview" aria-selected="true">Overview</button>`+
-   `<button type="button" role="tab" data-ltab="notes" aria-selected="false">Notes</button>`+
    `<button type="button" role="tab" data-ltab="practice" aria-selected="false">Practice (${mcqs.length})</button>`+
    `<button type="button" role="tab" data-ltab="pyqs" aria-selected="false">PYQs (${pyqs.length})</button>`+
   `</div>`+
   `<div class="lesson-tab-panel" role="tabpanel" data-ltab-panel="overview">${objHtml}<div class="course-clips">${segList}</div></div>`+
-  `<div class="lesson-tab-panel" role="tabpanel" data-ltab-panel="notes" hidden>${notesHtml}</div>`+
   `<div class="lesson-tab-panel" role="tabpanel" data-ltab-panel="practice" hidden>${renderLessonPractice(mcqs,r.mcqAnswers||{})}</div>`+
   `<div class="lesson-tab-panel" role="tabpanel" data-ltab-panel="pyqs" hidden>${renderLessonPyqs(pyqs)}</div>`+
   `</section>`+
@@ -315,6 +312,7 @@ function renderCourse(k,focus='overview'){
    assessments:()=>mock?courseMock(k,mock):test?courseTest(k,test):focus==='mocks'?courseMocks(k)||noTests:(k.tests.length?courseTests(k):'')+courseMocks(k)||noTests,
    revision:()=>courseRevision(k),
    resources:()=>renderSubjectLibrary(c)+courseResources(k),
+   notes:()=>subjectNotes.renderSubjectNotes(c),
    progress:()=>courseRecords(k)
  };
  const banner=draftOpen(c)?`<div class="course-draft glass" role="status"><span><b>Draft course.</b> Only you can see it, on this computer. Nothing you do here is saved.</span><button data-a="closeDraft" data-v="${c}">Close draft</button></div>`:'';

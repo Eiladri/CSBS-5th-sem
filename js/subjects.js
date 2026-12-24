@@ -76,6 +76,7 @@ function renderSubjects(c,focus){
    assessments:()=>topicChecklist('mastery'),
    revision:()=>revision(),
    resources:()=>renderSubjectLibrary(c)+resources(),
+   notes:()=>subjectNotes.renderSubjectNotes(c),
    progress:()=>metrics()+(account.isOwner?grid(activity(),practicals())+transfer():practicals())
  };
  return subjectShell(c,page,pages,account.isOwner?`<button data-a="subjectEdit" data-v="${c}">Update study progress</button>`:'');
@@ -107,6 +108,12 @@ const subjectPages=[
  ['overview','Overview'],['chapters','Chapters'],['bank','Practice'],
  ['assessments','Assessments'],['revision','Revision'],['resources','Resources'],['progress','Progress']
 ];
+function getSubjectPages(c){
+ const showNotes=typeof subjectNotes!=='undefined'&&subjectNotes.hasPublished(c);
+ return showNotes
+  ?[['overview','Overview'],['chapters','Chapters'],['notes','Notes'],['bank','Practice'],['assessments','Assessments'],['revision','Revision'],['resources','Resources'],['progress','Progress']]
+  :subjectPages;
+}
 function grid(...items){return `<div class="g g2 subject-grid">${items.join('')}</div>`;}
 function subjectNext(c,target,title,detail){
  const bookmark=subjectBookmark(c);
@@ -119,8 +126,9 @@ function subjectNext(c,target,title,detail){
 }
 function subjectShell(c,page,pages,action=''){
  const k=courseView(c);
- const active=subjectPages.some(([id])=>id===page)?page:'overview';
- const tabs=subjectPages.map(([id,label])=>`<button data-go="subjects/${c}/${id}" ${active===id?'aria-current="page"':''}>${label}</button>`).join('');
+ const navPages=getSubjectPages(c);
+ const active=navPages.some(([id])=>id===page)?page:(page==='notes'&&pages.notes?'notes':'overview');
+ const tabs=navPages.map(([id,label])=>`<button data-go="subjects/${c}/${id}" ${active===id?'aria-current="page"':''}>${label}</button>`).join('');
  return `<div class="subject-shell ${k?'course-page':''}">
  <div class="subject-heading"><div><div class="k">MAKAUT · Semester 05 · ${esc(k?.code||c)}</div>
  <h2>${esc(S[c][0])}</h2><div class="mu">${S[c][1]} credits${k?.target?' · Target '+esc(k.target):''}</div></div>${action}</div>

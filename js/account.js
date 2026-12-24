@@ -57,7 +57,7 @@ const account = (() => {
     pathExpanded.clear(); collectionPages.clear(); for(const k of Object.keys(librarySearchState))delete librarySearchState[k];
     lastResource=null;lastTask=null;clearInterval(pyqTimer);closeCourseClip();route='home';
     document.querySelector('.study-checkpoint')?.remove();$id('tools').replaceChildren();$id('preview-bar').hidden=true;
-    for(const k of Object.keys(courseFilters))delete courseFilters[k];draftStates.clear();resetMedia();query='';filter='ALL';
+    for(const k of Object.keys(courseFilters))delete courseFilters[k];draftStates.clear();resetMedia();if(typeof subjectNotes!=='undefined')subjectNotes.reset();query='';filter='ALL';
     clearInterval(courseTimer);$id('app-sidebar').hidden=$id('app-workspace').hidden=true;
     $id('main').replaceChildren(); $id('nav').replaceChildren(); $id('brand-avatar').innerHTML='';
     const dialog=$id('dlg');if(dialog.open)dialog.close();dialog.replaceChildren();
@@ -267,5 +267,5 @@ const account = (() => {
       setTimeout(()=>load(session),0);
     });
   }
-  return {videoSession,get ready(){return ready},get isOwner(){return role==='owner'&&!kept},get previewing(){return !!kept},profile,avatar,bindAvatars,start,queue,restore,preview,roster,invite,revoke};
+  return {videoSession,get client(){return client},get ready(){return ready},get isOwner(){return role==='owner'&&!kept},get previewing(){return !!kept},profile,avatar,bindAvatars,start,queue,restore,preview,roster,invite,revoke};
 })();
