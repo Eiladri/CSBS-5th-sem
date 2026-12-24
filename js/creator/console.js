@@ -401,7 +401,7 @@ function mountCourseStudio(initialSubject=''){
    const src=getCourse(c);
    if(!src)return null;
    const course=studioSyncCourse(studioCloneCourse(src));
-   drafts.set(c,{course,buffers:new Map(),batch:new Map(),usedIds:new Set(course.lessons.map(l=>l.id)),dirty:false,savedRevision:null,savedJson:null,remoteLoaded:false,loadingRemote:false,publishedVersion:null,publishedAt:null,publishedRevision:null,busy:null,saveFailed:false,publishFailed:false});
+   drafts.set(c,{course,buffers:new Map(),batch:new Map(),usedIds:new Set(course.lessons.map(l=>l.id)),dirty:false,savedRevision:null,savedJson:null,remoteLoaded:false,loadingRemote:false,remoteLoadFailed:false,lastLoadAttempt:0,publishedVersion:null,publishedAt:null,publishedRevision:null,busy:null,saveFailed:false,publishFailed:false});
   }
   return drafts.get(c);
  }
@@ -665,6 +665,8 @@ function mountCourseStudio(initialSubject=''){
  function refreshPubUI(){
   const statusEl=$('#cs-pub-status'),metaEl=$('#cs-pub-meta');
   const e=currentDraft(),client=remoteClientSafe();
+  /* A failed draft load must not brick Save/Publish: retry (throttled) until it succeeds. */
+  if(client&&e&&!e.remoteLoaded&&!e.loadingRemote&&Date.now()-(e.lastLoadAttempt||0)>15000)ensureRemoteDraft(state.subject);
   if(btnSave)btnSave.disabled=!client||!e||e.savedRevision==null||!!e.busy;
   if(btnHistory)btnHistory.disabled=!client||!e||!e.remoteLoaded||!!e.busy;
   if(btnPublish)btnPublish.disabled=!canPublish();
@@ -674,6 +676,7 @@ function mountCourseStudio(initialSubject=''){
   if(e?.busy)text=e.busy;
   else if(e?.publishFailed)text='Publication failed — previous version still live';
   else if(e?.saveFailed)text='Save failed — local draft kept, nothing uploaded';
+  else if(e?.remoteLoadFailed)text='Saved draft could not be loaded — retrying automatically; your local edits stay in this tab';
   else if(client&&e&&!e.remoteLoaded)text='Loading saved draft…';
   else if(state.dirty)text='Unsaved changes';
   else if(canPublish())text=e.savedJson===state.validatedJson?'Validated — ready to publish':'Validated — Publish will save the draft first';
@@ -689,13 +692,13 @@ function mountCourseStudio(initialSubject=''){
   entry.usedIds=new Set(entry.course.lessons.map(l=>l.id));
   entry.buffers.clear();entry.batch.clear();
   entry.savedRevision=revision;entry.savedJson=JSON.stringify(payload);
-  entry.remoteLoaded=true;entry.saveFailed=false;entry.publishFailed=false;
+  entry.remoteLoaded=true;entry.remoteLoadFailed=false;entry.saveFailed=false;entry.publishFailed=false;
  }
  async function ensureRemoteDraft(subject,force=false){
   const entry=draftFor(subject),client=remoteClientSafe();
   if(!entry||!client||entry.loadingRemote)return;
   if(entry.remoteLoaded&&!force)return;
-  entry.loadingRemote=true;
+  entry.loadingRemote=true;entry.lastLoadAttempt=Date.now();
   const pristine=!entry.dirty&&entry.buffers.size===0&&entry.batch.size===0;
   try{
     const [dRes,pRes]=await Promise.all([
@@ -704,6 +707,7 @@ function mountCourseStudio(initialSubject=''){
     ]);
     if(pRes.data){entry.publishedVersion=Number(pRes.data.version);entry.publishedAt=pRes.data.published_at}
     if(dRes.error)throw dRes.error;
+    entry.remoteLoadFailed=false;
     const shapeOk=p=>!!p&&p.schema===1&&p.subject===subject&&Array.isArray(p.units)&&p.units.some(u=>u.lessons?.length);
     const payload=dRes.data?.payload;
     const payloadOk=!!payload&&(typeof remotePayloadValid==='function'?remotePayloadValid(payload,subject):shapeOk(payload));
@@ -718,7 +722,10 @@ function mountCourseStudio(initialSubject=''){
       if(force||pristine){state.lessonId='';state.noSelection=false;state.validated=null;state.validatedJson=null;markDirty(false);renderTree()}
     }
   }catch{
-    entry.remoteLoaded=true; // offline: keep the local clone; savedRevision stays null so Save/Publish stay disabled
+    /* Keep the local clone and leave remoteLoaded=false so refreshPubUI retries the load
+       (throttled); marking it loaded here would strand savedRevision=null and disable
+       Save Draft and Publish Changes for the whole session. */
+    entry.remoteLoaded=false;entry.remoteLoadFailed=true;
   }finally{
     entry.loadingRemote=false;
     if(state.subject===subject)refreshPubUI();

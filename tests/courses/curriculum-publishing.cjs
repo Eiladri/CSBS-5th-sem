@@ -137,6 +137,11 @@ assert.match(consoleSrc, /id="cs-save-draft"/, 'Save Draft control exists');
 assert.match(consoleSrc, /id="cs-publish"/, 'Publish Changes control exists');
 assert.match(consoleSrc, /id="cs-history-btn"/, 'Version History control exists');
 assert.match(consoleSrc, /id="cs-pub-status"/, 'publication status line exists');
+/* A failed draft load must stay retryable: it must not mark the draft loaded (which would
+   strand savedRevision=null and disable Save Draft + Publish Changes for the session). */
+assert.match(consoleSrc, /entry\.remoteLoaded=false;entry\.remoteLoadFailed=true/, 'failed draft load remains retryable');
+assert.ok(!/entry\.remoteLoaded=true; \/\/ offline/.test(consoleSrc), 'failed load is no longer marked loaded');
+assert.match(consoleSrc, /remoteLoadFailed\)text='Saved draft could not be loaded/, 'load failure is surfaced in the status line');
 assert.ok(!/service_role|SERVICE_ROLE|service-role/.test(consoleSrc + remoteSrc), 'no service-role credentials in frontend code');
 const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 assert.match(indexHtml, /<script src="js\/courses\/remote\.js"><\/script>/, 'remote sync script is loaded');
