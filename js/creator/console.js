@@ -62,7 +62,8 @@ function renderConsoleDiagnostics(){
 function renderConsoleStudio(){
  return `<div class="studio-shell" id="course-studio">
   <aside class="glass student-section"><h3>Curriculum</h3>
-   <label style="display:block;margin-bottom:10px;">Subject <select id="cs-subject">${THEORY.map(c=>`<option value="${c}">${c} — ${esc(S[c]?.[0]||c)}</option>`).join('')}</select></label>
+   <label style="display:block;margin-bottom:8px;">Subject <select id="cs-subject" style="width:100%;">${THEORY.map(c=>`<option value="${c}">${c} — ${esc(S[c]?.[0]||c)}</option>`).join('')}</select></label>
+   <input id="cs-search" type="search" placeholder="Search lessons…" aria-label="Search lessons" style="width:100%;margin-bottom:10px;">
    <div id="cs-tree" class="studio-tree"></div>
   </aside>
   <section class="glass student-section" id="cs-editor">
@@ -167,11 +168,16 @@ function mountCourseStudio(){
    state.lessonId=k.units[0]?.lessons[0]?.id||'';
    loadLesson(state.chapter,state.lessonId,true);
   }
-  tree.innerHTML=k.units.map(u=>`<details ${u.number===state.chapter?'open':''}><summary><strong>Ch ${u.number}</strong> · ${esc(u.title)}</summary>
-   <div style="display:grid;gap:4px;margin-top:6px;">${u.lessons.map(l=>{
+  const q=($('#cs-search')?.value||'').trim().toLowerCase();
+  tree.innerHTML=k.units.map(u=>{
+   const ls=u.lessons.filter(l=>!q||l.title.toLowerCase().includes(q)||l.id.toLowerCase().includes(q));
+   if(q&&!ls.length)return '';
+   return `<details ${u.number===state.chapter||q?'open':''}><summary><strong>Ch ${u.number}</strong> · ${esc(u.title)}</summary>
+   <div style="display:grid;gap:4px;margin-top:6px;">${ls.map(l=>{
     const has=l.clips?.length>0||state.batch.has(l.id);
     return `<button type="button" class="studio-lesson-btn" data-ch="${u.number}" data-lid="${esc(l.id)}" aria-current="${l.id===state.lessonId?'true':'false'}"><span>${esc(l.title)}</span><small class="mu">${has?'Ready':'Pending'}</small></button>`;
-   }).join('')}</div></details>`).join('');
+   }).join('')}</div></details>`;
+  }).join('')||'<p class="mu">No matching lessons.</p>';
  }
  function loadLesson(ch,lid,force=false){
   if(!force&&state.dirty&&!confirm('Discard unsaved changes for the current lesson?'))return;
@@ -215,6 +221,7 @@ function mountCourseStudio(){
  }
 
  subSel.onchange=()=>{state.subject=subSel.value;state.lessonId='';renderTree();};
+ if($('#cs-search'))$('#cs-search').oninput=()=>renderTree();
  tree.onclick=e=>{
   const b=e.target.closest('[data-lid]');
   if(b)loadLesson(Number(b.dataset.ch),b.dataset.lid);
