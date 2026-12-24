@@ -78,3 +78,31 @@
 .pq-meta-strip{margin-bottom:12px}
 .rev-later-fold{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .rev-later-fold summary{cursor:pointer;color:var(--b);font-size:13px;font-weight:550;padding:4px 0}
+/* Creator Console Overview & Students (DESIGN_APPROVAL §26-§27) */
+.console-readiness{margin-bottom:12px}
+.console-meta-strip{margin-bottom:12px}
+.console-quick-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.console-preview-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.console-preview-row strong{display:block;font-size:14px}
+.console-preview-row p{margin:2px 0 0;font-size:12.5px}
+.console-diag-status{margin-bottom:14px}
+/* Folded Practicals (DESIGN_APPROVAL §17) */
+.labs-list{display:grid;gap:10px;margin-bottom:10px}
+.lab-fold{padding:12px 16px}
+.lab-fold-head{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.lab-fold-head::-webkit-details-marker{display:none}
+.lab-fold .bar{margin-top:8px}
+.lab-fold-items{display:grid;gap:6px;margin:10px 0}
+/* Settings (DESIGN_APPROVAL §25) */
+.settings-primary-box{padding:18px 20px}
+.settings-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.settings-pair h3{margin:0 0 6px}
+.settings-pair p{margin:0 0 12px}
+.settings-danger-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.settings-danger-row h3{margin:0 0 4px}
+.settings-danger-row p{margin:0}
+.btn-danger{border-color:#ff7b7b66;color:#ff9e9e;background:rgba(255,100,100,.06)}
+.btn-danger:hover,.btn-danger:focus-visible{border-color:#ff7b7b;background:rgba(255,100,100,.14);color:#ffd0d0}
+@media(max-width:720px){
+ .settings-pair{grid-template-columns:minmax(0,1fr)}
+}

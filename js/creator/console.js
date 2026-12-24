@@ -22,26 +22,22 @@ function renderConsoleOverview(){
  const allLessons=courses.flatMap(({k})=>k?.lessons||[]);
  const available=allLessons.filter(l=>l.clips?.length>0).length;
  const pending=allLessons.length-available;
- return `<div class="console-kpis">
-  <div class="glass console-kpi"><span class="k">Subjects</span><b>${THEORY.length}</b></div>
-  <div class="glass console-kpi"><span class="k">Chapters</span><b>${totalChapters}</b></div>
-  <div class="glass console-kpi"><span class="k">Lessons ready</span><b>${available} / ${allLessons.length}</b></div>
-  <div class="glass console-kpi"><span class="k">Pending videos</span><b>${pending}</b></div>
-  <div class="glass console-kpi"><span class="k">Approved students</span><b id="ov-students">…</b></div>
- </div>
- <div class="glass student-section"><h3>Quick actions</h3>
-  <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-start;">
-   <button class="cta" data-go="console/studio">Open Course Studio</button>
-   <button class="btn" data-go="console/notes">Manage notes</button>
-   <button class="btn" data-go="console/students">Manage students</button>
-   <button class="btn" data-go="console/diagnostics">Run diagnostics</button>
-   <button class="btn" data-a="previewStudent">Preview as student</button>
-  </div>
- </div>
- <section class="glass student-section"><h3>Subject readiness</h3>${courses.map(({c,k})=>{
+ const kpiStrip=[
+  `Subjects: <b>${THEORY.length}</b>`,
+  `Chapters: <b>${totalChapters}</b>`,
+  `Lessons ready: <b>${available}/${allLessons.length}</b>`,
+  `Pending videos: <b>${pending}</b>`,
+  `Students: <b id="ov-students">…</b>`
+ ].join('<span class="meta-sep" aria-hidden="true">·</span>');
+ return `<section class="glass student-section console-readiness"><h3>Subject readiness</h3>${courses.map(({c,k})=>{
   const ls=k?.lessons||[],ready=ls.filter(l=>l.clips?.length>0).length;
   return `<div class="ready-row">${tag(c)}<div><strong>${esc(k?.title||S[c]?.[0]||c)}</strong><small class="mu">${k?`${k.units.length} chapters · ${ready}/${ls.length} lessons with video`:'Not loaded'}</small></div><button class="btn" data-go="console/studio/${c}">Edit</button></div>`;
  }).join('')}</section>
+ <div class="home-meta-strip console-meta-strip" aria-label="Workspace summary">${kpiStrip}</div>
+ <div class="console-quick-row">
+  <button class="cta" data-go="console/studio">Open Course Studio</button>
+  <button class="btn" data-a="previewStudent">Preview as student</button>
+ </div>
  <section class="glass student-section console-dev-section" aria-labelledby="console-dev-heading">
   <h3 id="console-dev-heading">Development</h3>
   <p class="mu console-dev-sub">Manage source code and deployments.</p>
@@ -67,16 +63,17 @@ function renderConsoleOverview(){
 }
 
 function renderConsoleStudents(){
- return `<div class="console-grid"><section class="glass student-section"><h3>Classmates</h3>
+ return `<section class="glass student-section"><h3>Classmates</h3>
   <p class="mu">Enter the Google address a classmate signs in with. No email is sent, so share the site link yourself.</p>
   <form id="invite-form" class="invite-form"><input id="invite-email" type="email" required maxlength="254" autocomplete="off" aria-label="Classmate’s Google email" placeholder="classmate@gmail.com"><button class="cta">Approve</button></form>
-  <div id="roster" aria-live="polite"><p class="mu">Loading the list…</p></div></section>
-  <div><section class="glass student-section"><h3>Student preview</h3><p class="mu">Opens the student site as a new classmate would see it. Your own progress is not touched.</p><button class="cta" data-a="previewStudent">Preview as student</button></section></div></div>`;
+  <div id="roster" aria-live="polite"><p class="mu">Loading the list…</p></div>
+  <div class="console-preview-row"><div><strong>Student preview</strong><p class="mu">Opens the student site as a new classmate would see it. Your own progress is not touched.</p></div><button class="btn" data-a="previewStudent">Preview as student</button></div>
+ </section>`;
 }
 
 function renderConsoleDiagnostics(){
  const courses=THEORY.map(c=>({c,k:courseView(c)||loadedCourses.get(c)}));
- return `<section class="glass student-section" style="margin-bottom:16px;"><h3>Curriculum &amp; provider status</h3>
+ return `<section class="glass student-section console-diag-status"><h3>Curriculum &amp; provider status</h3>
   ${courses.map(({c,k})=>{
    const ls=k?.lessons||[],ready=ls.filter(l=>l.clips?.length>0).length,pend=ls.length-ready;
    const providers=Object.values(k?.media||{}).map(m=>m.provider||(m.local?'private-stream/local':'private-stream')).join(', ')||'none';
