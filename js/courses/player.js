@@ -475,9 +475,10 @@ function loadYouTubeAPI(){
 
 let ytMountSeq=0;
 function playYouTubeClip(k,lesson,index,restart,source){
- const clip=lesson.clips[index],{start,end}=clip;
+ const clip=lesson.clips[index],start=clip.start||0,isFull=clip.fullVideo===true||!Number.isFinite(clip.end);
+ let end=isFull?Infinity:clip.end;
  let wanted=restart?start:clipPosition(k,clip);
- if(wanted<start||wanted>=end)wanted=start;
+ if(wanted<start||(Number.isFinite(end)&&wanted>=end))wanted=start;
  const player=$('#course-player');
  if(!player)return;
  const mountId='yt-mount-'+(++ytMountSeq)+'-'+Date.now();
@@ -498,7 +499,7 @@ function playYouTubeClip(k,lesson,index,restart,source){
     <button class="course-back" aria-label="Back ten seconds">−10s</button>
     <button class="course-forward" aria-label="Forward ten seconds">+10s</button>
     <button class="course-replay" aria-label="Replay segment">Replay</button>
-    <span class="course-time">${clockTime(Math.floor(wanted-start))} / ${clockTime(Math.floor(end-start))}</span>
+    <span class="course-time">${clockTime(Math.floor(wanted-start))} / ${Number.isFinite(end)?clockTime(Math.floor(end-start)):'--:--'}</span>
     <select aria-label="Playback speed">${[0.25,0.5,0.75,1,1.25,1.5,1.75,2].map(rate=>`<option value="${rate}" ${rate===1?'selected':''}>${rate}×</option>`).join('')}</select>
     <button class="course-full" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
    </div>
@@ -533,13 +534,13 @@ function playYouTubeClip(k,lesson,index,restart,source){
  function remember(markWatched=false){
   if(disposed||!ready)return;
   const cur=currentPos();
-  const at=finished?start:Math.max(start,Math.min(end,cur));
-  const {playback}=courseState(k.subject),record={start,end,at,updated:Date.now()};
+  const at=finished?start:Math.max(start,Number.isFinite(end)?Math.min(end,cur):cur);
+  const {playback}=courseState(k.subject),record={start,end:Number.isFinite(end)?end:null,at,updated:Date.now()};
   if(clip.sourceStart!==undefined)record.src=clip.sourceStart+at-start;
   if(markWatched||playback[clip.id]?.watched)record.watched=true;
   courseSave(k.subject,{playback:{...playback,[clip.id]:record}});
   const row=document.querySelectorAll('.course-clip')[index];
-  if(row)row.querySelector('progress').value=Math.max(0,at-start);
+  if(row&&Number.isFinite(end))row.querySelector('progress').value=Math.max(0,at-start);
  }
  function navTarget(level,step){
   const li=k.lessons.findIndex(l=>l.id===lesson.id);
@@ -583,15 +584,22 @@ function playYouTubeClip(k,lesson,index,restart,source){
   if(disposed||!ready||!yt||!box.isConnected){stopPoll();return}
   const state=yt.getPlayerState?.();
   if(state!==window.YT?.PlayerState?.PLAYING){stopPoll();return}
+  if(isFull&&!Number.isFinite(end)&&typeof yt.getDuration==='function'){
+   const d=yt.getDuration();
+   if(d>0)end=d;
+  }
   const now=performance.now();
   if(lastTick)playedSeconds+=(now-lastTick)/1000;
   lastTick=now;
   const pos=currentPos();
   if(pos<start-1){yt.seekTo(start,true);return}
-  timeEl.textContent=`${clockTime(Math.max(0,Math.floor(pos-start)))} / ${clockTime(Math.floor(end-start))}`;
+  timeEl.textContent=`${clockTime(Math.max(0,Math.floor(pos-start)))} / ${Number.isFinite(end)?clockTime(Math.floor(end-start)):'--:--'}`;
   const row=document.querySelectorAll('.course-clip')[index];
-  if(row)row.querySelector('progress').value=Math.max(0,Math.min(end-start,pos-start));
-  if(pos>=end-0.35){
+  if(row&&Number.isFinite(end)){
+   const pr=row.querySelector('progress');
+   if(pr){pr.max=Math.max(1,end-start);pr.value=Math.max(0,Math.min(end-start,pos-start));}
+  }
+  if(!isFull&&Number.isFinite(end)&&pos>=end-0.35){
    finished=true;
    stopPoll();
    yt.pauseVideo?.();
@@ -619,7 +627,7 @@ function playYouTubeClip(k,lesson,index,restart,source){
   else yt.playVideo();
  };
  find('.course-back').onclick=()=>{if(ready&&yt)yt.seekTo(Math.max(start,currentPos()-10),true)};
- find('.course-forward').onclick=()=>{if(ready&&yt)yt.seekTo(Math.min(end-0.5,currentPos()+10),true)};
+ find('.course-forward').onclick=()=>{if(ready&&yt)yt.seekTo(Number.isFinite(end)?Math.min(end-0.5,currentPos()+10):currentPos()+10,true)};
  find('.course-replay').onclick=()=>{if(ready&&yt){finished=false;yt.seekTo(start,true);yt.playVideo()}};
  speedSelect.onchange=()=>{if(ready&&yt?.setPlaybackRate)yt.setPlaybackRate(Number(speedSelect.value))};
  find('.course-full').onclick=async()=>{
@@ -656,11 +664,11 @@ function playYouTubeClip(k,lesson,index,restart,source){
 
  const playerVars={
   start:Math.floor(wanted),
-  end:Math.ceil(end),
   rel:0,
   modestbranding:1,
   playsinline:1
  };
+ if(!isFull&&Number.isFinite(end))playerVars.end=Math.ceil(end);
  if(location.protocol==='https:'||location.hostname==='localhost')playerVars.origin=location.origin;
 
  loadYouTubeAPI().then(YT=>{
@@ -674,6 +682,10 @@ function playYouTubeClip(k,lesson,index,restart,source){
     onReady:()=>{
      if(disposed)return;
      ready=true;
+     if(isFull&&typeof yt.getDuration==='function'){
+      const d=yt.getDuration();
+      if(d>0){end=d;timeEl.textContent=`${clockTime(Math.max(0,Math.floor(wanted-start)))} / ${clockTime(Math.floor(end-start))}`;}
+     }
      trace.mark('playing');
      status.textContent='Starting…';
      try{yt.playVideo()}catch{}
@@ -686,9 +698,9 @@ function playYouTubeClip(k,lesson,index,restart,source){
      else if(e.data===S.BUFFERING){lastTick=0;stopPoll();status.textContent='Buffering…'}
      else if(e.data===S.ENDED){
       lastTick=0;stopPoll();
-      if(!finished&&currentPos()>=end-1.5){
+      if(!finished&&(isFull||currentPos()>=end-1.5)){
        finished=true;
-       remember(playedSeconds>=Math.min(10,(end-start)*0.5));
+       remember(isFull||playedSeconds>=Math.min(10,(end-start)*0.5));
        toggle.textContent='Replay';
        status.textContent='Segment complete.';
       }
