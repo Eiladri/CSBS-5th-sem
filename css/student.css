@@ -47,3 +47,15 @@
 #main .course-player:has(iframe){height:auto;max-height:none;display:block}
 .course-player:has(iframe) iframe{display:block;width:100%;height:auto;aspect-ratio:16/9}
 .course-player .course-online{padding:10px 14px;margin:0;background:#10151d}
+/* Creator Console Development shortcuts */
+.console-dev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.console-dev-card{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);color:var(--ink);text-decoration:none;min-width:0;transition:background .18s ease,border-color .18s ease,transform .2s var(--ez)}
+.console-dev-card:hover{background:rgba(255,255,255,.06);border-color:color-mix(in srgb,var(--b,#ffb08a) 45%,transparent);transform:translateY(-1px)}
+.console-dev-card:focus-visible{outline:2px solid var(--b,#ffb08a);outline-offset:2px;border-color:var(--b,#ffb08a)}
+.console-dev-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink)}
+.console-dev-body{display:grid;gap:4px;min-width:0;flex:1}
+.console-dev-body strong{font-size:14.5px;font-weight:600;line-height:1.3;color:var(--ink)}
+.console-dev-body small{font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
+.console-dev-cta{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--b,#ffb08a)}
+@media(max-width:660px){.console-dev-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.console-dev-card{transition:none}}
