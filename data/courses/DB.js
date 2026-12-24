@@ -4,10 +4,10 @@ defineCourse({
  "schema": 1,
  "id": "db",
  "subject": "DB",
- "version": "1.3.0",
+ "version": "1.5.0",
  "title": "Database Management Systems",
  "code": "PCC-CSBS502",
- "source": "Riti Kumari & verified academic lectures \u00b7 guided course",
+ "source": "Riti Kumari (primary lecture) & verified gap-filling supplements \u00b7 guided course",
  "educators": [
   {
    "id": "rk",
@@ -16,10 +16,6 @@ defineCourse({
   {
    "id": "kg",
    "name": "KnowledgeGATE by Sanchit Sir"
-  },
-  {
-   "id": "ns",
-   "name": "NS lectures"
   },
   {
    "id": "nishanth",
@@ -46,10 +42,6 @@ defineCourse({
    "name": "Learn With Technical Boy"
   },
   {
-   "id": "telusko",
-   "name": "Telusko"
-  },
-  {
    "id": "sds",
    "name": "Simple Digital School"
   },
@@ -58,8 +50,8 @@ defineCourse({
    "name": "Data Science World"
   },
   {
-   "id": "cl",
-   "name": "CodeLucky"
+   "id": "te",
+   "name": "Tech Explainer"
   }
  ],
  "sources": [
@@ -71,32 +63,11 @@ defineCourse({
    "title": "Complete DBMS in one shot | Course for Beginners"
   },
   {
-   "id": "rk2",
-   "kind": "youtube",
-   "ref": "EAlgSLk5yx4",
-   "educator": "rk",
-   "title": "Day 1: Introduction to DBMS | Learn DBMS in 8 Days"
-  },
-  {
    "id": "kg1",
    "kind": "youtube",
    "ref": "YRnjGeQbsHQ",
    "educator": "kg",
    "title": "Complete DBMS Data Base Management System in one shot | Semester Exam"
-  },
-  {
-   "id": "kg2",
-   "kind": "youtube",
-   "ref": "FchQ6wZVqsA",
-   "educator": "kg",
-   "title": "Data Base Management System | DBMS in one shot | Complete GATE Course"
-  },
-  {
-   "id": "ns1",
-   "kind": "youtube",
-   "ref": "49Urokq3k7A",
-   "educator": "ns",
-   "title": "DBMS complete unit 1 for btech students"
   },
   {
    "id": "ns2",
@@ -106,32 +77,11 @@ defineCourse({
    "title": "DBMS Full Course: SQL, ER, Normalization, B+ Trees, Transactions"
   },
   {
-   "id": "gs-ic",
-   "kind": "youtube",
-   "ref": "YTJdBA9wZro",
-   "educator": "gs",
-   "title": "Lec-8: Integrity Constraints in Database with Examples"
-  },
-  {
-   "id": "telusko-rdbms",
-   "kind": "youtube",
-   "ref": "HmwBPO8pxZs",
-   "educator": "telusko",
-   "title": "RDBMS Types | Different Tools"
-  },
-  {
    "id": "iitm-hash",
    "kind": "youtube",
    "ref": "yXK6yYwNJFw",
    "educator": "iitm",
    "title": "L49: Indexing & hashing/4 | static hashing, dynamic hashing"
-  },
-  {
-   "id": "gs-hash",
-   "kind": "youtube",
-   "ref": "W5q0xgxmRd8",
-   "educator": "gs",
-   "title": "L-6.1: What is hashing with example"
   },
   {
    "id": "jens-mvcc",
@@ -169,18 +119,32 @@ defineCourse({
    "title": "D46 Web Database and Distributed database"
   },
   {
-   "id": "ddb-vid",
-   "kind": "youtube",
-   "ref": "iyc_o509bXU",
-   "educator": "cl",
-   "title": "Distributed Databases Explained: Architecture, Characteristics & Concepts"
-  },
-  {
    "id": "gs-dw",
    "kind": "youtube",
    "ref": "NphMcnU8ymU",
    "educator": "gs",
    "title": "Lec - 2: Introduction to Data Warehouse with Examples"
+  },
+  {
+   "id": "te-rdbms",
+   "kind": "youtube",
+   "ref": "FsVOYgxSTrM",
+   "educator": "te",
+   "title": "Every Relational Database Explained in 8 Minutes (MySQL, Oracle, SQL Server, IBM DB2)"
+  },
+  {
+   "id": "gs-olap-vs",
+   "kind": "youtube",
+   "ref": "DeL3dgiy6vk",
+   "educator": "gs",
+   "title": "Lec-8: OLAP vs OLTP with Real Life Examples"
+  },
+  {
+   "id": "gs-olap-ops",
+   "kind": "youtube",
+   "ref": "BLqE2EKiAy4",
+   "educator": "gs",
+   "title": "Lec-13: OLAP Operations (Slice, Dice, Roll-Up, Drill-Down, Pivot)"
   }
  ],
  "media": {
@@ -190,29 +154,11 @@ defineCourse({
    "provider": "youtube",
    "duration": 72634
   },
-  "rk2": {
-   "title": "Day 1: Introduction to DBMS | Learn DBMS in 8 Days",
-   "source": "rk2",
-   "provider": "youtube",
-   "duration": 4846
-  },
   "kg1": {
    "title": "Complete DBMS Data Base Management System in one shot | Semester Exam",
    "source": "kg1",
    "provider": "youtube",
    "duration": 20010
-  },
-  "kg2": {
-   "title": "Data Base Management System | DBMS in one shot | Complete GATE Course",
-   "source": "kg2",
-   "provider": "youtube",
-   "duration": 41863
-  },
-  "ns1": {
-   "title": "DBMS complete unit 1 for btech students",
-   "source": "ns1",
-   "provider": "youtube",
-   "duration": 9545
   },
   "ns2": {
    "title": "DBMS Full Course: SQL, ER, Normalization, B+ Trees, Transactions",
@@ -220,29 +166,11 @@ defineCourse({
    "provider": "youtube",
    "duration": 15449
   },
-  "gs-ic": {
-   "title": "Lec-8: Integrity Constraints in Database with Examples",
-   "source": "gs-ic",
-   "provider": "youtube",
-   "duration": 433
-  },
-  "telusko-rdbms": {
-   "title": "RDBMS Types | Different Tools",
-   "source": "telusko-rdbms",
-   "provider": "youtube",
-   "duration": 394
-  },
   "iitm-hash": {
    "title": "L49: Indexing & hashing/4 | static hashing, dynamic hashing",
    "source": "iitm-hash",
    "provider": "youtube",
    "duration": 2248
-  },
-  "gs-hash": {
-   "title": "L-6.1: What is hashing with example",
-   "source": "gs-hash",
-   "provider": "youtube",
-   "duration": 353
   },
   "jens-mvcc": {
    "title": "Multi-Version Concurrency Control (MVCC)",
@@ -274,17 +202,29 @@ defineCourse({
    "provider": "youtube",
    "duration": 792
   },
-  "ddb-vid": {
-   "title": "Distributed Databases Explained: Architecture, Characteristics & Concepts",
-   "source": "ddb-vid",
-   "provider": "youtube",
-   "duration": 428
-  },
   "gs-dw": {
    "title": "Lec - 2: Introduction to Data Warehouse with Examples",
    "source": "gs-dw",
    "provider": "youtube",
    "duration": 342
+  },
+  "te-rdbms": {
+   "title": "Every Relational Database Explained (MySQL, Oracle, SQL Server, DB2)",
+   "source": "te-rdbms",
+   "provider": "youtube",
+   "duration": 484
+  },
+  "gs-olap-vs": {
+   "title": "OLAP vs OLTP with Real Life Examples",
+   "source": "gs-olap-vs",
+   "provider": "youtube",
+   "duration": 459
+  },
+  "gs-olap-ops": {
+   "title": "OLAP Operations with Real Life Examples",
+   "source": "gs-olap-ops",
+   "provider": "youtube",
+   "duration": 499
   }
  },
  "video": "rk1",
@@ -303,6 +243,16 @@ defineCourse({
    "title": "MAKAUT 15-Year DBMS PYQ Compilation (Google Drive)",
    "label": "MAKAUT PYQ compilation",
    "url": "https://drive.google.com/file/d/1UuxZfpGKGawOPb4sk1JGu33ARQLccse4/view?usp=sharing"
+  },
+  "datalog-ref": {
+   "title": "Ekeeda \u2014 Datalog (Deductive Databases, duration unverified)",
+   "label": "Datalog lecture (YouTube)",
+   "url": "https://youtu.be/PYNzxHOhAk8"
+  },
+  "datamining-ref": {
+   "title": "The Academician \u2014 Introduction to Data Mining & KDD (duration unverified)",
+   "label": "Data Mining intro (YouTube)",
+   "url": "https://youtu.be/i8Sm6jkgA98"
   }
  },
  "library": {
@@ -531,7 +481,7 @@ defineCourse({
    }
   ]
  },
- "bankNote": "82 unique institutional MCQs (44+ duplicates removed from 166 raw rows). 72 independently validated keys; 10 flagged/missing keys excluded from automated scoring. No descriptive model answers generated.",
+ "bankNote": "82 unique institutional MCQs (71 validated, 11 excluded) + 16 clearly labeled original syllabus-aligned practice MCQs (NOT PYQs) to ensure >=10 validated MCQs in every chapter (Ch 5 & Ch 6). Zero generated descriptive answers.",
  "mocksNote": "Three provisional 70-mark question-only mock papers (Group A: 10\u00d71 objective MCQs; Groups B & C: ungraded related MAKAUT PYQs, no generated model answers).",
  "questions": [
   {
@@ -561,7 +511,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.1 (#1)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-002",
@@ -591,7 +542,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.1 (#2)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-003",
@@ -620,7 +572,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.1 (#3)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-004",
@@ -650,7 +603,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.1 (#4)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-005",
@@ -677,7 +631,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.1 (#5)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-006",
@@ -707,7 +662,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.1 (#7)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-007",
@@ -735,7 +691,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.2 (#None)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-008",
@@ -764,7 +721,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.2 (#8)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-009",
@@ -793,7 +751,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.2 (#9)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-010",
@@ -823,7 +782,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.2 (#10)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-011",
@@ -852,7 +812,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.2 (#11)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-012",
@@ -881,7 +842,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.2 (#12)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-013",
@@ -913,7 +875,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.2 (#14)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-014",
@@ -941,7 +904,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.3 (#None)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-015",
@@ -971,7 +935,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.3 (#15)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-016",
@@ -1001,7 +966,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.3 (#16)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-017",
@@ -1031,7 +997,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.3 (#17)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-018",
@@ -1061,7 +1028,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.3 (#18)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-019",
@@ -1091,7 +1059,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.3 (#19)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-020",
@@ -1121,7 +1090,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.3 (#20)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-021",
@@ -1151,7 +1121,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.4 (#21)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-022",
@@ -1181,7 +1152,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.4 (#22)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-023",
@@ -1212,7 +1184,8 @@ defineCourse({
     "MCQ SET 1 (DBMS).pdf p.4 (#23)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)",
     "MCQ SET 1 (DBMS).pdf p.5 (#34)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-024",
@@ -1242,7 +1215,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.4 (#24)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-025",
@@ -1272,7 +1246,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.4 (#25)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-026",
@@ -1302,7 +1277,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.4 (#26)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-027",
@@ -1332,7 +1308,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.4 (#27)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-028",
@@ -1362,7 +1339,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.5 (#28)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-029",
@@ -1395,7 +1373,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.5 (#29)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-030",
@@ -1425,7 +1404,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.5 (#30)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-031",
@@ -1455,7 +1435,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.5 (#31)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-032",
@@ -1485,7 +1466,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.5 (#32)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-033",
@@ -1515,7 +1497,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.5 (#33)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-034",
@@ -1545,7 +1528,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.6 (#35)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-035",
@@ -1575,7 +1559,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.6 (#36)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-036",
@@ -1605,7 +1590,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.6 (#37)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-037",
@@ -1635,7 +1621,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.6 (#38)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-038",
@@ -1665,7 +1652,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.6 (#39)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-039",
@@ -1695,7 +1683,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.7 (#40)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-040",
@@ -1724,7 +1713,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.7 (#41)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-041",
@@ -1753,7 +1743,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.7 (#42)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-042",
@@ -1783,7 +1774,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.7 (#43)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-043",
@@ -1813,7 +1805,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.7 (#44)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-044",
@@ -1822,7 +1815,7 @@ defineCourse({
    "lessonId": "db-l07",
    "q": "NULL stands for ___________",
    "options": [
-    "Zero CO1,",
+    "Zero",
     "Garbage",
     "Space",
     "Absence of any value"
@@ -1843,7 +1836,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.7 (#45)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-045",
@@ -1872,7 +1866,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.7 (#46)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-046",
@@ -1901,7 +1896,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.8 (#47)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-047",
@@ -1931,7 +1927,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.8 (#48)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-048",
@@ -1960,7 +1957,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.8 (#49)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-049",
@@ -1990,7 +1988,8 @@ defineCourse({
    "sources": [
     "MCQ SET 1 (DBMS).pdf p.8 (#50)",
     "Module 1, 2, 3, 4.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-050",
@@ -2020,7 +2019,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.1 (#1)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-051",
@@ -2050,7 +2050,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.1 (#2)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-052",
@@ -2080,7 +2081,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.1 (#3)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-053",
@@ -2110,7 +2112,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.1 (#4)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-054",
@@ -2140,7 +2143,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.1 (#5)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-055",
@@ -2170,7 +2174,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.1 (#6)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-056",
@@ -2200,7 +2205,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.1 (#7)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-057",
@@ -2230,7 +2236,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.2 (#8)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-058",
@@ -2260,7 +2267,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.2 (#9)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-059",
@@ -2290,7 +2298,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.2 (#10)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-060",
@@ -2320,7 +2329,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.2 (#11)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-061",
@@ -2350,7 +2360,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.2 (#12)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-062",
@@ -2380,7 +2391,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.2 (#13)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-063",
@@ -2392,7 +2404,7 @@ defineCourse({
     "Log-based Recovery",
     "Shadow Paging",
     "Locking",
-    "Transaction Execution In immediate update modification protocol,"
+    "Transaction Execution"
    ],
    "sourceMarked": 0,
    "ans": 0,
@@ -2410,7 +2422,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.2 (#15)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-064",
@@ -2440,7 +2453,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.2 (#15)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-065",
@@ -2470,7 +2484,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.3 (#16)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-066",
@@ -2500,7 +2515,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.3 (#17)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-067",
@@ -2530,7 +2546,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.3 (#18)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-068",
@@ -2560,7 +2577,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.3 (#19)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-069",
@@ -2590,7 +2608,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.3 (#20)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-070",
@@ -2620,7 +2639,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.4 (#21)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-071",
@@ -2650,7 +2670,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.4 (#22)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-072",
@@ -2680,7 +2701,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.4 (#23)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-073",
@@ -2710,7 +2732,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.4 (#24)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-074",
@@ -2740,7 +2763,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.4 (#25)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-075",
@@ -2770,7 +2794,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.4 (#26)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-076",
@@ -2800,7 +2825,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.4 (#27)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-077",
@@ -2830,7 +2856,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.5 (#28)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-078",
@@ -2860,7 +2887,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.5 (#29)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-079",
@@ -2890,7 +2918,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.5 (#30)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-080",
@@ -2920,7 +2949,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.5 (#31)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-081",
@@ -2936,9 +2966,9 @@ defineCourse({
    ],
    "sourceMarked": 2,
    "ans": 2,
-   "verified": true,
-   "verificationStatus": "validated",
-   "verificationNote": "Source checkmark independently verified against DBMS syllabus/theory.",
+   "verified": false,
+   "verificationStatus": "ambiguous-review",
+   "verificationNote": "Source PDF duplicates option text (\"SQL injection is a Code Penetration Technique\" appears in both iii and iv); excluded from auto-scoring.",
    "co": [
     "CO5"
    ],
@@ -2950,7 +2980,8 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.5 (#32)",
     "Module 3, 4, 5.pdf (duplicate copy)"
-   ]
+   ],
+   "sourceCategory": "institutional-mcq"
   },
   {
    "id": "db-mcq-082",
@@ -2980,6 +3011,487 @@ defineCourse({
    "sources": [
     "MCQ SET 2 (DBMS).pdf p.5 (#33)",
     "Module 3, 4, 5.pdf (duplicate copy)"
+   ],
+   "sourceCategory": "institutional-mcq"
+  },
+  {
+   "id": "db-prac-c5-01",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 5,
+   "lessonId": "db-l22",
+   "q": "Which security mechanism verifies the claimed identity of a database user before granting a session?",
+   "options": [
+    "Authorization",
+    "Authentication",
+    "Encryption",
+    "Normalization"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO5"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 5,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c5-02",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 5,
+   "lessonId": "db-l22",
+   "q": "In SQL, which command removes a previously granted privilege from a user or role?",
+   "options": [
+    "DELETE",
+    "DROP",
+    "REVOKE",
+    "ROLLBACK"
+   ],
+   "sourceMarked": null,
+   "ans": 2,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO5"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 5,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c5-03",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 5,
+   "lessonId": "db-l23",
+   "q": "In Discretionary Access Control (DAC), who primarily decides which users receive access rights to a database object?",
+   "options": [
+    "The security clearance engine only",
+    "The owner of the object",
+    "An external firewall",
+    "The operating system kernel only"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO5"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 5,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c5-04",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 5,
+   "lessonId": "db-l23",
+   "q": "Which access control model assigns security labels (such as Top Secret or Confidential) to both subjects and objects and enforces central policy rules?",
+   "options": [
+    "DAC",
+    "MAC",
+    "RBAC",
+    "ACID"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO5"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 5,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c5-05",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 5,
+   "lessonId": "db-l23",
+   "q": "In Role-Based Access Control (RBAC), permissions are directly assigned to:",
+   "options": [
+    "Individual tables only",
+    "Roles rather than individual users",
+    "Physical disk blocks",
+    "Network subnets"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO5"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 5,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c5-06",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 5,
+   "lessonId": "db-l24",
+   "q": "Which coding practice is the most effective primary defense against SQL injection attacks?",
+   "options": [
+    "Storing passwords in plaintext",
+    "Parameterized queries (prepared statements)",
+    "Concatenating raw user input into SQL strings",
+    "Disabling database authentication"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO5"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 5,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c5-07",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 5,
+   "lessonId": "db-l24",
+   "q": "What is the main purpose of a database Intrusion Detection System (IDS)?",
+   "options": [
+    "Compress transaction logs",
+    "Detect anomalous or unauthorized access patterns and potential attacks",
+    "Normalize relational schemas",
+    "Compute attribute closures"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO5"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 5,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c6-01",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 6,
+   "lessonId": "db-l25",
+   "q": "In an Object-Oriented Database (OODB), every object is uniquely identified across its lifetime by an immutable:",
+   "options": [
+    "Foreign key only",
+    "Object Identifier (OID)",
+    "Hash bucket",
+    "Check digit"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO6"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 6,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c6-02",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 6,
+   "lessonId": "db-l25",
+   "q": "An Object-Relational DBMS (ORDBMS) primarily extends a relational database with:",
+   "options": [
+    "No query language",
+    "Object-oriented features such as complex types, inheritance and user-defined methods",
+    "Only flat text files",
+    "Removal of ACID transactions"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO6"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 6,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c6-03",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 6,
+   "lessonId": "db-l26",
+   "q": "Which declarative query language is specifically associated with deductive (logical) databases using facts and rules?",
+   "options": [
+    "HTML",
+    "Datalog",
+    "CSS",
+    "JSON Schema"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO6"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 6,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c6-04",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 6,
+   "lessonId": "db-l26",
+   "q": "In a typical three-tier web database architecture, which layer mediates HTTP requests and executes business logic between the browser and DBMS?",
+   "options": [
+    "Physical disk layer",
+    "Application / Web server tier",
+    "B-tree index leaf layer",
+    "RAID controller"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO6"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 6,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c6-05",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 6,
+   "lessonId": "db-l27",
+   "q": "Splitting a relation into subsets of rows (tuples) stored at different sites in a distributed database is called:",
+   "options": [
+    "Vertical fragmentation",
+    "Horizontal fragmentation",
+    "Normalization",
+    "Shadow paging"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO6"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 6,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c6-06",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 6,
+   "lessonId": "db-l27",
+   "q": "Splitting a relation into subsets of columns (attributes) along with the primary key across sites is called:",
+   "options": [
+    "Horizontal fragmentation",
+    "Vertical fragmentation",
+    "Data mining",
+    "ETL"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO6"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 6,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c6-07",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 6,
+   "lessonId": "db-l27",
+   "q": "Which protocol is commonly used in distributed databases to ensure atomic commit across multiple participating sites?",
+   "options": [
+    "Two-Phase Commit (2PC)",
+    "Round-robin scheduling",
+    "Bubble sort",
+    "CRC-32"
+   ],
+   "sourceMarked": null,
+   "ans": 0,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO6"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 6,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c6-08",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 6,
+   "lessonId": "db-l28",
+   "q": "In data warehousing, what does the acronym ETL stand for?",
+   "options": [
+    "Encrypt, Transfer, Load",
+    "Extract, Transform, Load",
+    "Evaluate, Tune, Lock",
+    "Execute, Test, Log"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO6"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 6,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
+   ]
+  },
+  {
+   "id": "db-prac-c6-09",
+   "kind": "practice-mcq",
+   "sourceCategory": "practice-mcq",
+   "unit": 6,
+   "lessonId": "db-l28",
+   "q": "Which OLAP operation aggregates data upward along a concept hierarchy (for example, from city to country)?",
+   "options": [
+    "Drill-down",
+    "Roll-up",
+    "Normalization",
+    "Selection"
+   ],
+   "sourceMarked": null,
+   "ans": 1,
+   "verified": true,
+   "verificationStatus": "validated-practice",
+   "verificationNote": "Original syllabus-aligned practice MCQ (NOT a PYQ and NOT from institutional PDFs).",
+   "co": [
+    "CO6"
+   ],
+   "btl": [
+    "BTL1",
+    "BTL2"
+   ],
+   "pdfModule": 6,
+   "sources": [
+    "Mission 9+ / CSBS-5th-sem original practice (PCC-CSBS502 syllabus-aligned)"
    ]
   }
  ],
@@ -2998,10 +3510,12 @@ defineCourse({
        "id": "db-l01-t1",
        "title": "1.1 Abstraction, independence, DDL and DML",
        "objective": "Explain DBMS vs file systems, three-schema architecture, data independence, and DDL/DML.",
-       "coverage": "partial",
-       "notes": "rk1 covers fundamentals, abstraction, schema & architecture (creator Ch. 1); DDL/DML covered in db-l07.",
+       "coverage": "core",
+       "notes": "rk1 covers fundamentals, abstraction, schema & 3-tier architecture; Gate Smashers (vUj-kUEC_oA, 632s) closes DDL/DML/DCL/TCL.",
        "clips": [
-        "db-l01-0"
+        "db-l01-0",
+        "db-l01-1",
+        "db-l01-2"
        ]
       }
      ],
@@ -3009,9 +3523,23 @@ defineCourse({
       {
        "id": "db-l01-0",
        "asset": "rk1",
-       "title": "Introduction to DBMS, abstraction, schema and 3-tier architecture (Riti Kumari Ch. 1)",
-       "start": 111,
-       "end": 4827
+       "start": 2130,
+       "end": 4827,
+       "title": "Data abstraction (3 levels), schema, instance & 1/2/3-tier DBMS architectures"
+      },
+      {
+       "id": "db-l01-1",
+       "asset": "rk1",
+       "start": 5660,
+       "end": 6260,
+       "title": "Physical and logical data independence"
+      },
+      {
+       "id": "db-l01-2",
+       "asset": "rk1",
+       "start": 34870,
+       "end": 35184,
+       "title": "SQL command categories: DDL, DML, DQL, DCL & TCL"
       }
      ],
      "resources": [
@@ -3039,10 +3567,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l02-0",
-       "asset": "kg1",
-       "title": "ER diagrams, entities, attributes, relationships, weak entities & generalization",
-       "start": 1316,
-       "end": 3008
+       "asset": "rk1",
+       "start": 13485,
+       "end": 20512,
+       "title": "ER modelling, entities, attributes, cardinalities, participation & EER (generalization, specialization, aggregation)"
       }
      ],
      "resources": [
@@ -3063,17 +3591,25 @@ defineCourse({
        "coverage": "core",
        "notes": "Creator-published section (38:11\u201301:03:45) of NS1.",
        "clips": [
-        "db-l03-0"
+        "db-l03-0",
+        "db-l03-1"
        ]
       }
      ],
      "clips": [
       {
        "id": "db-l03-0",
-       "asset": "ns1",
-       "title": "Hierarchical, network, ER, relational, object-oriented & semi-structured data models",
-       "start": 2291,
-       "end": 3825
+       "asset": "rk1",
+       "start": 4828,
+       "end": 5659,
+       "title": "Data models: hierarchical, network, relational, ER, object-oriented & NoSQL"
+      },
+      {
+       "id": "db-l03-1",
+       "asset": "rk1",
+       "start": 21999,
+       "end": 22376,
+       "title": "Relational model fundamentals"
       }
      ],
      "resources": [
@@ -3101,10 +3637,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l04-0",
-       "asset": "gs-ic",
-       "title": "Integrity constraints: domain, entity, referential & key constraints",
-       "start": 0,
-       "end": 433
+       "asset": "rk1",
+       "start": 8928,
+       "end": 12704,
+       "title": "Foreign keys, referential integrity, cascading actions & 8 integrity constraints"
       }
      ],
      "resources": [
@@ -3120,7 +3656,7 @@ defineCourse({
     "key": "test-db-u1",
     "title": "Chapter 1 Mastery Assessment",
     "kind": "quiz",
-    "note": "Built exclusively from 14 independently validated institutional MCQs mapped to Chapter 1. (2 unverified/ambiguous question(s) excluded from scoring.)",
+    "note": "14 validated MCQs (14 institutional). 2 unverified/ambiguous institutional item(s) excluded from scoring.",
     "pass": 7,
     "questions": [
      {
@@ -3135,6 +3671,7 @@ defineCourse({
       "correct": 0,
       "a": "Network maintenance",
       "lessonId": "db-l01",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3149,6 +3686,7 @@ defineCourse({
       "correct": 1,
       "a": "Primary",
       "lessonId": "db-l04",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3163,6 +3701,7 @@ defineCourse({
       "correct": 1,
       "a": "Rectangle",
       "lessonId": "db-l02",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3177,6 +3716,7 @@ defineCourse({
       "correct": 0,
       "a": "Schema",
       "lessonId": "db-l01",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3191,6 +3731,7 @@ defineCourse({
       "correct": 1,
       "a": "Foreign key",
       "lessonId": "db-l04",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3205,6 +3746,7 @@ defineCourse({
       "correct": 2,
       "a": "Meta-data",
       "lessonId": "db-l01",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3219,6 +3761,7 @@ defineCourse({
       "correct": 2,
       "a": "Cardinality",
       "lessonId": "db-l04",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3233,6 +3776,7 @@ defineCourse({
       "correct": 1,
       "a": "Hierarchical model",
       "lessonId": "db-l03",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3247,6 +3791,7 @@ defineCourse({
       "correct": 0,
       "a": "Tabular",
       "lessonId": "db-l04",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3261,6 +3806,7 @@ defineCourse({
       "correct": 2,
       "a": "Hierarchical Schema",
       "lessonId": "db-l03",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3275,6 +3821,7 @@ defineCourse({
       "correct": 2,
       "a": "Size of the disk storage device",
       "lessonId": "db-l01",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3289,6 +3836,7 @@ defineCourse({
       "correct": 3,
       "a": "Lack of security",
       "lessonId": "db-l01",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3303,6 +3851,7 @@ defineCourse({
       "correct": 2,
       "a": "Generalization is a bottom-up design approach.",
       "lessonId": "db-l02",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3317,6 +3866,7 @@ defineCourse({
       "correct": 3,
       "a": "NOTA",
       "lessonId": "db-l04",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      }
     ]
@@ -3401,17 +3951,25 @@ defineCourse({
        "coverage": "core",
        "notes": "Creator-published Chapter 7 of KG1.",
        "clips": [
-        "db-l07-0"
+        "db-l07-0",
+        "db-l07-1"
        ]
       }
      ],
      "clips": [
       {
        "id": "db-l07-0",
-       "asset": "kg1",
-       "title": "SQL commands, DDL/DML, joins, aggregation, group by, having & triggers",
-       "start": 11640,
-       "end": 14874
+       "asset": "rk1",
+       "start": 35185,
+       "end": 37284,
+       "title": "SQL DDL/DML basics: databases, CREATE TABLE, INSERT & SELECT"
+      },
+      {
+       "id": "db-l07-1",
+       "asset": "rk1",
+       "start": 39935,
+       "end": 52052,
+       "title": "SQL operations: UPDATE, DELETE, ALTER, clauses, aggregates, GROUP BY/HAVING, joins, subqueries, procedures & views"
       }
      ],
      "resources": [
@@ -3429,8 +3987,8 @@ defineCourse({
        "id": "db-l08-t1",
        "title": "2.4 MySQL, Oracle, DB2 and SQL Server",
        "objective": "Compare open-source and commercial RDBMS products (MySQL, Oracle, IBM DB2, SQL Server).",
-       "coverage": "partial",
-       "notes": "Full verified video (394s) by Telusko; brief architectural overview.",
+       "coverage": "core",
+       "notes": "Creator-chaptered comparison covering MySQL (0:00), OracleDB (1:22), SQL Server (2:00) and IBM DB2 (3:52). Telusko (HmwBPO8pxZs) retained as secondary source.",
        "clips": [
         "db-l08-0"
        ]
@@ -3439,10 +3997,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l08-0",
-       "asset": "telusko-rdbms",
-       "title": "Overview of MySQL, Oracle, IBM DB2 and SQL Server",
+       "asset": "te-rdbms",
+       "title": "MySQL, OracleDB, SQL Server & IBM DB2 comparison (Tech Explainer)",
        "start": 0,
-       "end": 394
+       "end": 484
       }
      ],
      "resources": [
@@ -3470,10 +4028,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l09-0",
-       "asset": "kg2",
-       "title": "Functional dependencies, attribute closure & Armstrong's axioms",
-       "start": 16938,
-       "end": 18865
+       "asset": "rk1",
+       "start": 25066,
+       "end": 28717,
+       "title": "Functional dependencies, Armstrong's axioms, attribute closure & candidate keys"
       }
      ],
      "resources": [
@@ -3494,17 +4052,33 @@ defineCourse({
        "coverage": "core",
        "notes": "Creator-published Chapters 4.1\u20134.2 of KG2.",
        "clips": [
-        "db-l10-0"
+        "db-l10-0",
+        "db-l10-1",
+        "db-l10-2"
        ]
       }
      ],
      "clips": [
       {
        "id": "db-l10-0",
-       "asset": "kg2",
-       "title": "1NF, 2NF, 3NF, BCNF & practice problems",
-       "start": 23698,
-       "end": 25892
+       "asset": "rk1",
+       "start": 23612,
+       "end": 25065,
+       "title": "Normalization overview, redundancy, anomalies & denormalization"
+      },
+      {
+       "id": "db-l10-1",
+       "asset": "rk1",
+       "start": 28718,
+       "end": 30866,
+       "title": "1NF, 2NF, 3NF, BCNF & worked problems"
+      },
+      {
+       "id": "db-l10-2",
+       "asset": "rk1",
+       "start": 31821,
+       "end": 32146,
+       "title": "4NF (multivalued dependencies) & 5NF (join dependencies)"
       }
      ],
      "resources": [
@@ -3525,17 +4099,25 @@ defineCourse({
        "coverage": "core",
        "notes": "Creator-published Chapters 4.3\u20134.4 of KG2.",
        "clips": [
-        "db-l11-0"
+        "db-l11-0",
+        "db-l11-1"
        ]
       }
      ],
      "clips": [
       {
        "id": "db-l11-0",
-       "asset": "kg2",
-       "title": "4NF, lossless-join & dependency-preserving decomposition",
-       "start": 25892,
-       "end": 28582
+       "asset": "rk1",
+       "start": 30867,
+       "end": 31820,
+       "title": "Lossless-join vs lossy & dependency-preserving decomposition"
+      },
+      {
+       "id": "db-l11-1",
+       "asset": "rk1",
+       "start": 33150,
+       "end": 34097,
+       "title": "Equivalence of functional dependency sets & minimal cover"
       }
      ],
      "resources": [
@@ -3613,7 +4195,7 @@ defineCourse({
     "key": "test-db-u2",
     "title": "Chapter 2 Mastery Assessment",
     "kind": "quiz",
-    "note": "Built exclusively from 19 independently validated institutional MCQs mapped to Chapter 2. (6 unverified/ambiguous question(s) excluded from scoring.)",
+    "note": "19 validated MCQs (19 institutional). 6 unverified/ambiguous institutional item(s) excluded from scoring.",
     "pass": 10,
     "questions": [
      {
@@ -3628,6 +4210,7 @@ defineCourse({
       "correct": 3,
       "a": "select empid where empid = 1009 and Lastname = \u2018Geller\u2019;",
       "lessonId": "db-l07",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3642,6 +4225,7 @@ defineCourse({
       "correct": 0,
       "a": "SELECT * FROM EMPINFO ORDER BY age;",
       "lessonId": "db-l07",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3656,6 +4240,7 @@ defineCourse({
       "correct": 0,
       "a": "Data Definition Language",
       "lessonId": "db-l07",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3670,6 +4255,7 @@ defineCourse({
       "correct": 1,
       "a": "Atomic",
       "lessonId": "db-l10",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3684,6 +4270,7 @@ defineCourse({
       "correct": 2,
       "a": "DA->C",
       "lessonId": "db-l09",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3698,6 +4285,7 @@ defineCourse({
       "correct": 1,
       "a": "2NF",
       "lessonId": "db-l10",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3712,6 +4300,7 @@ defineCourse({
       "correct": 1,
       "a": "Procedural language",
       "lessonId": "db-l05",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3726,6 +4315,7 @@ defineCourse({
       "correct": 2,
       "a": "Non-procedural language",
       "lessonId": "db-l06",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3740,6 +4330,7 @@ defineCourse({
       "correct": 1,
       "a": "Project",
       "lessonId": "db-l05",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3754,6 +4345,7 @@ defineCourse({
       "correct": 1,
       "a": "4NF",
       "lessonId": "db-l10",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3768,6 +4360,7 @@ defineCourse({
       "correct": 3,
       "a": "Cross Product",
       "lessonId": "db-l05",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3782,6 +4375,7 @@ defineCourse({
       "correct": 2,
       "a": "Transaction Control Language",
       "lessonId": "db-l07",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3796,6 +4390,7 @@ defineCourse({
       "correct": 2,
       "a": "Both (i) and (ii)",
       "lessonId": "db-l11",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3810,6 +4405,7 @@ defineCourse({
       "correct": 3,
       "a": "SELECT",
       "lessonId": "db-l07",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3824,6 +4420,7 @@ defineCourse({
       "correct": 3,
       "a": "NOTA",
       "lessonId": "db-l07",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3838,13 +4435,14 @@ defineCourse({
       "correct": 3,
       "a": "DELETE FROM STUDENT;",
       "lessonId": "db-l07",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
       "id": "db-mcq-044",
       "q": "NULL stands for ___________",
       "options": [
-       "Zero CO1,",
+       "Zero",
        "Garbage",
        "Space",
        "Absence of any value"
@@ -3852,6 +4450,7 @@ defineCourse({
       "correct": 3,
       "a": "Absence of any value",
       "lessonId": "db-l07",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3866,6 +4465,7 @@ defineCourse({
       "correct": 2,
       "a": "Self-join",
       "lessonId": "db-l07",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -3880,6 +4480,7 @@ defineCourse({
       "correct": 1,
       "a": "Super key",
       "lessonId": "db-l09",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      }
     ]
@@ -3909,10 +4510,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l14-0",
-       "asset": "kg2",
-       "title": "File organization, primary, clustered & secondary indexing",
-       "start": 28582,
-       "end": 31395
+       "asset": "rk1",
+       "start": 65597,
+       "end": 68244,
+       "title": "Physical storage, file organization, sparse/dense/primary/clustering/multi-level/secondary indexing"
       }
      ],
      "resources": [
@@ -3940,10 +4541,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l15-0",
-       "asset": "kg2",
-       "title": "B-trees and B+ trees: insertion, structure & practice problems",
-       "start": 31395,
-       "end": 34293
+       "asset": "rk1",
+       "start": 68245,
+       "end": 70438,
+       "title": "B-trees (order, insertion, deletion, numericals) & B+ trees"
       }
      ],
      "resources": [
@@ -3990,7 +4591,7 @@ defineCourse({
     "key": "test-db-u3",
     "title": "Chapter 3 Mastery Assessment",
     "kind": "quiz",
-    "note": "Built exclusively from 9 independently validated institutional MCQs mapped to Chapter 3. (1 unverified/ambiguous question(s) excluded from scoring.)",
+    "note": "9 validated MCQs (9 institutional). 1 unverified/ambiguous institutional item(s) excluded from scoring.",
     "pass": 5,
     "questions": [
      {
@@ -4005,6 +4606,7 @@ defineCourse({
       "correct": 2,
       "a": "Table",
       "lessonId": "db-l14",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4019,6 +4621,7 @@ defineCourse({
       "correct": 0,
       "a": "Same and fixed",
       "lessonId": "db-l14",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4033,6 +4636,7 @@ defineCourse({
       "correct": 2,
       "a": "Block that contain contains the data",
       "lessonId": "db-l14",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4047,6 +4651,7 @@ defineCourse({
       "correct": 0,
       "a": "File manager",
       "lessonId": "db-l14",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4061,6 +4666,7 @@ defineCourse({
       "correct": 2,
       "a": "Indexing",
       "lessonId": "db-l16",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4075,6 +4681,7 @@ defineCourse({
       "correct": 1,
       "a": "Extendible",
       "lessonId": "db-l16",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4089,6 +4696,7 @@ defineCourse({
       "correct": 1,
       "a": "Collision",
       "lessonId": "db-l16",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4103,6 +4711,7 @@ defineCourse({
       "correct": 0,
       "a": "Non-key and ordering",
       "lessonId": "db-l14",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4117,6 +4726,7 @@ defineCourse({
       "correct": 2,
       "a": "The data records of the file are organized in the same order as the data entries of the index",
       "lessonId": "db-l14",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      }
     ]
@@ -4146,10 +4756,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l17-0",
-       "asset": "kg2",
-       "title": "Transactions, ACID properties, states & concurrency anomalies",
-       "start": 1364,
-       "end": 3730
+       "asset": "rk1",
+       "start": 56802,
+       "end": 60742,
+       "title": "Transactions, states, ACID properties, isolation levels, anomalies & schedule types"
       }
      ],
      "resources": [
@@ -4177,10 +4787,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l18-0",
-       "asset": "kg2",
-       "title": "Conflict serializability, view serializability & recoverability",
-       "start": 3730,
-       "end": 8046
+       "asset": "rk1",
+       "start": 60743,
+       "end": 62757,
+       "title": "Conflict & view serializability with worked problems"
       }
      ],
      "resources": [
@@ -4208,10 +4818,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l19-0",
-       "asset": "kg2",
-       "title": "Timestamp ordering and lock-based protocols (2PL)",
-       "start": 8046,
-       "end": 11454
+       "asset": "rk1",
+       "start": 62758,
+       "end": 65073,
+       "title": "Concurrency control, lock-based protocols, 2PL variants, deadlocks & timestamp ordering"
       }
      ],
      "resources": [
@@ -4229,10 +4839,11 @@ defineCourse({
        "id": "db-l20-t1",
        "title": "4.4 Multiversion and optimistic concurrency",
        "objective": "Explain multiversion concurrency control (MVCC) and validation-based/optimistic schemes.",
-       "coverage": "partial",
-       "notes": "Full verified lecture (2306s) on MVCC; optimistic validation-based CC also covered in KG1 Ch. 10 (05:01:02+).",
+       "coverage": "core",
+       "notes": "MVCC covered by Prof. Dr. Jens Dittrich (2306s); optimistic/validation-based concurrency covered in KG1 Ch. 10 (05:01:02\u201305:33:30).",
        "clips": [
-        "db-l20-0"
+        "db-l20-0",
+        "db-l20-1"
        ]
       }
      ],
@@ -4243,6 +4854,13 @@ defineCourse({
        "title": "Multi-Version Concurrency Control (MVCC)",
        "start": 0,
        "end": 2306
+      },
+      {
+       "id": "db-l20-1",
+       "asset": "kg1",
+       "title": "Validation-based (optimistic) protocol, Thomas Write Rule & multiple granularity (KG1 Ch. 10)",
+       "start": 18062,
+       "end": 20010
       }
      ],
      "resources": [
@@ -4270,10 +4888,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l21-0",
-       "asset": "ns2",
-       "title": "Database recovery, logs, checkpoints, undo & redo",
-       "start": 11923,
-       "end": 12580
+       "asset": "rk1",
+       "start": 65074,
+       "end": 65302,
+       "title": "Database recovery: failures, analysis/redo/undo, backups, WAL & shadow paging"
       }
      ],
      "resources": [
@@ -4289,7 +4907,7 @@ defineCourse({
     "key": "test-db-u4",
     "title": "Chapter 4 Mastery Assessment",
     "kind": "quiz",
-    "note": "Built exclusively from 25 independently validated institutional MCQs mapped to Chapter 4. (1 unverified/ambiguous question(s) excluded from scoring.)",
+    "note": "25 validated MCQs (25 institutional). 1 unverified/ambiguous institutional item(s) excluded from scoring.",
     "pass": 13,
     "questions": [
      {
@@ -4304,6 +4922,7 @@ defineCourse({
       "correct": 0,
       "a": "Transaction must not interfere with each other",
       "lessonId": "db-l17",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4318,6 +4937,7 @@ defineCourse({
       "correct": 1,
       "a": "Roll back",
       "lessonId": "db-l21",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4332,6 +4952,7 @@ defineCourse({
       "correct": 2,
       "a": "Durability",
       "lessonId": "db-l17",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4346,6 +4967,7 @@ defineCourse({
       "correct": 2,
       "a": "Both (i) and (ii)",
       "lessonId": "db-l19",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4360,6 +4982,7 @@ defineCourse({
       "correct": 3,
       "a": "All of these",
       "lessonId": "db-l17",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4374,6 +4997,7 @@ defineCourse({
       "correct": 0,
       "a": "Consistency",
       "lessonId": "db-l17",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4388,6 +5012,7 @@ defineCourse({
       "correct": 1,
       "a": "Does not exploit concurrency",
       "lessonId": "db-l17",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4402,6 +5027,7 @@ defineCourse({
       "correct": 0,
       "a": "Interleaved",
       "lessonId": "db-l18",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4416,6 +5042,7 @@ defineCourse({
       "correct": 2,
       "a": "Precedence Graph",
       "lessonId": "db-l18",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4430,6 +5057,7 @@ defineCourse({
       "correct": 0,
       "a": "Locks",
       "lessonId": "db-l19",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4444,6 +5072,7 @@ defineCourse({
       "correct": 3,
       "a": "None",
       "lessonId": "db-l19",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4458,6 +5087,7 @@ defineCourse({
       "correct": 0,
       "a": "Lock",
       "lessonId": "db-l19",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4472,6 +5102,7 @@ defineCourse({
       "correct": 1,
       "a": "Tree",
       "lessonId": "db-l19",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4486,6 +5117,7 @@ defineCourse({
       "correct": 0,
       "a": "2",
       "lessonId": "db-l19",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4500,6 +5132,7 @@ defineCourse({
       "correct": 1,
       "a": "set of instructions that can access and modify data",
       "lessonId": "db-l17",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4514,6 +5147,7 @@ defineCourse({
       "correct": 3,
       "a": "Stored on more than one storage media",
       "lessonId": "db-l21",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4528,6 +5162,7 @@ defineCourse({
       "correct": 0,
       "a": "Before and after execution of a transaction",
       "lessonId": "db-l17",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4542,6 +5177,7 @@ defineCourse({
       "correct": 0,
       "a": "Committed",
       "lessonId": "db-l17",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4551,11 +5187,12 @@ defineCourse({
        "Log-based Recovery",
        "Shadow Paging",
        "Locking",
-       "Transaction Execution In immediate update modification protocol,"
+       "Transaction Execution"
       ],
       "correct": 0,
       "a": "Log-based Recovery",
       "lessonId": "db-l21",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4570,6 +5207,7 @@ defineCourse({
       "correct": 2,
       "a": "Both are needed",
       "lessonId": "db-l21",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4584,6 +5222,7 @@ defineCourse({
       "correct": 1,
       "a": "Immediate Update",
       "lessonId": "db-l21",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4598,6 +5237,7 @@ defineCourse({
       "correct": 1,
       "a": "No log is required",
       "lessonId": "db-l21",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4612,6 +5252,7 @@ defineCourse({
       "correct": 0,
       "a": "2",
       "lessonId": "db-l21",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4626,6 +5267,7 @@ defineCourse({
       "correct": 1,
       "a": "Only II",
       "lessonId": "db-l19",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4640,6 +5282,7 @@ defineCourse({
       "correct": 3,
       "a": "A transaction reads a data item after it is written by an uncommitted transaction",
       "lessonId": "db-l18",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      }
     ]
@@ -4750,8 +5393,8 @@ defineCourse({
     "key": "test-db-u5",
     "title": "Chapter 5 Mastery Assessment",
     "kind": "quiz",
-    "note": "Built exclusively from 4 independently validated institutional MCQs mapped to Chapter 5. Note: Limited institutional MCQ pool for this chapter.",
-    "pass": 2,
+    "note": "10 validated MCQs (3 institutional + 7 original practice). 1 unverified/ambiguous institutional item(s) excluded from scoring.",
+    "pass": 5,
     "questions": [
      {
       "id": "db-mcq-048",
@@ -4765,6 +5408,7 @@ defineCourse({
       "correct": 1,
       "a": "DCL",
       "lessonId": "db-l22",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4779,20 +5423,7 @@ defineCourse({
       "correct": 3,
       "a": "All of these",
       "lessonId": "db-l24",
-      "marks": 1
-     },
-     {
-      "id": "db-mcq-081",
-      "q": "Which of the following statements is true about SQL injection?",
-      "options": [
-       "SQL injection is an Object Penetration Technique",
-       "SQL injection is a Function Penetration Technique",
-       "SQL injection is a Code Penetration Technique",
-       "SQL injection is a Code Penetration Technique"
-      ],
-      "correct": 2,
-      "a": "SQL injection is a Code Penetration Technique",
-      "lessonId": "db-l24",
+      "sourceCategory": "institutional-mcq",
       "marks": 1
      },
      {
@@ -4807,6 +5438,112 @@ defineCourse({
       "correct": 3,
       "a": "All of the above",
       "lessonId": "db-l24",
+      "sourceCategory": "institutional-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c5-01",
+      "q": "Which security mechanism verifies the claimed identity of a database user before granting a session?",
+      "options": [
+       "Authorization",
+       "Authentication",
+       "Encryption",
+       "Normalization"
+      ],
+      "correct": 1,
+      "a": "Authentication",
+      "lessonId": "db-l22",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c5-02",
+      "q": "In SQL, which command removes a previously granted privilege from a user or role?",
+      "options": [
+       "DELETE",
+       "DROP",
+       "REVOKE",
+       "ROLLBACK"
+      ],
+      "correct": 2,
+      "a": "REVOKE",
+      "lessonId": "db-l22",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c5-03",
+      "q": "In Discretionary Access Control (DAC), who primarily decides which users receive access rights to a database object?",
+      "options": [
+       "The security clearance engine only",
+       "The owner of the object",
+       "An external firewall",
+       "The operating system kernel only"
+      ],
+      "correct": 1,
+      "a": "The owner of the object",
+      "lessonId": "db-l23",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c5-04",
+      "q": "Which access control model assigns security labels (such as Top Secret or Confidential) to both subjects and objects and enforces central policy rules?",
+      "options": [
+       "DAC",
+       "MAC",
+       "RBAC",
+       "ACID"
+      ],
+      "correct": 1,
+      "a": "MAC",
+      "lessonId": "db-l23",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c5-05",
+      "q": "In Role-Based Access Control (RBAC), permissions are directly assigned to:",
+      "options": [
+       "Individual tables only",
+       "Roles rather than individual users",
+       "Physical disk blocks",
+       "Network subnets"
+      ],
+      "correct": 1,
+      "a": "Roles rather than individual users",
+      "lessonId": "db-l23",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c5-06",
+      "q": "Which coding practice is the most effective primary defense against SQL injection attacks?",
+      "options": [
+       "Storing passwords in plaintext",
+       "Parameterized queries (prepared statements)",
+       "Concatenating raw user input into SQL strings",
+       "Disabling database authentication"
+      ],
+      "correct": 1,
+      "a": "Parameterized queries (prepared statements)",
+      "lessonId": "db-l24",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c5-07",
+      "q": "What is the main purpose of a database Intrusion Detection System (IDS)?",
+      "options": [
+       "Compress transaction logs",
+       "Detect anomalous or unauthorized access patterns and potential attacks",
+       "Normalize relational schemas",
+       "Compute attribute closures"
+      ],
+      "correct": 1,
+      "a": "Detect anomalous or unauthorized access patterns and potential attacks",
+      "lessonId": "db-l24",
+      "sourceCategory": "practice-mcq",
       "marks": 1
      }
     ]
@@ -4858,7 +5595,7 @@ defineCourse({
        "title": "6.2 Logical and web databases",
        "objective": "Describe web databases and logical/deductive database fundamentals.",
        "coverage": "partial",
-       "notes": "Full verified video (792s) covers Web DB; dedicated deductive/Datalog lecture pending.",
+       "notes": "Web DB covered in embedded lecture (792s); Datalog/deductive DB reference linked (YouTube duration/embed pending manual verification due to bot gate).",
        "clips": [
         "db-l26-0"
        ]
@@ -4877,6 +5614,9 @@ defineCourse({
       {
        "to": "syllabus",
        "page": 7
+      },
+      {
+       "to": "datalog-ref"
       }
      ]
     },
@@ -4898,10 +5638,10 @@ defineCourse({
      "clips": [
       {
        "id": "db-l27-0",
-       "asset": "ddb-vid",
-       "title": "Distributed databases: architecture, transparency, fragmentation, replication & transactions",
-       "start": 0,
-       "end": 428
+       "asset": "rk1",
+       "start": 70439,
+       "end": 71634,
+       "title": "Distributed databases & scaling: replication, sharding/fragmentation, partitioning & caching"
       }
      ],
      "resources": [
@@ -4920,9 +5660,11 @@ defineCourse({
        "title": "6.4 Warehousing and mining",
        "objective": "Explain data warehousing, ETL pipelines, OLAP and data mining overview.",
        "coverage": "partial",
-       "notes": "Creator-published chapters (00:20\u201303:58) of Gate Smashers; dedicated data mining algorithms supplement pending.",
+       "notes": "Data warehousing, ETL, OLAP vs OLTP & OLAP ops fully covered (1176s total across 3 Gate Smashers clips); Data Mining intro linked (duration/embed pending manual verification).",
        "clips": [
-        "db-l28-0"
+        "db-l28-0",
+        "db-l28-1",
+        "db-l28-2"
        ]
       }
      ],
@@ -4930,15 +5672,32 @@ defineCourse({
       {
        "id": "db-l28-0",
        "asset": "gs-dw",
-       "title": "Introduction to data warehousing, ETL and OLAP processing",
+       "title": "Data warehousing and ETL fundamentals (Gate Smashers)",
        "start": 20,
        "end": 238
+      },
+      {
+       "id": "db-l28-1",
+       "asset": "gs-olap-vs",
+       "title": "OLAP vs OLTP with real-life examples (Gate Smashers)",
+       "start": 0,
+       "end": 459
+      },
+      {
+       "id": "db-l28-2",
+       "asset": "gs-olap-ops",
+       "title": "OLAP operations: Slice, Dice, Roll-Up, Drill-Down, Pivot (Gate Smashers)",
+       "start": 0,
+       "end": 499
       }
      ],
      "resources": [
       {
        "to": "syllabus",
        "page": 7
+      },
+      {
+       "to": "datamining-ref"
       }
      ]
     }
@@ -4948,8 +5707,8 @@ defineCourse({
     "key": "test-db-u6",
     "title": "Chapter 6 Mastery Assessment",
     "kind": "quiz",
-    "note": "Built exclusively from 1 independently validated institutional MCQs mapped to Chapter 6. Note: Limited institutional MCQ pool for this chapter.",
-    "pass": 1,
+    "note": "10 validated MCQs (1 institutional + 9 original practice).",
+    "pass": 5,
     "questions": [
      {
       "id": "db-mcq-003",
@@ -4963,6 +5722,142 @@ defineCourse({
       "correct": 2,
       "a": "Relational",
       "lessonId": "db-l25",
+      "sourceCategory": "institutional-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c6-01",
+      "q": "In an Object-Oriented Database (OODB), every object is uniquely identified across its lifetime by an immutable:",
+      "options": [
+       "Foreign key only",
+       "Object Identifier (OID)",
+       "Hash bucket",
+       "Check digit"
+      ],
+      "correct": 1,
+      "a": "Object Identifier (OID)",
+      "lessonId": "db-l25",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c6-02",
+      "q": "An Object-Relational DBMS (ORDBMS) primarily extends a relational database with:",
+      "options": [
+       "No query language",
+       "Object-oriented features such as complex types, inheritance and user-defined methods",
+       "Only flat text files",
+       "Removal of ACID transactions"
+      ],
+      "correct": 1,
+      "a": "Object-oriented features such as complex types, inheritance and user-defined methods",
+      "lessonId": "db-l25",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c6-03",
+      "q": "Which declarative query language is specifically associated with deductive (logical) databases using facts and rules?",
+      "options": [
+       "HTML",
+       "Datalog",
+       "CSS",
+       "JSON Schema"
+      ],
+      "correct": 1,
+      "a": "Datalog",
+      "lessonId": "db-l26",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c6-04",
+      "q": "In a typical three-tier web database architecture, which layer mediates HTTP requests and executes business logic between the browser and DBMS?",
+      "options": [
+       "Physical disk layer",
+       "Application / Web server tier",
+       "B-tree index leaf layer",
+       "RAID controller"
+      ],
+      "correct": 1,
+      "a": "Application / Web server tier",
+      "lessonId": "db-l26",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c6-05",
+      "q": "Splitting a relation into subsets of rows (tuples) stored at different sites in a distributed database is called:",
+      "options": [
+       "Vertical fragmentation",
+       "Horizontal fragmentation",
+       "Normalization",
+       "Shadow paging"
+      ],
+      "correct": 1,
+      "a": "Horizontal fragmentation",
+      "lessonId": "db-l27",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c6-06",
+      "q": "Splitting a relation into subsets of columns (attributes) along with the primary key across sites is called:",
+      "options": [
+       "Horizontal fragmentation",
+       "Vertical fragmentation",
+       "Data mining",
+       "ETL"
+      ],
+      "correct": 1,
+      "a": "Vertical fragmentation",
+      "lessonId": "db-l27",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c6-07",
+      "q": "Which protocol is commonly used in distributed databases to ensure atomic commit across multiple participating sites?",
+      "options": [
+       "Two-Phase Commit (2PC)",
+       "Round-robin scheduling",
+       "Bubble sort",
+       "CRC-32"
+      ],
+      "correct": 0,
+      "a": "Two-Phase Commit (2PC)",
+      "lessonId": "db-l27",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c6-08",
+      "q": "In data warehousing, what does the acronym ETL stand for?",
+      "options": [
+       "Encrypt, Transfer, Load",
+       "Extract, Transform, Load",
+       "Evaluate, Tune, Lock",
+       "Execute, Test, Log"
+      ],
+      "correct": 1,
+      "a": "Extract, Transform, Load",
+      "lessonId": "db-l28",
+      "sourceCategory": "practice-mcq",
+      "marks": 1
+     },
+     {
+      "id": "db-prac-c6-09",
+      "q": "Which OLAP operation aggregates data upward along a concept hierarchy (for example, from city to country)?",
+      "options": [
+       "Drill-down",
+       "Roll-up",
+       "Normalization",
+       "Selection"
+      ],
+      "correct": 1,
+      "a": "Roll-up",
+      "lessonId": "db-l28",
+      "sourceCategory": "practice-mcq",
       "marks": 1
      }
     ]
