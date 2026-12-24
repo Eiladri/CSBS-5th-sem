@@ -87,3 +87,32 @@ body:has(:fullscreen) .ambient{visibility:hidden}
  .workspace-banner:hover .face,.workspace-banner:hover .exam-countdown,.glass.hv:hover{transform:none}
  *::after{transition:none!important}
 }
+
+/* Mobile & iOS Safari/WebKit stability: avoid stacking animated GPU layers behind
+   backdrop-filter cards and hardware-accelerated YouTube iframes. */
+@media(max-width:900px),(pointer:coarse){
+ body{background-attachment:scroll!important}
+ .ambient::before,.ambient::after,.ambient svg,.ambient-lines .ambient-trace{
+  animation:none!important;
+  will-change:auto!important;
+ }
+ .glass,aside{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  background:rgba(17,22,30,.92);
+ }
+ :where(.workspace-banner,.glass,.workspace-tools button,.library-card,.course-clip,.subject-item,.course-question-card,.path-unit){
+  isolation:auto;
+ }
+ :is(.workspace-banner,.glass,.workspace-tools button,.library-card,.course-clip,.subject-item,.course-question-card,.path-unit)::after{
+  display:none;
+ }
+}
+/* Also pause ambient animations whenever a course video player is mounted */
+body:has(#course-player iframe) .ambient::before,
+body:has(#course-player iframe) .ambient::after,
+body:has(#course-player iframe) .ambient svg,
+body:has(#course-player iframe) .ambient-lines .ambient-trace{
+ animation:none!important;
+ will-change:auto!important;
+}

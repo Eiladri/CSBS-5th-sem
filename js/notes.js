@@ -107,7 +107,9 @@ const subjectNotes = (() => {
 
   function isMissingTableError(err) {
     const msg = String(err?.message || err?.details || '');
-    return err?.code === '42P01' || err?.code === 'PGRST205' || /subject_notes/i.test(msg) && /does not exist|schema cache|not found/i.test(msg);
+    return err?.code === '42P01' || err?.code === 'PGRST205' ||
+      /relation\s+["']?(?:public\.)?subject_notes["']?\s+does not exist/i.test(msg) ||
+      /could not find the table\s+["']?(?:public\.)?subject_notes["']?/i.test(msg);
   }
 
   function reset() {

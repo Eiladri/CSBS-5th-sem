@@ -38,8 +38,11 @@ const account = (() => {
     return p.photo?'<img alt="" referrerpolicy="no-referrer" src="'+esc(p.photo)+'">':esc(initials||'S');
   }
   function bindAvatars() {
-    $id('brand-avatar').innerHTML=avatar();
-    $id('brand-avatar').setAttribute('aria-label',profile().name);
+    const ba=$id('brand-avatar');
+    if(ba){
+      ba.innerHTML=avatar();
+      ba.setAttribute('aria-label',profile().name);
+    }
     document.querySelectorAll('.account-avatar img,.em img').forEach(img=>img.addEventListener('error',()=>{
       img.replaceWith(document.createTextNode(profile().name.split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase()));
     },{once:true}));
@@ -59,7 +62,7 @@ const account = (() => {
     document.querySelector('.study-checkpoint')?.remove();$id('tools').replaceChildren();$id('preview-bar').hidden=true;
     for(const k of Object.keys(courseFilters))delete courseFilters[k];draftStates.clear();resetMedia();if(typeof subjectNotes!=='undefined')subjectNotes.reset();query='';filter='ALL';
     clearInterval(courseTimer);$id('app-sidebar').hidden=$id('app-workspace').hidden=true;
-    $id('main').replaceChildren(); $id('nav').replaceChildren(); $id('brand-avatar').innerHTML='';
+    $id('main').replaceChildren(); $id('nav').replaceChildren(); if($id('brand-avatar'))$id('brand-avatar').innerHTML='';
     const dialog=$id('dlg');if(dialog.open)dialog.close();dialog.replaceChildren();
   }
   async function load(session, force=false) {

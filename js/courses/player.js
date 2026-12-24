@@ -473,12 +473,14 @@ function loadYouTubeAPI(){
  return ytApiPromise;
 }
 
+let ytMountSeq=0;
 function playYouTubeClip(k,lesson,index,restart,source){
  const clip=lesson.clips[index],{start,end}=clip;
  let wanted=restart?start:clipPosition(k,clip);
  if(wanted<start||wanted>=end)wanted=start;
  const player=$('#course-player');
- const mountId='yt-mount-'+Date.now();
+ if(!player)return;
+ const mountId='yt-mount-'+(++ytMountSeq)+'-'+Date.now();
  player.innerHTML=`<div class="course-local course-youtube" tabindex="-1" role="group" aria-label="Lesson video" aria-keyshortcuts="Space F ArrowLeft ArrowRight">
   <div class="yt-frame-wrap" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:var(--r,12px);">
    <div id="${mountId}" style="width:100%;height:100%;"></div>
@@ -509,6 +511,20 @@ function playYouTubeClip(k,lesson,index,restart,source){
  const speedSelect=find('select');
  let yt=null,disposed=false,ready=false,finished=false,playedSeconds=0,lastTick=0,pollTimer=null;
  let trace=traceMedia(source,clip.id);
+
+ function startPoll(){
+  if(pollTimer||disposed||document.hidden)return;
+  pollTimer=setInterval(handleBoundary,500);
+ }
+ function stopPoll(){
+  if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+ }
+ const onVis=()=>{
+  if(disposed)return;
+  if(document.hidden){lastTick=0;stopPoll();}
+  else if(ready&&yt?.getPlayerState?.()===window.YT?.PlayerState?.PLAYING){lastTick=performance.now();startPoll();}
+ };
+ document.addEventListener('visibilitychange',onVis);
 
  function currentPos(){
   if(!yt||!ready||typeof yt.getCurrentTime!=='function')return wanted;
@@ -564,9 +580,9 @@ function playYouTubeClip(k,lesson,index,restart,source){
  });
 
  function handleBoundary(){
-  if(disposed||!ready||!yt)return;
+  if(disposed||!ready||!yt||!box.isConnected){stopPoll();return}
   const state=yt.getPlayerState?.();
-  if(state!==window.YT?.PlayerState?.PLAYING)return;
+  if(state!==window.YT?.PlayerState?.PLAYING){stopPoll();return}
   const now=performance.now();
   if(lastTick)playedSeconds+=(now-lastTick)/1000;
   lastTick=now;
@@ -577,6 +593,7 @@ function playYouTubeClip(k,lesson,index,restart,source){
   if(row)row.querySelector('progress').value=Math.max(0,Math.min(end-start,pos-start));
   if(pos>=end-0.35){
    finished=true;
+   stopPoll();
    yt.pauseVideo?.();
    const minWatch=Math.min(10,(end-start)*0.5);
    const genuinelyWatched=playedSeconds>=minWatch;
@@ -611,6 +628,7 @@ function playYouTubeClip(k,lesson,index,restart,source){
  };
 
  function showError(msg){
+  stopPoll();
   trace.fail(msg);
   const ytUrl=`https://www.youtube.com/watch?v=${encodeURIComponent(source.videoId)}&t=${Math.floor(wanted)}s`;
   status.innerHTML=`<span>${esc(msg)}</span> <button class="btn yt-retry">Retry</button> <a class="btn" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer">Open on YouTube</a>`;
@@ -623,42 +641,51 @@ function playYouTubeClip(k,lesson,index,restart,source){
   pause:()=>{try{yt?.pauseVideo?.()}catch{}},
   dispose:()=>{
    disposed=true;
-   clearInterval(pollTimer);
-   pollTimer=null;
+   stopPoll();
+   document.removeEventListener('visibilitychange',onVis);
    const inst=yt;yt=null;ready=false;
+   // Blank iframe src before destroying so WebKit releases media/GPU buffers immediately.
+   try{
+    const frame=box.querySelector('iframe');
+    if(frame)frame.src='about:blank';
+   }catch{}
    try{inst?.destroy?.()}catch{}
   }
  };
  activeClip=controller;
 
+ const playerVars={
+  start:Math.floor(wanted),
+  end:Math.ceil(end),
+  rel:0,
+  modestbranding:1,
+  playsinline:1
+ };
+ if(location.protocol==='https:'||location.hostname==='localhost')playerVars.origin=location.origin;
+
  loadYouTubeAPI().then(YT=>{
   if(disposed)return;
+  const mountEl=document.getElementById(mountId);
+  if(!mountEl||!mountEl.isConnected)return;
   yt=new YT.Player(mountId,{
    videoId:source.videoId,
-   playerVars:{
-    start:Math.floor(wanted),
-    end:Math.ceil(end),
-    rel:0,
-    modestbranding:1,
-    playsinline:1
-   },
+   playerVars,
    events:{
     onReady:()=>{
      if(disposed)return;
      ready=true;
      trace.mark('playing');
      status.textContent='Starting…';
-     pollTimer=setInterval(handleBoundary,250);
      try{yt.playVideo()}catch{}
     },
     onStateChange:e=>{
      if(disposed)return;
      const S=YT.PlayerState;
-     if(e.data===S.PLAYING){lastTick=performance.now();toggle.textContent='Pause';status.textContent='Playing'}
-     else if(e.data===S.PAUSED){lastTick=0;toggle.textContent='Play';status.textContent='Paused';remember(false)}
-     else if(e.data===S.BUFFERING){lastTick=0;status.textContent='Buffering…'}
+     if(e.data===S.PLAYING){lastTick=performance.now();toggle.textContent='Pause';status.textContent='Playing';startPoll();}
+     else if(e.data===S.PAUSED){lastTick=0;stopPoll();toggle.textContent='Play';status.textContent='Paused';remember(false)}
+     else if(e.data===S.BUFFERING){lastTick=0;stopPoll();status.textContent='Buffering…'}
      else if(e.data===S.ENDED){
-      lastTick=0;
+      lastTick=0;stopPoll();
       if(!finished&&currentPos()>=end-1.5){
        finished=true;
        remember(playedSeconds>=Math.min(10,(end-start)*0.5));
