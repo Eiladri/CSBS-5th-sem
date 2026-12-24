@@ -25,3 +25,14 @@
  .subject-next .cta{width:100%}
  .subject-heading h2{font-size:24px}
 }
+.subject-heading-compact{margin:8px 0 12px;gap:10px 16px;align-items:center}
+.subject-heading-compact h2{margin:2px 0;font-size:clamp(22px,2.3vw,28px)}
+.subject-meta-line{font-size:12.5px}
+.subject-heading-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.subject-heading-right .subject-exam{margin:0;padding:6px 12px;font-size:12px;border-radius:999px;background:#141821cc;border:1px solid var(--line)}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:#ffffff14;color:var(--b);font-size:10.5px;font-weight:600}
+.topic-only-note{margin:0;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);color:var(--mu);font-size:13px;background:#10141c66}
+.course-list-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.course-list-head h3,.course-list-head p{margin:0}
+.course-list-head p{margin-top:3px;font-size:12.5px}
+.subject-dir-foot{margin-top:12px}

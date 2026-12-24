@@ -7,16 +7,24 @@ const totalMinutes=ls=>ls.reduce((s,l)=>s+(l.minutes||0),0);
 function courseFocus(k,focus){
  return {lesson:k.lessons.find(l=>l.id===focus),test:k.tests.find(t=>t.id===focus),mock:k.mocks.find(m=>m.id===focus)};
 }
+document.addEventListener?.('click',e=>{
+ const b=e.target?.closest?.('[data-a="toggleAllChapters"]');if(!b)return;
+ const list=b.closest('.course-list');if(!list)return;
+ const items=[...list.querySelectorAll('details.path-unit')];
+ const openAll=items.some(d=>!d.open);
+ items.forEach(d=>d.open=openAll);
+ b.textContent=openAll?'Collapse all':'Expand all';
+});
 function lessonSteps(l){
  return [['learn','Learn'],l.practice&&['write','Practise'],l.quiz.length&&['recall','Recall']].filter(Boolean);
 }
 
 function courseMetrics(k){
- const p=courseProgress(k),same=(list,key)=>new Set(list.map(x=>x[key])).size===1;
- const cards=[[progressName(k),p.p+'%',p.label],['Lessons',p.done+'/'+p.total,p.total+' guided lessons']];
- if(k.tests.length)cards.push(['Mastery tests',k.tests.filter(t=>testPassed(k,t)).length+'/'+k.tests.length,same(k.tests,'pass')&&same(k.tests,'total')?'Target '+k.tests[0].pass+'/'+k.tests[0].total+' each':'Each test shows its pass mark']);
- if(k.mocks.length)cards.push([same(k.mocks,'pass')?'Mocks ≥'+k.mocks[0].pass:'Mocks passed',k.mocks.filter(m=>mockScore(k,m)>=m.pass).length+'/'+k.mocks.length,k.target?'Exam target '+k.target:'Marked by you']);
- return '<div class="g g'+cards.length+' course-kpis">'+cards.map(([a,b,c])=>'<div class="glass"><div class="k">'+esc(a)+'</div><div class="big">'+b+'</div><p class="mu">'+esc(c)+'</p></div>').join('')+'</div>';
+ const p=courseProgress(k);
+ const items=[`${progressName(k)}: <b>${p.p}%</b> (${p.done}/${p.total})`];
+ if(k.tests.length)items.push(`Tests: <b>${k.tests.filter(t=>testPassed(k,t)).length}/${k.tests.length}</b>`);
+ if(k.mocks.length)items.push(`Mocks: <b>${k.mocks.filter(m=>mockScore(k,m)>=m.pass).length}/${k.mocks.length}</b>`);
+ return `<div class="home-meta-strip course-kpi-strip" aria-label="Course progress summary">${items.join('<span class="meta-sep" aria-hidden="true">·</span>')}</div>`;
 }
 function courseActivity(l){
  const parts=[l.resources.length?'Read':l.clips.length?'Watch':'',l.practice?'practise':'',l.quiz.length?'check recall':''].filter(Boolean);
@@ -25,8 +33,10 @@ function courseActivity(l){
 }
 function courseOverview(k){
  const next=latestClip(k)?.lesson||courseNext(k);
+ const topicOnly=k.lessons.every(l=>!l.clips?.length);
+ const framing=topicOnly?'<p class="topic-only-note">Topics &amp; exercises — no videos yet for this subject.</p>':'';
  return subjectNext(k.subject,next?.id||(k.tests.length||k.mocks.length?'assessments':'revision'),next?.title||(k.tests.length||k.mocks.length?'Complete assessments and mocks':'Review your lessons'),
- next?`Chapter ${next.unit}${minutesLabel(next)} · ${courseActivity(next)}`:'All lessons complete')+courseMetrics(k)+courseChapters(k,true);
+ next?`Chapter ${next.unit}${minutesLabel(next)} · ${courseActivity(next)}`:'All lessons complete')+courseMetrics(k)+framing+courseChapters(k,true);
 }
 function courseSize(k){
  const topics=k.lessons.reduce((s,l)=>s+l.topics.length,0),minutes=totalMinutes(k.lessons),mock=k.mocks.reduce((s,m)=>s+m.minutes,0);
@@ -36,7 +46,7 @@ function courseSize(k){
 }
 function courseChapters(k,compact=false){
  const c=k.subject,next=courseNext(k),done=l=>lessonDone(k,l);
- return '<div class="glass course-list"><h3>Course curriculum</h3><p class="mu">'+courseSize(k)+'</p>'+
+ return '<div class="glass course-list"><div class="course-list-head"><div><h3>Course curriculum</h3><p class="mu">'+courseSize(k)+'</p></div><button type="button" class="text-link" data-a="toggleAllChapters" aria-label="Expand or collapse all chapters">Expand all</button></div>'+
  k.units.map(u=>{
   const ls=u.lessons,n=ls.filter(done).length,percent=ls.length?n/ls.length*100:0;
   const extras=[pyqRows(c).some(q=>q.unit===u.number)?pyqButton(c,'u'+u.number,'Chapter PYQs'):'',...u.resources.map(r=>resourceLink(k,r)),u.test?courseLink(c,u.test.id,'Chapter '+u.number+' mastery test'):''].filter(Boolean).join(' ');

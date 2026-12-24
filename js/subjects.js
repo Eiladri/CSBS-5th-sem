@@ -58,7 +58,7 @@ const section=(title,desc,body)=>`<section class="glass subject-section"><h3>${e
 function renderSubjects(c,focus){
  const course=courseView(c);
  if(course)return renderCourse(course,focus);
- if(!S[c])return head('Subjects','Seven theory subjects. One consistent preparation system.')+`<div class="g g3 subject-catalog">${THEORY.map(id=>{const m=lectureStat(id),d=subjectData(id),k=courseOf(id);return `<button class="glass hv subject-tile" data-go="subjects/${id}"><div>${tag(id)} <span class="mu">${S[id][1]} credits</span></div><h3>${S[id][0]}</h3><div class="big">${m.p===null?'—':m.p+'%'}</div><p class="mu">${k?progressName(k):"Lecture coverage"} · ${m.label}</p>${m.p===null?'':bar(m.p,S[id][2])}${k?`<p class="path-overview">Guided course · ${m.done}/${m.total} lessons</p>`:d.learningPath?.length?`<p class="path-overview">Learning path · ${pathStat(d,pathUnits(id,d)).done}/${pathStat(d,pathUnits(id,d)).total} tasks</p>`:''}</button>`}).join('')}</div><br><button data-go="labs">Open practical preparation →</button>`;
+ if(!S[c])return head('Subjects','Seven theory subjects. One consistent preparation system.')+`<section class="glass home-subjects-list"><div class="subject-rows">${THEORY.map(id=>{const m=lectureStat(id),d=subjectData(id),k=courseOf(id),isTopicOnly=k&&k.lessons.every(l=>!l.clips?.length);const unit=isTopicOnly?'Topic list · '+m.total+' topics':k?`${m.p===null?'—':m.p+'%'} · ${m.done}/${m.total} lessons`:d.learningPath?.length?`Learning path · ${pathStat(d,pathUnits(id,d)).done}/${pathStat(d,pathUnits(id,d)).total} tasks`:`${m.p===null?'—':m.p+'%'} · ${m.label}`;return `<button class="subject-row-item" style="--subject:${S[id][2]}" data-go="subjects/${id}"><span class="subject-symbol">${workspaceIcon(id)}</span><span class="subject-row-body"><strong>${esc(S[id][0])}</strong><small class="mu">${esc(id)} · ${S[id][1]} cr · ${unit}</small></span>${m.p===null?'':`<span class="subject-row-bar">${bar(m.p,S[id][2])}</span>`}<span class="subject-row-arrow" aria-hidden="true">→</span></button>`;}).join('')}</div></section><div class="subject-dir-foot"><button class="text-link" data-go="labs">Open practical preparation →</button></div>`;
  if(!THEORY.includes(c)){
   return head(S[c][0],'Lab topics and exercises')+link(c)+`<div class="card-set lab-topics">${plannedTopics(c).map(s=>`<article class="glass"><h3>${esc(s.topic)}</h3><p class="mu">${esc(s.practice)}</p></article>`).join('')}</div><button data-go="labs">Practical checklist</button>`;
  }
@@ -127,12 +127,20 @@ function subjectNext(c,target,title,detail){
 function subjectShell(c,page,pages,action=''){
  const k=courseView(c);
  const navPages=getSubjectPages(c);
+ const pyqCount=typeof pyqRows==='function'?pyqRows(c).length:0;
  const active=navPages.some(([id])=>id===page)?page:(page==='notes'&&pages.notes?'notes':'overview');
- const tabs=navPages.map(([id,label])=>`<button data-go="subjects/${c}/${id}" ${active===id?'aria-current="page"':''}>${label}</button>`).join('');
+ const tabs=navPages.map(([id,label])=>{
+  const badge=id==='bank'&&pyqCount?` <span class="tab-badge">${pyqCount}</span>`:'';
+  return `<button data-go="subjects/${c}/${id}" ${active===id?'aria-current="page"':''}>${label}${badge}</button>`;
+ }).join('');
  return `<div class="subject-shell ${k?'course-page':''}">
- <div class="subject-heading"><div><div class="k">MAKAUT · Semester 05 · ${esc(k?.code||c)}</div>
- <h2>${esc(S[c][0])}</h2><div class="mu">${S[c][1]} credits${k?.target?' · Target '+esc(k.target):''}</div></div>${action}</div>
- ${subjectExam(c)}
+ <div class="subject-heading subject-heading-compact">
+  <div><div class="k">MAKAUT · Sem 05 · ${esc(k?.code||c)}</div>
+   <h2>${esc(S[c][0])}</h2>
+   <div class="mu subject-meta-line">${S[c][1]} cr${k?.target?' · Target '+esc(k.target):''}</div>
+  </div>
+  <div class="subject-heading-right">${subjectExam(c)}${action}</div>
+ </div>
  <div class="subject-tabs" role="navigation" aria-label="Subject sections">${tabs}</div>
- <div class="subject-content ${k?'course-content':''}">${pyqStrip(c,active)}${pages[active]()}</div></div>`;
+ <div class="subject-content ${k?'course-content':''}">${pages[active]()}</div></div>`;
 }
