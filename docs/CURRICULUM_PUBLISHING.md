@@ -62,8 +62,12 @@ exporting never publishes anything.
 1. Applies any last-known-good payload cached in `localStorage`.
 2. Fetches published **versions only** (`subject, version, …`) — payloads download solely for
    subjects whose version changed.
-3. Re-checks versions on tab focus, reconnect (`online`) and back/forward navigation (throttled
-   to 30 s), so updates arrive without re-login.
+3. Re-checks versions on tab focus, reconnect (`online`), back/forward and in-app navigation
+   (the SPA uses `pushState`, so link clicks recheck too), every 30 s while the tab stays open,
+   and on every logout→login transition in the same tab — throttled to one check per 30 s — so
+   updates arrive without re-login. Applying a cached payload also re-renders the page (the
+   app's first paint can race ahead of the cache apply); only a lesson the student is actively
+   watching is left untouched until the next navigation.
 
 The swapped course replaces the bundled one in `loadedCourses` immediately, but the visible page
 is refreshed only when the student is not inside a lesson — an actively playing lesson is never
