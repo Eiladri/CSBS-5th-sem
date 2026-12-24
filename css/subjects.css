@@ -5,23 +5,23 @@
 .subject-back button{border:none;background:none;padding:6px 0;color:var(--mu)}
 .subject-back button+button{border-left:1px solid var(--line);padding-left:14px;margin-left:6px}
 .subject-back button:hover{color:var(--m)}
-.subject-tabs{border-bottom:1px solid var(--line);margin-bottom:20px;gap:4px}
-.subject-tabs button{border:0;background:none;color:var(--mu);border-radius:8px 8px 0 0;padding:12px 15px}
-.subject-tabs button:hover,.subject-tabs button[aria-current]{color:var(--m);background:rgba(158,240,184,.07)}
-.subject-tabs button[aria-current]{box-shadow:inset 0 -2px var(--m)}
+.subject-tabs{border-bottom:1px solid var(--line);margin-bottom:14px;gap:4px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.subject-tabs button{border:0;background:none;color:var(--mu);border-radius:8px 8px 0 0;padding:10px 13px;white-space:nowrap;flex:none;font-size:13.5px}
+.subject-tabs button:hover,.subject-tabs button[aria-current]{color:var(--ink);background:rgba(255,176,138,.09)}
+.subject-tabs button[aria-current]{box-shadow:inset 0 -2px var(--accent,#ffb08a);font-weight:600}
 .subject-content,.subject-content>*{min-width:0}
-.subject-content{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.subject-content{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .subject-content .subject-grid,.subject-content .learning-path{margin:0}
-.subject-next{justify-content:space-between;gap:20px}
+.subject-next{justify-content:space-between;gap:16px}
 .subject-next>div{flex:1 1 240px}
-.subject-next h3{margin:8px 0}
+.subject-next h3{margin:6px 0}
 .subject-next p{margin:0}
 .subject-shell .subject-heading{align-items:center}
 .subject-shell .subject-heading>div{min-width:0;overflow-wrap:anywhere}
 .subject-shell .path-unit-label{min-width:0;overflow-wrap:anywhere}
 @media(max-width:720px){
- .subject-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:6px}
- .subject-tabs button{font-size:12px;padding:10px 1px;border-radius:7px}
+ .subject-tabs{padding-bottom:2px;gap:2px}
+ .subject-tabs button{font-size:12.5px;padding:9px 11px;min-height:38px}
  .subject-next .cta{width:100%}
- .subject-heading h2{font-size:26px}
+ .subject-heading h2{font-size:24px}
 }

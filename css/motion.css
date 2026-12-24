@@ -112,7 +112,11 @@ body:has(:fullscreen) .ambient{visibility:hidden}
 body:has(#course-player iframe) .ambient::before,
 body:has(#course-player iframe) .ambient::after,
 body:has(#course-player iframe) .ambient svg,
-body:has(#course-player iframe) .ambient-lines .ambient-trace{
+body:has(#course-player iframe) .ambient-lines .ambient-trace,
+body:has(#course-player video) .ambient::before,
+body:has(#course-player video) .ambient::after,
+body:has(#course-player video) .ambient svg,
+body:has(#course-player video) .ambient-lines .ambient-trace{
  animation:none!important;
  will-change:auto!important;
 }
