@@ -7,14 +7,40 @@ const pyqButton=(c,mode,label)=>`<button data-go="bank/${c}${mode?'/'+mode:''}">
 function defaultPyqSubject(){
  return [st.learning.last,nextExam()?.id,...publishedCourses().map(k=>k.subject),...THEORY].find(c=>THEORY.includes(c)&&pyqRows(c).length);
 }
-function practiceTabs(general){
- return `<div class="practice-tabs" role="navigation" aria-label="Practice bank">
- <button data-go="bank" ${general?'':'aria-current="page"'}>PYQ Bank</button>
- <button data-go="bank/general" ${general?'aria-current="page"':''}>General Practice</button>
- ${publishedCourses().filter(k=>k.tests.length||k.mocks.length).map(k=>`<button data-go="subjects/${k.subject}/assessments">${k.subject} tests${k.mocks.length?' & mocks':''}</button>`).join('')}</div>`;
+function practiceTabs(activeCode){
+ const tested=publishedCourses().filter(k=>k.tests.length||k.mocks.length);
+ return `<div class="practice-tabs" role="navigation" aria-label="Practice and tests">
+ <button data-go="bank" ${!activeCode?'aria-current="page"':''}>All subjects</button>
+ ${tested.map(k=>`<button data-go="subjects/${k.subject}/assessments" ${activeCode===k.subject?'aria-current="page"':''}>${k.subject} tests${k.mocks.length?' &amp; mocks':''}</button>`).join('')}</div>`;
+}
+function practiceHub(){
+ return head('Practice & tests','Subject-specific assessments, mock exams and verified previous-year questions.')+
+ `<div class="practice-hub-grid">${THEORY.map(c=>{
+  const k=courseView(c)||courseOf(c);
+  const tests=k?.tests?.length||0,mocks=k?.mocks?.length||0,pyqs=pyqRows(c).length;
+  const hasAssess=tests>0||mocks>0;
+  const hasIntegrated=!!(k&&k.lessons?.some(l=>l.clips?.length));
+  const showPyq=pyqs>0&&(hasAssess||hasIntegrated);
+  const meta=[tests?tests+' test'+(tests===1?'':'s'):'',mocks?mocks+' mock'+(mocks===1?'':'s'):'',showPyq?pyqs+' PYQs':''].filter(Boolean).join(' · ')||'Assessments not configured yet';
+  const actions=[
+   hasAssess?`<button class="cta" data-go="subjects/${c}/assessments">Open tests →</button>`:'',
+   showPyq?`<button class="${hasAssess?'btn':'cta'}" data-go="bank/${c}">PYQs</button>`:''
+  ].filter(Boolean).join('');
+  return `<section class="glass practice-box" style="--subject:${S[c][2]}">
+   <div class="practice-box-head">${tag(c)}<strong>${esc(S[c][0])}</strong></div>
+   <p class="mu practice-box-meta">${meta}</p>
+   <div class="practice-box-actions">${actions||`<span class="mu practice-pending-label">Pending subject setup</span>`}</div>
+  </section>`;
+ }).join('')}</div>`;
 }
 function pyqExam(e){
- return e&&pyqRows(e.id).length?pyqButton(e.id,'revision','Revise '+e.id+' PYQs'):'';
+ if(!e)return '';
+ const k=courseView(e.id)||courseOf(e.id);
+ const hasAssess=!!(k&&(k.tests?.length||k.mocks?.length));
+ const hasIntegrated=!!(k&&k.lessons?.some(l=>l.clips?.length));
+ if(pyqRows(e.id).length&&(hasAssess||hasIntegrated))return pyqButton(e.id,'revision','Practice '+e.id+' PYQs');
+ if(hasAssess)return `<button class="btn" data-go="subjects/${e.id}/assessments">Open ${e.id} tests →</button>`;
+ return '';
 }
 function pyqMetric(c,manual,solved){
  const rows=pyqRows(c).filter(q=>q.count);
