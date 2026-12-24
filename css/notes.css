@@ -1,17 +1,17 @@
 /* Universal Notes Manager, Subject Notes page & in-site PDF Viewer.
    Reuses the existing Mission 9+ dark glass design tokens. */
 
-.notes-manager{display:grid;gap:16px}
+.notes-manager{display:grid;gap:12px}
 .notes-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .notes-toolbar label{display:grid;gap:5px;min-width:min(100%,280px);color:var(--mu);font-size:12px}
-.notes-toolbar select{width:100%}
+.notes-toolbar select{width:100%;min-height:38px}
 .notes-counts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .notes-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mu)}
 .notes-pill.is-published{border-color:rgba(52,211,153,.35);color:var(--m);background:rgba(52,211,153,.08)}
 .notes-pill.is-draft{border-color:rgba(255,174,136,.35);color:#ffb08a;background:rgba(255,174,136,.08)}
 
-.notes-dropzone{border:2px dashed var(--line);border-radius:14px;padding:24px 18px;text-align:center;background:rgba(255,255,255,.02);transition:border-color .15s ease,background .15s ease;cursor:pointer;display:grid;gap:8px;justify-items:center}
-.notes-dropzone:hover,.notes-dropzone:focus-visible,.notes-dropzone.is-dragover{border-color:var(--ac,#f2a679);background:rgba(242,166,121,.07);outline:none}
+.notes-dropzone{border:2px dashed var(--line);border-radius:14px;padding:20px 16px;text-align:center;background:rgba(255,255,255,.02);transition:border-color .15s ease,background .15s ease;cursor:pointer;display:grid;gap:6px;justify-items:center}
+.notes-dropzone:hover,.notes-dropzone:focus-visible,.notes-dropzone.is-dragover{border-color:var(--b,#ffb08a);background:rgba(255,176,138,.07);outline:none}
 .notes-dropzone strong{font-size:15px}
 .notes-dropzone small{color:var(--mu);font-size:12px}
 .notes-dropzone-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(242,166,121,.12);border:1px solid rgba(242,166,121,.28);color:#ffb08a}
