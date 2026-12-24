@@ -32,6 +32,16 @@ function examBanner(){
  return `<div class="exam-next"><div class="k">${title}</div><strong>${esc(examName(e))}</strong>
  <small>${examDate(e)} · ${examTime}</small>${examHint(e)}</div>${examCountdown()}`;
 }
+function examChip(){
+ const e=nextExam();
+ if(!e)return `<span class="exam-chip" data-go="exams"><span>Theory exams finished</span><span class="mu">· All six papers over</span></span>`;
+ const s=examState(e),title=s.live?'In progress':'Next exam';
+ return `<button class="exam-chip" data-go="exams" title="View full exam routine">
+  <span class="exam-chip-dot" style="background:${s.color}" aria-hidden="true"></span>
+  <span><b>${title}:</b> ${esc(e.id==='DB'?'DBMS':examName(e))} · ${examDate(e)} · <span style="color:${s.color}">${s.text}</span></span>
+  <span class="exam-chip-link">Full routine →</span>
+ </button>`;
+}
 function examStrip(){
  const next=nextExam();
  return `<div class="routine-caption"><b>Exam routine</b>${pyqExam(next)}<button data-go="exams">Full routine →</button></div>

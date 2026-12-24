@@ -31,26 +31,37 @@ function examCountdown(){
  </div>`;
 }
 
+function subjectRow(id){
+ const [name,credits,color]=id==='dsa'?['DSA · Java',null,'#ffb08a']:S[id];
+ const isDsa=id==='dsa';
+ const d=isDsa?null:completion(id);
+ const meta=isDsa?'Personal practice · 7-day plan':`${d.done}/${d.total} done · ${d.p}%${credits!==null?' · '+credits+' cr':''}`;
+ return `<button class="subject-row-item" style="--subject:${color}" data-go="${isDsa?'dsa':'subjects/'+id}">
+  <span class="subject-symbol">${workspaceIcon(id)}</span>
+  <span class="subject-row-body"><strong>${esc(name)}</strong><small class="mu">${meta}</small></span>
+  ${d?`<span class="subject-row-bar">${bar(d.p,color)}</span>`:''}
+  <span class="subject-row-arrow" aria-hidden="true">→</span>
+ </button>`;
+}
+
 function renderOverview(){
- const tools=[['library','Study library'],['bank','Practice bank'],['labs','Practicals']];
- return `<section class="workspace-banner">
-   <div class="face account-avatar" role="img" aria-label="Your profile photo">${account.avatar()}</div>
-   <div class="workspace-identity"><div class="k">CSBS – 5th Sem · Semester 05</div>
-     <h1>Exam workspace</h1>
-     <p>${esc(account.profile().name)} <span>· CSBS${account.profile().college?' · '+esc(account.profile().college):''}</span></p></div>
-   <div data-exams="banner">${examBanner()}</div>
-  </section>
-  <section data-exams="strip">${examStrip()}</section>
-  <div class="workspace-focus">
-   ${continueCard()}
-   <div class="workspace-tools">${tools.map(([id,name])=>`<button data-go="${id}">${workspaceIcon(id)}${name}<span>↗</span></button>`).join('')}</div>
+ const p=account.profile();
+ return `<div class="home-shell">
+  <div class="home-top-line">
+   <div class="home-greeting">
+    <div class="face account-avatar home-avatar" role="img" aria-label="Your profile photo">${account.avatar()}</div>
+    <div><h1>Exam workspace</h1><p class="mu">${esc(p.name)}${p.college?' · '+esc(p.college):' · CSBS Semester 05'}</p></div>
+   </div>
+   <div class="home-exam-slot">${examChip()}</div>
   </div>
-  <div class="workspace-heading"><h2>My subjects</h2><button data-go="subjects">All subjects →</button></div>
-  <div class="workspace-subjects">${[...THEORY,'dsa'].map(id=>{
-    const [name,credits,color]=id==='dsa'?['DSA · Java',null,'#ffb08a']:S[id];
-    return `<button class="glass hv" style="--subject:${color}" data-go="${id==='dsa'?'dsa':'subjects/'+id}">
-     <span class="subject-symbol">${workspaceIcon(id)}</span><span class="k">${credits===null?'Practice':credits+' credits'}</span>
-     <strong>${esc(name)}</strong>
-    </button>`;
-   }).join('')}</div>`;
+  <div class="home-primary">${continueCard()}</div>
+  <section class="glass home-subjects-list">
+   <div class="home-list-head"><h2>My subjects</h2><button class="text-link" data-go="subjects">All subjects →</button></div>
+   <div class="subject-rows">${THEORY.map(subjectRow).join('')}</div>
+  </section>
+  <section class="glass home-subjects-list home-personal-group">
+   <div class="home-list-head"><span class="k">Personal module</span></div>
+   <div class="subject-rows">${subjectRow('dsa')}</div>
+  </section>
+ </div>`;
 }
