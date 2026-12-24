@@ -1,14 +1,19 @@
-# DBMS (PCC-CSBS502) — Course Studio Import Blocks
+# DBMS (PCC-CSBS502) — Course Studio Import Blocks (v1.4.0)
 
-> Generated directly from `data/courses/DB.js` (v1.3.0). Every timestamp satisfies `0 <= start < end <= verified YouTube duration`.
+> Generated directly from `data/courses/DB.js` (`v1.4.0`). Every clip satisfies `0 <= start < end <= verified YouTube duration`.
 
-## Chapter db-u1 — Database Architecture and Data Models
+## db-u1 — Database Architecture and Data Models
 
 ### db-l01 — 1.1 Abstraction, independence, DDL and DML
 
 https://www.youtube.com/watch?v=scxc0FXp2rg
 ```text
-00:01:51 - 01:20:27 | Introduction to DBMS, abstraction, schema and 3-tier architecture (Riti Kumari Ch. 1)
+00:01:51 - 01:20:27 | DBMS fundamentals, abstraction, schema and 3-tier architecture (Riti Kumari Ch. 1)
+```
+
+https://www.youtube.com/watch?v=vUj-kUEC_oA
+```text
+00:00:00 - 00:10:32 | Database languages: DDL, DML, DCL, TCL and constraints (Gate Smashers)
 ```
 
 ### db-l02 — 1.2 ER modelling
@@ -32,7 +37,7 @@ https://www.youtube.com/watch?v=YTJdBA9wZro
 00:00:00 - 00:07:13 | Integrity constraints: domain, entity, referential & key constraints
 ```
 
-## Chapter db-u2 — Relational Languages, Design and Optimization
+## db-u2 — Relational Languages, Design and Optimization
 
 ### db-l05 — 2.1 Relational algebra
 
@@ -57,9 +62,9 @@ https://www.youtube.com/watch?v=YRnjGeQbsHQ
 
 ### db-l08 — 2.4 MySQL, Oracle, DB2 and SQL Server
 
-https://www.youtube.com/watch?v=HmwBPO8pxZs
+https://www.youtube.com/watch?v=FsVOYgxSTrM
 ```text
-00:00:00 - 00:06:34 | Overview of MySQL, Oracle, IBM DB2 and SQL Server
+00:00:00 - 00:08:04 | MySQL, OracleDB, SQL Server & IBM DB2 comparison (Tech Explainer)
 ```
 
 ### db-l09 — 2.5 Dependencies and Armstrong axioms
@@ -97,7 +102,7 @@ https://www.youtube.com/watch?v=HUi06Zx9E2Q
 02:41:10 - 02:51:07 | Join strategies and query optimization algorithms
 ```
 
-## Chapter db-u3 — Storage and Indexing
+## db-u3 — Storage and Indexing
 
 ### db-l14 — 3.1 Indices
 
@@ -120,7 +125,7 @@ https://www.youtube.com/watch?v=yXK6yYwNJFw
 00:00:00 - 00:37:28 | Static hashing, dynamic hashing & collision handling
 ```
 
-## Chapter db-u4 — Transaction Processing
+## db-u4 — Transaction Processing
 
 ### db-l17 — 4.1 ACID and schedules
 
@@ -150,6 +155,11 @@ https://www.youtube.com/watch?v=sxabCqWsFHg
 00:00:00 - 00:38:26 | Multi-Version Concurrency Control (MVCC)
 ```
 
+https://www.youtube.com/watch?v=YRnjGeQbsHQ
+```text
+05:01:02 - 05:33:30 | Validation-based (optimistic) protocol, Thomas Write Rule & multiple granularity (KG1 Ch. 10)
+```
+
 ### db-l21 — 4.5 Recovery
 
 https://www.youtube.com/watch?v=HUi06Zx9E2Q
@@ -157,7 +167,7 @@ https://www.youtube.com/watch?v=HUi06Zx9E2Q
 03:18:43 - 03:29:40 | Database recovery, logs, checkpoints, undo & redo
 ```
 
-## Chapter db-u5 — Database Security
+## db-u5 — Database Security
 
 ### db-l22 — 5.1 Authentication and authorization
 
@@ -180,7 +190,7 @@ https://www.youtube.com/watch?v=mkH03RBoHqs
 00:33:20 - 00:55:40 | SQL injection attacks, prevention & intrusion detection systems
 ```
 
-## Chapter db-u6 — Advanced Databases
+## db-u6 — Advanced Databases
 
 ### db-l25 — 6.1 Object-oriented and object-relational databases
 
@@ -207,5 +217,15 @@ https://www.youtube.com/watch?v=iyc_o509bXU
 
 https://www.youtube.com/watch?v=NphMcnU8ymU
 ```text
-00:00:20 - 00:03:58 | Introduction to data warehousing, ETL and OLAP processing
+00:00:20 - 00:03:58 | Data warehousing and ETL fundamentals (Gate Smashers)
+```
+
+https://www.youtube.com/watch?v=DeL3dgiy6vk
+```text
+00:00:00 - 00:07:39 | OLAP vs OLTP with real-life examples (Gate Smashers)
+```
+
+https://www.youtube.com/watch?v=BLqE2EKiAy4
+```text
+00:00:00 - 00:08:19 | OLAP operations: Slice, Dice, Roll-Up, Drill-Down, Pivot (Gate Smashers)
 ```
