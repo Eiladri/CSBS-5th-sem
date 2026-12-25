@@ -61,9 +61,9 @@ function renderStudentHome(){
     <div class="face account-avatar home-avatar" role="img" aria-label="Your profile photo">${account.avatar()}</div>
     <div><h1>${greeting()}, ${esc(p.name.split(/\s+/)[0])}</h1><p class="mu">${p.college?esc(p.college):'CSBS Semester 05'}</p></div>
    </div>
-   <div class="home-exam-slot">${examChip()}</div>
+   <div class="home-exam-slot" data-exams="chip">${examChip()}</div>
   </div>
-  <div class="home-primary">${active?continueCard():start}</div>
+  <div class="home-primary"><div class="home-hero-grid">${active?continueCard():start}${examCountdownCard()}</div></div>
   ${recsBlock}
   <div class="home-meta-strip" aria-label="Study summary">${metaItems.join('<span class="meta-sep" aria-hidden="true">·</span>')}</div>
   <section class="glass home-subjects-list">

@@ -67,3 +67,327 @@
  .paper-title{order:-1;width:100%}
  .paper-row>b{margin-left:auto}
 }
+
+/* Restored homepage circular theory exam countdown */
+.home-primary{
+ container-type:inline-size;
+ container-name:home-hero;
+ min-width:0;
+}
+.home-hero-grid{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:14px;
+ align-items:stretch;
+ min-width:0;
+}
+.home-hero-grid>.featured-course,
+.home-hero-grid>.exam-hero-card{
+ margin:0;
+ min-width:0;
+ height:100%;
+}
+.exam-hero-card{
+ display:flex;
+ flex-direction:row;
+ align-items:center;
+ gap:16px;
+ border:1px solid color-mix(in srgb,var(--subject,var(--b)) 28%,rgba(255,255,255,.06));
+ background:radial-gradient(ellipse at 18% 50%,color-mix(in srgb,var(--subject,var(--b)) 12%,transparent),transparent 62%),rgba(17,22,30,.64);
+}
+.exam-hero-card.is-today{
+ border-color:color-mix(in srgb,var(--subject,var(--b)) 52%,transparent);
+}
+.exam-hero-card.is-completed{
+ border-color:rgba(52,211,153,.32);
+ background:radial-gradient(ellipse at 18% 50%,rgba(52,211,153,.11),transparent 62%),rgba(17,22,30,.64);
+}
+.exam-hero-card.is-unavailable{
+ border-color:var(--line);
+ background:rgba(17,22,30,.62);
+}
+.exam-countdown.exam-countdown--hero{
+ width:96px;
+ min-width:96px;
+ max-width:100%;
+ aspect-ratio:1;
+ flex:none;
+ color:var(--countdown-color,var(--b));
+ background:radial-gradient(circle,#211b1d 22%,#14151ce6 58%,transparent 74%);
+}
+.exam-countdown.exam-countdown--hero.is-completed{
+ background:radial-gradient(circle,#10231d 22%,#12171de6 58%,transparent 74%);
+}
+.exam-countdown.exam-countdown--hero.is-unavailable{
+ background:radial-gradient(circle,#181c23 22%,#12151be6 58%,transparent 74%);
+}
+.exam-countdown.exam-countdown--hero .days-arc{
+ filter:none;
+ transition:stroke-dasharray .45s var(--ez),stroke .35s ease;
+}
+.exam-countdown.exam-countdown--hero .days-orbit{
+ filter:none;
+}
+.exam-countdown--hero .exam-countdown-center{
+ display:grid;
+ place-items:center;
+ padding:0 8px;
+ text-align:center;
+ line-height:1;
+ max-width:100%;
+}
+.exam-countdown--hero b{
+ font-size:32px;
+ font-weight:750;
+ letter-spacing:-.04em;
+ line-height:1;
+ color:#fff7ef;
+ font-variant-numeric:tabular-nums;
+}
+.exam-countdown--hero span{
+ display:block;
+ font:700 9px/1.2 ui-monospace,monospace;
+ letter-spacing:.09em;
+ text-transform:uppercase;
+ margin-top:4px;
+ color:currentColor;
+}
+.exam-countdown--hero .exam-countdown-today{
+ font-size:15px;
+ font-weight:800;
+ letter-spacing:.08em;
+ color:#fff7ef;
+}
+.exam-countdown--hero .exam-countdown-na{
+ font-size:28px;
+ color:var(--mu);
+}
+.exam-countdown--hero .exam-countdown-check{
+ position:static!important;
+ inset:auto!important;
+ width:34px;
+ height:34px;
+ color:var(--ok);
+ display:block;
+}
+.exam-hero-meta{
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:4px;
+ min-width:0;
+ flex:1;
+}
+.exam-hero-top{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+ min-width:0;
+}
+.exam-hero-k{
+ font-size:11px;
+ letter-spacing:.07em;
+ color:var(--mu);
+}
+#main .exam-hero-subject{
+ font-size:clamp(15px,1.4vw,17px);
+ font-weight:650;
+ line-height:1.25;
+ margin:2px 0 0;
+ color:var(--ink);
+ overflow-wrap:anywhere;
+}
+#main .exam-hero-datetime{
+ font-size:12.5px;
+ line-height:1.35;
+ margin:0;
+ color:var(--mu);
+ overflow-wrap:anywhere;
+}
+.exam-hero-link{
+ display:inline-flex;
+ align-items:center;
+ gap:5px;
+ background:none;
+ border:0;
+ padding:6px 0 0;
+ margin-top:auto;
+ min-height:44px;
+ color:var(--b);
+ font-size:12.5px;
+ font-weight:550;
+ text-align:left;
+}
+.exam-hero-link:hover,.exam-hero-link:focus-visible{
+ background:none;
+ transform:none;
+ text-decoration:underline;
+}
+.exam-chip.is-completed .exam-chip-link,
+.exam-chip.is-unavailable .exam-chip-link{
+ color:var(--mu);
+}
+
+/* Fallback media queries for browsers without container query support */
+@supports not (container-type: inline-size){
+ @media(min-width:1180px){
+  .home-hero-grid{
+   grid-template-columns:minmax(0,72fr) minmax(248px,28fr);
+  }
+  .home-hero-grid .exam-hero-card{
+   flex-direction:column;
+   justify-content:center;
+   text-align:center;
+   gap:10px;
+   padding:16px 14px;
+  }
+  .home-hero-grid .exam-countdown.exam-countdown--hero{
+   width:104px;
+   min-width:104px;
+  }
+  .home-hero-grid .exam-countdown--hero b{
+   font-size:34px;
+  }
+  .home-hero-grid .exam-hero-meta{
+   align-items:center;
+   width:100%;
+   flex:0 1 auto;
+  }
+  .home-hero-grid .exam-hero-top{
+   justify-content:center;
+  }
+  .home-hero-grid .exam-hero-link{
+   min-height:32px;
+   padding:4px 6px 0;
+   margin-top:2px;
+  }
+ }
+}
+
+/* Container-aware breakpoints matching available homepage content width */
+@container home-hero (min-width: 960px){
+ .home-hero-grid{
+  grid-template-columns:minmax(0,72fr) minmax(248px,28fr);
+ }
+ .exam-hero-card{
+  flex-direction:column;
+  justify-content:center;
+  text-align:center;
+  gap:10px;
+  padding:16px 14px;
+ }
+ .exam-countdown.exam-countdown--hero{
+  width:104px;
+  min-width:104px;
+ }
+ .exam-countdown--hero b{
+  font-size:34px;
+ }
+ .exam-countdown--hero .exam-countdown-today{
+  font-size:16px;
+ }
+ .exam-hero-meta{
+  align-items:center;
+  width:100%;
+  flex:0 1 auto;
+ }
+ .exam-hero-top{
+  justify-content:center;
+ }
+ .exam-hero-link{
+  min-height:32px;
+  padding:4px 6px 0;
+  margin-top:2px;
+ }
+}
+@container home-hero (max-width: 959px){
+ .home-hero-grid{
+  grid-template-columns:minmax(0,1fr);
+ }
+ .exam-hero-card{
+  flex-direction:row;
+  justify-content:flex-start;
+  text-align:left;
+  gap:16px;
+ }
+ .exam-countdown.exam-countdown--hero{
+  width:92px;
+  min-width:92px;
+ }
+ .exam-countdown--hero b{
+  font-size:30px;
+ }
+ .exam-hero-meta{
+  align-items:flex-start;
+  width:auto;
+  flex:1;
+ }
+ .exam-hero-top{
+  justify-content:flex-start;
+ }
+ .exam-hero-link{
+  min-height:44px;
+  padding:4px 0 0;
+ }
+}
+@container home-hero (max-width: 599px){
+ .exam-hero-card{
+  gap:14px;
+  padding:12px 14px;
+ }
+ .exam-countdown.exam-countdown--hero{
+  width:84px;
+  min-width:84px;
+ }
+ .exam-countdown--hero b{
+  font-size:28px;
+ }
+ .exam-countdown--hero span{
+  font-size:8px;
+  letter-spacing:.07em;
+ }
+ .exam-countdown--hero .exam-countdown-today{
+  font-size:13px;
+ }
+}
+@container home-hero (max-width: 359px){
+ .exam-hero-card{
+  gap:11px;
+  padding:11px;
+ }
+ .exam-countdown.exam-countdown--hero{
+  width:72px;
+  min-width:72px;
+ }
+ .exam-countdown--hero b{
+  font-size:24px;
+ }
+ .exam-countdown--hero span{
+  font-size:7.5px;
+  letter-spacing:.05em;
+  margin-top:3px;
+ }
+ .exam-countdown--hero .exam-countdown-today{
+  font-size:11.5px;
+ }
+ .exam-countdown--hero .exam-countdown-check{
+  width:26px;
+  height:26px;
+ }
+ #main .exam-hero-subject{
+  font-size:14.5px;
+ }
+ #main .exam-hero-datetime{
+  font-size:11.5px;
+ }
+}
+
+@media(prefers-reduced-motion:reduce){
+ .exam-countdown.exam-countdown--hero .days-arc,
+ .exam-countdown.exam-countdown--hero .days-orbit{
+  animation:none!important;
+  transition:none!important;
+ }
+}
+
