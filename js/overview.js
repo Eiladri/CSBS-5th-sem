@@ -16,19 +16,7 @@ function workspaceIcon(key){
 }
 
 function examCountdown(){
- const {value,unit,text,color,percent:remaining}=examState(nextExam());
- return `<div class="exam-countdown" role="img" style="color:${color}" aria-label="${text}" title="${text}">
-  <svg viewBox="0 0 128 128" aria-hidden="true" fill="none">
-   <circle cx="64" cy="64" r="61" stroke="#ffd4bd62" pathLength="120" stroke-dasharray=".45 1.55" stroke-width="3"/>
-   <circle cx="64" cy="64" r="53" stroke="#ffba9526" stroke-width="5"/>
-   <g transform="rotate(-90 64 64)">
-    <circle class="days-arc" cx="64" cy="64" r="53" stroke="currentColor" stroke-width="5" pathLength="100" stroke-linecap="round" stroke-dasharray="${remaining} 100"/>
-    <circle cx="117" cy="64" r="4" fill="#fff0e5" transform="rotate(${remaining*3.6} 64 64)"/>
-   </g>
-   <g class="days-orbit"><circle cx="64" cy="3" r="2.6" fill="currentColor"/></g>
-  </svg>
-  <div><b>${value}</b><span>${unit}</span></div>
- </div>`;
+ return examCountdownRing(selectTheoryExam());
 }
 
 function subjectRow(id){
@@ -52,9 +40,9 @@ function renderOverview(){
     <div class="face account-avatar home-avatar" role="img" aria-label="Your profile photo">${account.avatar()}</div>
     <div><h1>Exam workspace</h1><p class="mu">${esc(p.name)}${p.college?' · '+esc(p.college):' · CSBS Semester 05'}</p></div>
    </div>
-   <div class="home-exam-slot">${examChip()}</div>
+   <div class="home-exam-slot" data-exams="chip">${examChip()}</div>
   </div>
-  <div class="home-primary">${continueCard()}</div>
+  <div class="home-primary"><div class="home-hero-grid">${continueCard()}${examCountdownCard()}</div></div>
   <section class="glass home-subjects-list">
    <div class="home-list-head"><h2>My subjects</h2><button class="text-link" data-go="subjects">All subjects →</button></div>
    <div class="subject-rows">${THEORY.map(subjectRow).join('')}</div>
