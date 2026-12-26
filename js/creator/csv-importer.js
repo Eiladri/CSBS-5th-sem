@@ -37,15 +37,38 @@
   const SAFE_ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
   const SECRET_HINT_RE = /(access_token|client_secret|service_account|private_key|signature=|x-goog-signature|authorization=|bearer\s+)/i;
 
-  function _esc(v) {
-    if (typeof root.esc === 'function') return root.esc(v);
+  function _resolveGlobal(name, deps) {
+    if (deps && Object.prototype.hasOwnProperty.call(deps, name) && deps[name] !== undefined) {
+      return deps[name];
+    }
+    try {
+      switch (name) {
+        case 'account': return typeof account !== 'undefined' ? account : root.account;
+        case 'THEORY': return typeof THEORY !== 'undefined' ? THEORY : root.THEORY;
+        case 'S': return typeof S !== 'undefined' ? S : root.S;
+        case 'courseView': return typeof courseView !== 'undefined' ? courseView : root.courseView;
+        case 'loadedCourses': return typeof loadedCourses !== 'undefined' ? loadedCourses : root.loadedCourses;
+        case 'esc': return typeof esc !== 'undefined' ? esc : root.esc;
+        case 'ask': return typeof ask !== 'undefined' ? ask : root.ask;
+        case 'extractYouTubeId': return typeof extractYouTubeId !== 'undefined' ? extractYouTubeId : root.extractYouTubeId;
+        default: return root[name];
+      }
+    } catch {
+      return root[name];
+    }
+  }
+
+  function _esc(v, deps) {
+    const fn = _resolveGlobal('esc', deps);
+    if (typeof fn === 'function') return fn(v);
     return String(v ?? '').replace(/[&<>"']/g, ch => (
       { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
     ));
   }
 
-  function _extractYtId(input) {
-    if (typeof root.extractYouTubeId === 'function') return root.extractYouTubeId(input);
+  function _extractYtId(input, deps) {
+    const fn = _resolveGlobal('extractYouTubeId', deps);
+    if (typeof fn === 'function') return fn(input);
     if (!input || typeof input !== 'string') return null;
     const trimmed = input.trim();
     if (/^[\w-]{11}$/.test(trimmed)) return trimmed;
@@ -1145,10 +1168,11 @@
     `;
   }
 
-  function renderPanel(initialSubject = '') {
-    const subjects = Array.isArray(root.THEORY) ? root.THEORY : ['DB', 'CN', 'SE', 'ML', 'BS', 'ERP', 'CO'];
+  function renderPanel(initialSubject = '', deps = null) {
+    const theory = _resolveGlobal('THEORY', deps);
+    const subjects = Array.isArray(theory) ? theory : ['DB', 'CN', 'SE', 'ML', 'BS', 'ERP', 'CO'];
     const selected = initialSubject && subjects.includes(initialSubject) ? initialSubject : 'ML';
-    const S = root.S || {};
+    const subjectsMap = _resolveGlobal('S', deps) || {};
     return `
       <section class="glass student-section csv-importer" id="csv-importer">
         <div class="row csv-head">
@@ -1163,16 +1187,19 @@
           <div class="csv-step-card">
             <label for="csv-subject" class="csv-label">1. Select target subject</label>
             <select id="csv-subject" style="width:100%;">
-              ${subjects.map(c => `<option value="${_esc(c)}" ${c === selected ? 'selected' : ''}>${_esc(c)} — ${_esc(S[c]?.[0] || c)}</option>`).join('')}
+              ${subjects.map(c => `<option value="${_esc(c, deps)}" ${c === selected ? 'selected' : ''}>${_esc(c, deps)} — ${_esc(subjectsMap[c]?.[0] || c, deps)}</option>`).join('')}
             </select>
             <div id="csv-subject-info" class="mu csv-subject-info"></div>
           </div>
 
           <div class="csv-step-card">
             <span class="csv-label">2. Upload CSV file</span>
-            <div class="csv-dropzone" id="csv-dropzone" tabindex="0" role="button" aria-label="Upload CSV file by dragging and dropping or clicking to browse">
-              <input id="csv-file-input" type="file" accept=".csv,text/csv" hidden>
-              <strong id="csv-drop-title">Drop a CSV file here or click to browse</strong>
+            <div class="csv-dropzone" id="csv-dropzone" tabindex="0" role="button" aria-label="Upload CSV file by dragging and dropping or browsing files">
+              <input id="csv-file-input" class="csv-file-input" type="file" accept=".csv,text/csv,application/vnd.ms-excel" aria-label="Select CSV file">
+              <strong id="csv-drop-title">Drop a CSV file here or browse from your computer</strong>
+              <div class="csv-upload-actions">
+                <button type="button" class="btn" id="csv-browse-btn">Browse Files</button>
+              </div>
               <small class="mu" id="csv-file-meta">Columns: lesson_number, lesson_title, learning_objective, video_url, start_time, end_time</small>
             </div>
           </div>
@@ -1199,14 +1226,19 @@
     `;
   }
 
-  function mountPanel(initialSubject = '') {
-    const panel = root.document?.querySelector?.('#csv-importer');
-    if (!panel || !root.account?.isOwner) return;
+  function mountPanel(initialSubject = '', deps = null) {
+    const doc = root.document;
+    const panel = doc?.querySelector?.('#csv-importer');
+    const acc = _resolveGlobal('account', deps);
+    if (!panel || !acc?.isOwner) return false;
+    if (panel.dataset && panel.dataset.csvMounted === '1') return true;
+    if (panel.dataset) panel.dataset.csvMounted = '1';
 
     const subSel = panel.querySelector('#csv-subject');
     const subInfo = panel.querySelector('#csv-subject-info');
     const dropzone = panel.querySelector('#csv-dropzone');
     const fileInput = panel.querySelector('#csv-file-input');
+    const browseBtn = panel.querySelector('#csv-browse-btn');
     const dropTitle = panel.querySelector('#csv-drop-title');
     const fileMeta = panel.querySelector('#csv-file-meta');
     const replaceChk = panel.querySelector('#csv-replace-clips');
@@ -1222,7 +1254,7 @@
     }
 
     const state = {
-      subject: subSel.value,
+      subject: subSel ? subSel.value : 'ML',
       filename: '',
       csvText: '',
       plan: null,
@@ -1231,11 +1263,31 @@
     };
 
     const getBaseCourse = c => {
-      try { return root.courseView?.(c) || root.loadedCourses?.get?.(c) || null; } catch { return null; }
+      try {
+        const cv = _resolveGlobal('courseView', deps);
+        const lc = _resolveGlobal('loadedCourses', deps);
+        return (typeof cv === 'function' ? cv(c) : null) || lc?.get?.(c) || null;
+      } catch {
+        return null;
+      }
     };
     const getClient = () => {
-      try { return root.account?.client || null; } catch { return null; }
+      try {
+        const currentAcc = _resolveGlobal('account', deps);
+        return currentAcc?.client || null;
+      } catch {
+        return null;
+      }
     };
+    const getAsk = () => {
+      const fn = _resolveGlobal('ask', deps);
+      return typeof fn === 'function' ? fn : null;
+    };
+
+    function showError(message, detail = '') {
+      statusEl.textContent = message;
+      resultEl.innerHTML = `<div class="csv-alert csv-alert-error" role="alert"><strong>${_esc(message, deps)}</strong>${detail ? `<div class="mu" style="margin-top:4px;">${_esc(detail, deps)}</div>` : ''}</div>`;
+    }
 
     function updateSubjectInfo() {
       const k = getBaseCourse(state.subject);
@@ -1244,7 +1296,7 @@
         return;
       }
       const chapters = k.units?.length || 0;
-      const lessons = k.lessons?.length || k.units.flatMap(u => u.lessons || []).length;
+      const lessons = k.lessons?.length || (k.units || []).flatMap(u => u.lessons || []).length;
       const cnNote = state.subject === 'CN'
         ? ' · CN uses private-stream delivery; reference existing private asset IDs (e.g., cn-lecture) or existing CN source videos.'
         : '';
@@ -1267,17 +1319,19 @@
       return { course: base, revision: 0 };
     }
 
-    function refreshPreview() {
+    function refreshPreview(preserveResult = false) {
       updateSubjectInfo();
-      resultEl.innerHTML = '';
+      if (!preserveResult) resultEl.innerHTML = '';
       if (!state.csvText) {
         state.plan = null;
         previewEl.innerHTML = '';
         btnImport.disabled = true;
-        btnClear.disabled = true;
-        dropTitle.textContent = 'Drop a CSV file here or click to browse';
-        fileMeta.textContent = 'Columns: lesson_number, lesson_title, learning_objective, video_url, start_time, end_time';
-        statusEl.textContent = 'Select a subject and upload a CSV file to preview changes.';
+        btnClear.disabled = !state.filename;
+        dropTitle.textContent = state.filename || 'Drop a CSV file here or browse from your computer';
+        if (!state.filename) {
+          fileMeta.textContent = 'Columns: lesson_number, lesson_title, learning_objective, video_url, start_time, end_time';
+          statusEl.textContent = 'Select a subject and upload a CSV file to preview changes.';
+        }
         return;
       }
 
@@ -1308,60 +1362,148 @@
 
     async function handleFile(file) {
       if (!file) return;
-      if (!/\.csv$/i.test(file.name) && file.type && !file.type.includes('csv') && !file.type.includes('plain')) {
-        statusEl.textContent = 'Please upload a .csv file.';
+      state.filename = file.name || 'selected.csv';
+      dropTitle.textContent = state.filename;
+      btnClear.disabled = false;
+      resultEl.innerHTML = '';
+
+      const isCsvExt = /\.csv$/i.test(state.filename);
+      const isAllowedMime = !file.type || /csv|plain|excel/i.test(file.type);
+      if (!isCsvExt && !isAllowedMime) {
+        state.csvText = '';
+        state.plan = null;
+        previewEl.innerHTML = '';
+        btnImport.disabled = true;
+        fileMeta.textContent = `Unsupported file type: ${file.type || 'unknown'}`;
+        showError('Please upload a .csv file.', `Selected file "${state.filename}" does not look like a CSV file.`);
         return;
       }
-      state.filename = file.name;
-      state.csvText = await file.text();
+
+      fileMeta.textContent = 'Reading and parsing CSV…';
+      statusEl.textContent = `Reading "${state.filename}"…`;
+      btnImport.disabled = true;
+
+      let text = '';
+      try {
+        if (typeof file.text === 'function') {
+          text = await file.text();
+        } else {
+          text = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result ?? ''));
+            reader.onerror = () => reject(reader.error || new Error('Could not read file.'));
+            reader.readAsText(file, 'utf-8');
+          });
+        }
+      } catch (err) {
+        state.csvText = '';
+        state.plan = null;
+        previewEl.innerHTML = '';
+        fileMeta.textContent = 'Failed to read file.';
+        showError(`Could not read "${state.filename}".`, err?.message || String(err));
+        return;
+      }
+
+      state.csvText = text;
+      statusEl.textContent = `Validating "${state.filename}" against ${state.subject} curriculum…`;
+
+      let draftWarning = '';
       try {
         const draft = await loadActiveDraft(state.subject);
         state.draftCache = { subject: state.subject, ...draft };
-      } catch {
+      } catch (err) {
         state.draftCache = null;
+        draftWarning = `Could not load latest remote draft for ${state.subject} (${err?.message || err}). Preview is using the local baseline curriculum.`;
       }
-      refreshPreview();
+
+      refreshPreview(false);
+      if (draftWarning) {
+        resultEl.innerHTML = `<div class="csv-alert csv-alert-warn" role="status">${_esc(draftWarning, deps)}</div>`;
+      }
+    }
+
+    function openFilePicker() {
+      if (!fileInput) return;
+      // Clearing value allows re-selecting the exact same file to fire a new change event.
+      fileInput.value = '';
+      fileInput.click();
     }
 
     btnTemplate?.addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([CSV_TEMPLATE], { type: 'text/csv;charset=utf-8' }));
-      a.download = 'course-import-template.csv';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      try {
+        const blob = new Blob([CSV_TEMPLATE], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = doc.createElement('a');
+        a.href = url;
+        a.download = 'course-import-template.csv';
+        doc.body?.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        statusEl.textContent = 'Downloaded course-import-template.csv.';
+      } catch (err) {
+        showError('Could not download CSV template.', err?.message || String(err));
+      }
     });
 
     subSel?.addEventListener('change', async () => {
       state.subject = subSel.value;
       state.draftCache = null;
       if (state.csvText) {
+        statusEl.textContent = `Re-validating "${state.filename}" for ${state.subject}…`;
         try {
           const draft = await loadActiveDraft(state.subject);
           state.draftCache = { subject: state.subject, ...draft };
-        } catch {}
+        } catch (err) {
+          state.draftCache = null;
+          resultEl.innerHTML = `<div class="csv-alert csv-alert-warn" role="status">Could not load remote draft for ${_esc(state.subject, deps)} (${_esc(err?.message || err, deps)}). Using local baseline curriculum.</div>`;
+        }
       }
       refreshPreview();
     });
 
     replaceChk?.addEventListener('change', () => refreshPreview());
 
-    dropzone?.addEventListener('click', () => fileInput?.click());
+    browseBtn?.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      openFilePicker();
+    });
+
+    dropzone?.addEventListener('click', e => {
+      if (e.target === fileInput || e.target?.closest?.('#csv-browse-btn')) return;
+      openFilePicker();
+    });
     dropzone?.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        fileInput?.click();
+        openFilePicker();
       }
     });
-    dropzone?.addEventListener('dragover', e => {
+    dropzone?.addEventListener('dragenter', e => {
       e.preventDefault();
       dropzone.classList.add('is-dragover');
     });
-    dropzone?.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
+    dropzone?.addEventListener('dragover', e => {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      dropzone.classList.add('is-dragover');
+    });
+    dropzone?.addEventListener('dragleave', e => {
+      if (!e.relatedTarget || !dropzone.contains(e.relatedTarget)) {
+        dropzone.classList.remove('is-dragover');
+      }
+    });
     dropzone?.addEventListener('drop', e => {
       e.preventDefault();
+      e.stopPropagation();
       dropzone.classList.remove('is-dragover');
       const file = e.dataTransfer?.files?.[0];
-      if (file) handleFile(file);
+      if (!file) {
+        showError('No file detected in drop.', 'Drop a single .csv file onto the upload area or click Browse Files.');
+        return;
+      }
+      handleFile(file);
     });
     fileInput?.addEventListener('change', () => {
       const file = fileInput.files?.[0];
@@ -1372,8 +1514,9 @@
       state.filename = '';
       state.csvText = '';
       state.plan = null;
+      state.draftCache = null;
       if (fileInput) fileInput.value = '';
-      replaceChk.checked = false;
+      if (replaceChk) replaceChk.checked = false;
       refreshPreview();
     });
 
@@ -1381,18 +1524,18 @@
       if (!state.plan?.valid || state.busy) return;
       const client = getClient();
       if (!client) {
-        statusEl.textContent = 'Sign in as owner to import.';
+        showError('Sign in as owner to import.', 'Remote draft saving requires an authenticated owner session.');
         return;
       }
       const modeText = replaceChk.checked
         ? 'Existing video clips on affected lessons will be REPLACED by the clips in this CSV.'
         : 'Existing lessons and clips absent from the CSV will be preserved (safe merge).';
-      const confirmHtml = `<h3>Import into ${_esc(state.subject)} draft?</h3>
+      const confirmHtml = `<h3>Import into ${_esc(state.subject, deps)} draft?</h3>
         <p class="mu">
           Lessons created: <b>${state.plan.summary.newLessons}</b><br>
           Existing lessons affected: <b>${state.plan.summary.existingLessonsAffected}</b><br>
-          Video clips: <b>${state.plan.summary.totalClips}</b> (${_esc(state.plan.summary.totalDurationLabel)})<br>
-          ${_esc(modeText)}
+          Video clips: <b>${state.plan.summary.totalClips}</b> (${_esc(state.plan.summary.totalDurationLabel, deps)})<br>
+          ${_esc(modeText, deps)}
         </p>
         <p class="mu">This saves to the <b>draft only</b>. Students will not see changes until you review and publish in Course Studio.</p>`;
 
@@ -1409,7 +1552,7 @@
             state.draftCache = { subject: state.subject, ...latest };
             state.plan = freshPlan;
             previewEl.innerHTML = _renderPreviewHtml(freshPlan);
-            statusEl.textContent = `Blocked: ${freshPlan.errors.length} validation error(s) against the latest server draft.`;
+            showError(`Blocked: ${freshPlan.errors.length} validation error(s) against the latest server draft.`);
             return;
           }
           const applied = applyCsvImportPlan(latest.course, freshPlan, {
@@ -1425,24 +1568,25 @@
           state.draftCache = { subject: state.subject, course: applied.course, revision: Number(newRevision) };
           statusEl.textContent = `✓ Imported to ${state.subject} draft (revision ${newRevision}). Not yet published to students.`;
           resultEl.innerHTML = `<div class="csv-alert csv-alert-ok">
-            <strong>Draft import complete — ${_esc(state.subject)} (revision ${_esc(newRevision)})</strong>
+            <strong>Draft import complete — ${_esc(state.subject, deps)} (revision ${_esc(newRevision, deps)})</strong>
             <p class="mu">${applied.summary.newLessons} new lesson(s), ${applied.summary.existingLessonsAffected} existing lesson(s) affected, ${applied.summary.totalClips} clip(s) saved. Nothing has been published yet.</p>
-            <button type="button" class="cta" data-go="console/studio/${_esc(state.subject)}">Open in Course Studio to review &amp; publish</button>
+            <button type="button" class="cta" data-go="console/studio/${_esc(state.subject, deps)}">Open in Course Studio to review &amp; publish</button>
           </div>`;
         } catch (err) {
-          statusEl.textContent = 'Import failed — no changes were written.';
-          resultEl.innerHTML = `<div class="csv-alert csv-alert-error" role="alert">Import failed: ${_esc(err?.message || err).slice(0, 300)}</div>`;
+          showError('Import failed — no changes were written.', err?.message || String(err));
         } finally {
           state.busy = false;
           btnImport.disabled = !state.plan?.valid;
         }
       };
 
-      if (typeof root.ask === 'function') root.ask(confirmHtml, 'Import to draft', executeImport);
+      const askFn = getAsk();
+      if (askFn) askFn(confirmHtml, 'Import to draft', executeImport);
       else executeImport();
     });
 
     updateSubjectInfo();
+    return true;
   }
 
   const api = {
