@@ -1,5 +1,5 @@
 /* Owner tools. The database checks the owner role again on every request made here. */
-const CONSOLE_TABS=[['overview','Overview'],['students','Students'],['studio','Course Studio'],['notes','Notes Manager'],['diagnostics','Diagnostics']];
+const CONSOLE_TABS=[['overview','Overview'],['students','Students'],['studio','Course Studio'],['import','Import CSV'],['notes','Notes Manager'],['diagnostics','Diagnostics']];
 const CONSOLE_REPO_URL='https://github.com/Eiladri/CSBS-5th-sem';
 const CONSOLE_DEPLOY_URL='https://vercel.com/design-your-life1/csbs-5th-sem/deployments';
 
@@ -11,6 +11,7 @@ function renderConsole(tab='overview'){
  if(active==='overview')body=renderConsoleOverview();
  else if(active==='students')body=renderConsoleStudents();
  else if(active==='studio')body=renderConsoleStudio();
+ else if(active==='import')body=typeof csvImporter!=='undefined'?csvImporter.renderPanel():'';
  else if(active==='notes')body=typeof subjectNotes!=='undefined'?subjectNotes.renderManager():'';
  else body=renderConsoleDiagnostics();
  return head('Creator console','Manage courses, PDF notes, student access, and media diagnostics.')+tabs+body;
@@ -36,6 +37,7 @@ function renderConsoleOverview(){
  <div class="home-meta-strip console-meta-strip" aria-label="Workspace summary">${kpiStrip}</div>
  <div class="console-quick-row">
   <button class="cta" data-go="console/studio">Open Course Studio</button>
+  <button class="btn" data-go="console/import">Import Course CSV</button>
   <button class="btn" data-a="previewStudent">Preview as student</button>
  </div>
  <section class="glass student-section console-dev-section" aria-labelledby="console-dev-heading">
@@ -92,7 +94,7 @@ function renderConsoleStudio(){
   <section class="glass student-section" id="cs-editor">
    <div class="row" style="align-items:center;margin-bottom:8px;">
     <div><div class="k" id="cs-crumb">Select a lesson</div><h3 id="cs-lesson-title" style="margin:2px 0 0;">Course Studio</h3></div>
-    <span id="cs-dirty" class="mu"></span>
+    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;"><span id="cs-dirty" class="mu"></span><button type="button" class="btn" id="cs-import-csv-btn" data-go="console/import">Import Course CSV</button></div>
    </div>
    <details style="margin-bottom:12px;"><summary class="mu">Publishing workflow</summary><p class="mu" style="margin-top:6px;">Configure → Validate → Preview → Export JSON/CSV or Export full course JSON → <code>node tools/courses/import.cjs &lt;file&gt; --dry-run</code> → Commit &amp; deploy. Browser exports do not modify deployed files or publish anything.</p></details>
    <div class="studio-meta" id="cs-meta">
@@ -187,6 +189,7 @@ async function mountConsole(tab='overview',param=''){
   return;
  }
  if(active==='studio')mountCourseStudio(param);
+ if(active==='import'&&typeof csvImporter!=='undefined')csvImporter.mountPanel(param);
  if(active==='notes'&&typeof subjectNotes!=='undefined')subjectNotes.mountManager();
 }
 
@@ -373,6 +376,7 @@ function mountCourseStudio(initialSubject=''){
  if(!root||!account.isOwner)return;
  const subSel=$('#cs-subject'),tree=$('#cs-tree'),ytInput=$('#cs-yt'),segList=$('#cs-seg-list');
  if(initialSubject&&THEORY.includes(initialSubject))subSel.value=initialSubject;
+ const impBtnInit=$('#cs-import-csv-btn');if(impBtnInit)impBtnInit.dataset.go='console/import/'+subSel.value;
  const out=$('#cs-output'),dirtyEl=$('#cs-dirty'),cnGuard=$('#cs-cn-guard'),formArea=$('#cs-form-area');
  const btnVal=$('#cs-validate'),btnPrev=$('#cs-preview-btn'),btnJson=$('#cs-export-json'),btnCsv=$('#cs-export-csv'),btnBatch=$('#cs-export-batch'),btnFull=$('#cs-export-full'),btnSave=$('#cs-save-draft'),btnPublish=$('#cs-publish'),btnHistory=$('#cs-history-btn');
  const getCourse=c=>courseView(c)||loadedCourses.get(c);
@@ -521,6 +525,7 @@ function mountCourseStudio(initialSubject=''){
   captureBuffer();
   const prev=currentDraft();if(prev)prev.dirty=state.dirty;
   state.subject=subSel.value;
+  const impBtn=$('#cs-import-csv-btn');if(impBtn)impBtn.dataset.go='console/import/'+state.subject;
   const d=draftFor(state.subject);
   if(d){state.batch=d.batch;state.buffers=d.buffers;state.usedIds=d.usedIds}
   state.lessonId='';state.noSelection=false;state.validated=null;state.validatedJson=null;state.openChapters=new Set();state.chapter=1;
