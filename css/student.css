@@ -171,9 +171,11 @@
 .csv-step-card{display:grid;gap:8px;align-content:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
 .csv-label{font-size:12.5px;font-weight:600;color:var(--ink)}
 .csv-subject-info{font-size:12px;line-height:1.45}
-.csv-dropzone{display:grid;gap:4px;place-items:center;text-align:center;min-height:92px;padding:16px;border:1.5px dashed var(--line);border-radius:10px;background:rgba(255,255,255,.015);cursor:pointer;transition:border-color .16s ease,background .16s ease}
+.csv-dropzone{display:grid;gap:8px;place-items:center;text-align:center;min-height:112px;padding:16px;border:1.5px dashed var(--line);border-radius:10px;background:rgba(255,255,255,.015);cursor:pointer;position:relative;transition:border-color .16s ease,background .16s ease}
 .csv-dropzone:hover,.csv-dropzone:focus-visible,.csv-dropzone.is-dragover{border-color:var(--accent,#ffb08a);background:rgba(255,176,138,.08);outline:none}
-.csv-dropzone strong{font-size:13.5px}
+.csv-file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;opacity:0;pointer-events:none}
+.csv-upload-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.csv-dropzone strong{font-size:13.5px;overflow-wrap:anywhere}
 .csv-dropzone small{font-size:11.5px;overflow-wrap:anywhere}
 .csv-options-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .csv-check-label{display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer}

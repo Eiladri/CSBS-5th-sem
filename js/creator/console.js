@@ -3,7 +3,20 @@ const CONSOLE_TABS=[['overview','Overview'],['students','Students'],['studio','C
 const CONSOLE_REPO_URL='https://github.com/Eiladri/CSBS-5th-sem';
 const CONSOLE_DEPLOY_URL='https://vercel.com/design-your-life1/csbs-5th-sem/deployments';
 
-function renderConsole(tab='overview'){
+function consoleCsvDeps(){
+ return {
+  THEORY:typeof THEORY!=='undefined'?THEORY:undefined,
+  S:typeof S!=='undefined'?S:undefined,
+  account:typeof account!=='undefined'?account:undefined,
+  courseView:typeof courseView==='function'?courseView:undefined,
+  loadedCourses:typeof loadedCourses!=='undefined'?loadedCourses:undefined,
+  esc:typeof esc==='function'?esc:undefined,
+  ask:typeof ask==='function'?ask:undefined,
+  extractYouTubeId:typeof extractYouTubeId==='function'?extractYouTubeId:undefined
+ };
+}
+
+function renderConsole(tab='overview',param=''){
  if(!account.isOwner)return '';
  const active=CONSOLE_TABS.some(([k])=>k===tab)?tab:'overview';
  const tabs=`<nav class="console-tabs" aria-label="Creator Console sections">${CONSOLE_TABS.map(([k,label])=>`<button data-go="console/${k}" ${active===k?'aria-current="page"':''}>${label}</button>`).join('')}</nav>`;
@@ -11,7 +24,7 @@ function renderConsole(tab='overview'){
  if(active==='overview')body=renderConsoleOverview();
  else if(active==='students')body=renderConsoleStudents();
  else if(active==='studio')body=renderConsoleStudio();
- else if(active==='import')body=typeof csvImporter!=='undefined'?csvImporter.renderPanel():'';
+ else if(active==='import')body=typeof csvImporter!=='undefined'?csvImporter.renderPanel(param,consoleCsvDeps()):'';
  else if(active==='notes')body=typeof subjectNotes!=='undefined'?subjectNotes.renderManager():'';
  else body=renderConsoleDiagnostics();
  return head('Creator console','Manage courses, PDF notes, student access, and media diagnostics.')+tabs+body;
@@ -189,7 +202,7 @@ async function mountConsole(tab='overview',param=''){
   return;
  }
  if(active==='studio')mountCourseStudio(param);
- if(active==='import'&&typeof csvImporter!=='undefined')csvImporter.mountPanel(param);
+ if(active==='import'&&typeof csvImporter!=='undefined')csvImporter.mountPanel(param,consoleCsvDeps());
  if(active==='notes'&&typeof subjectNotes!=='undefined')subjectNotes.mountManager();
 }
 
